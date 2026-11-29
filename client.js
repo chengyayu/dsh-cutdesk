@@ -150,6 +150,9 @@ window.__ModuleLoader__.load({
       frameBusyHint: '生成完成后会挂到这个片段下。',
       takesLabel: '版本',
       takeShort: 'v',
+      deleteTake: '删除这一版',
+      deleteTakeConfirm: '删除「{name}」？它的 mp4 文件、末帧缓存、历史记录和作品里的引用会一起删掉，不能恢复。',
+      takeDeleted: '版本已删除',
       stripLabel: '片段轨道',
       addClip: '添加片段',
       addClipLabel: '新片段从哪来',
@@ -387,6 +390,9 @@ window.__ModuleLoader__.load({
       frameBusyHint: 'It lands on this clip when it is ready.',
       takesLabel: 'Takes',
       takeShort: 'v',
+      deleteTake: 'Delete this version',
+      deleteTakeConfirm: 'Delete “{name}”? Its MP4, cached last frame, history entry and references in works are removed too. This cannot be undone.',
+      takeDeleted: 'Version deleted',
       stripLabel: 'Clip strip',
       addClip: 'Add clip',
       addClipLabel: 'Where the new clip comes from',
@@ -528,7 +534,7 @@ window.__ModuleLoader__.load({
 .t2v-work-title:focus{border-color:var(--t2v-line-3);background:var(--t2v-surface-2)}
 .t2v-iconbtn{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;flex:0 0 auto;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--t2v-muted);font:inherit;cursor:pointer}
 .t2v-iconbtn:hover{background:var(--t2v-surface-2);color:var(--t2v-text);border-color:var(--t2v-line)}
-.t2v-iconbtn:focus-visible,.t2v-btn:focus-visible,.t2v-chip:focus-visible,.t2v-clip:focus-visible,.t2v-work-title:focus-visible,.t2v-add-cell:focus-visible,.t2v-take:focus-visible{outline:2px solid color-mix(in srgb,var(--t2v-accent) 62%,transparent);outline-offset:2px}
+.t2v-iconbtn:focus-visible,.t2v-btn:focus-visible,.t2v-chip:focus-visible,.t2v-clip:focus-visible,.t2v-work-title:focus-visible,.t2v-add-cell:focus-visible,.t2v-take:focus-visible,.t2v-take-drop:focus-visible{outline:2px solid color-mix(in srgb,var(--t2v-accent) 62%,transparent);outline-offset:2px}
 .t2v-iconbtn svg{display:block}
 .t2v-work-actions{display:flex;align-items:center;gap:8px;margin-left:auto}
 .t2v-work-meta{display:flex;align-items:center;gap:4px 12px;flex-wrap:wrap;font-size:11.5px;color:var(--t2v-muted);font-variant-numeric:tabular-nums}
@@ -700,6 +706,13 @@ window.__ModuleLoader__.load({
 .t2v-take:disabled{opacity:.55;cursor:progress}
 .t2v-take i{width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.6}
 .t2v-take[data-on="1"] i{background:var(--t2v-ok);opacity:1}
+.t2v-take-group{display:inline-flex;align-items:center;gap:1px;min-width:0}
+.t2v-take-group[data-on="1"] .t2v-take-drop{color:var(--t2v-muted)}
+.t2v-take-drop{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;padding:0;border:1px solid transparent;border-radius:999px;background:transparent;color:var(--t2v-faint);font:inherit;cursor:pointer;opacity:0;transition:opacity .12s ease,color .12s ease,border-color .12s ease}
+.t2v-take-group:hover .t2v-take-drop,.t2v-take-group[data-on="1"] .t2v-take-drop,.t2v-take-drop:focus-visible{opacity:1}
+@media (hover:none){.t2v-take-drop{opacity:1}}
+.t2v-take-drop:hover{opacity:1;color:var(--t2v-hot);border-color:var(--t2v-line);background:var(--t2v-surface-2)}
+.t2v-take-drop:disabled{opacity:.5;cursor:progress}
 .t2v-path{display:flex;align-items:center;gap:7px;margin-top:9px;flex-wrap:wrap}
 .t2v-path code{flex:1 1 200px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:4px 8px;line-height:16px;border:1px solid var(--t2v-line);border-radius:6px;background:var(--t2v-surface-2);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10px;color:var(--t2v-muted)}
 .t2v-path .t2v-btn{height:26px;padding:0 9px;font-size:11px;text-decoration:none}
@@ -2395,6 +2408,32 @@ window.__ModuleLoader__.load({
         }
       }
 
+      /**
+       * 删掉片段当前选中的那一版：mp4、末帧缓存、历史记录和作品里的引用一起清掉。
+       * 删完由 Host 决定退回哪一版；一版不剩就回到草稿。
+       */
+      const deleteTake = async () => {
+        if (!work || !clip || !clip.take || takeBusy) return
+        const take = clip.take
+        const label = `${t('takeShort')}${takeVersion.get(take.id) ?? '?'} · ${fmtSeconds(take.duration)}${t('seconds')}`
+        if (!window.confirm(t('deleteTakeConfirm').replace('{name}', label))) return
+        setTakeBusy(take.id)
+        setPlayAt(-1)
+        try {
+          const data = await api(`/take?id=${encodeURIComponent(take.id)}`, null, 'DELETE')
+          applyWorks(data)
+          // 历史列表也当场收短：别等下一次轮询，成片库里还能看见刚删的这一版。
+          if (Array.isArray(data?.history)) {
+            setState((current) => (current ? { ...current, history: data.history } : current))
+          }
+          setNotice(t('takeDeleted'))
+        } catch (failure) {
+          setActionError(String(failure?.message || failure))
+        } finally {
+          if (mounted.current) setTakeBusy('')
+        }
+      }
+
       const switchProvider = (id) => {
         if (!clip || !providerList[id] || id === clip.provider) return
         const params = providerList[id].current ?? {}
@@ -3141,19 +3180,35 @@ window.__ModuleLoader__.load({
             takeList.length > 0
               ? h('div', { className: 't2v-takes' },
                   h('span', { className: 't2v-takes-label' }, t('takesLabel')),
-                  takeList.map((take) => h('button', {
-                    key: take.id,
-                    type: 'button',
-                    className: 't2v-take',
-                    'data-on': take.id === clip.takeId ? '1' : '0',
-                    'aria-pressed': take.id === clip.takeId ? 'true' : 'false',
-                    disabled: Boolean(takeBusy),
-                    title: `${fmtTime(take.createdAt)}${take.title ? ` · ${take.title}` : ''}`,
-                    onClick: () => { void chooseTake(take.id) },
-                  },
-                    h('i', { 'aria-hidden': 'true' }),
-                    `${t('takeShort')}${takeVersion.get(take.id)} · ${fmtSeconds(take.duration)}${t('seconds')}`,
-                  )),
+                  takeList.map((take) => {
+                    const chosen = take.id === (clip.take?.id ?? '')
+                    const versionLabel = `${t('takeShort')}${takeVersion.get(take.id) ?? '?'}`
+                    return h('span', { key: take.id, className: 't2v-take-group', 'data-on': chosen ? '1' : '0' },
+                      h('button', {
+                        type: 'button',
+                        className: 't2v-take',
+                        'data-on': chosen ? '1' : '0',
+                        'aria-pressed': chosen ? 'true' : 'false',
+                        disabled: Boolean(takeBusy),
+                        title: `${fmtTime(take.createdAt)}${take.title ? ` · ${take.title}` : ''}`,
+                        onClick: () => { void chooseTake(take.id) },
+                      },
+                        h('i', { 'aria-hidden': 'true' }),
+                        `${versionLabel} · ${fmtSeconds(take.duration)}${t('seconds')}`,
+                      ),
+                      // 删除只跟在选中的那一版后面：删的就是它，不用猜删的是哪条。
+                      chosen
+                        ? h('button', {
+                            type: 'button',
+                            className: 't2v-take-drop',
+                            title: `${t('deleteTake')} · ${versionLabel}`,
+                            'aria-label': `${t('deleteTake')} · ${versionLabel}`,
+                            disabled: Boolean(takeBusy),
+                            onClick: () => void deleteTake(),
+                          }, h(Icon, { name: 'trash', size: 13 }))
+                        : null,
+                    )
+                  }),
                 )
               : null,
             playerTake?.path

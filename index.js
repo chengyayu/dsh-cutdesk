@@ -3325,6 +3325,69 @@ export function apply(ctx, config = {}) {
   }
 
   /**
+   * 删掉一版成片：mp4、末帧缓存、历史记录，以及所有作品里的引用一起清掉。
+   * 删的正好是片段正在用的版本时，退回剩下最新的一版；一版不剩就回到草稿。
+   * 拼接成片是独立的一版：删掉它的来源不会连带删掉它，反过来也一样。
+   */
+  async function dropTake(rawId) {
+    await runtime.ready
+    const id = String(rawId ?? '')
+    const index = runtime.state.history.findIndex((entry) => entry.id === id)
+    if (index < 0) throw Object.assign(new Error('没有这版成片'), { status: 404 })
+    const [entry] = runtime.state.history.splice(index, 1)
+    const alive = new Set(runtime.state.history.map((item) => item.id))
+    const now = Date.now()
+    // 别的记录用同一版末帧续拍过：源没了就把这条指针也清掉，别留一条点开才 404 的链。
+    for (const item of runtime.state.history) {
+      if (item.firstFrameFrom !== id) continue
+      item.firstFrameFrom = ''
+      item.firstFrameName = ''
+    }
+    for (const work of runtime.state.works ?? []) {
+      let touched = false
+      for (const clip of work.clips ?? []) {
+        const usesTake = (clip.takes ?? []).includes(id) || clip.takeId === id
+        const usesFrame = clip.firstFrameFrom === id
+        if (!usesTake && !usesFrame) continue
+        const remaining = (clip.takes ?? []).filter((takeId) => takeId !== id && alive.has(takeId))
+        clip.takes = remaining
+        if (clip.takeId === id) {
+          // 退回剩下最新的一版：版本号本来就是按出片时间排的，别让界面停在一个空壳上。
+          let next = ''
+          let nextAt = -Infinity
+          for (const takeId of remaining) {
+            const item = runtime.state.history.find((take) => take.id === takeId)
+            const at = Number(item?.createdAt) || 0
+            if (at > nextAt) {
+              next = takeId
+              nextAt = at
+            }
+          }
+          clip.takeId = next
+        }
+        // 续拍片段的首帧可能就是从这一版取的末帧：源没了就一起清掉，别留一个 404 的缩略图。
+        if (usesFrame) {
+          clip.firstFrameFrom = ''
+          clip.firstFrameName = ''
+        }
+        clip.updatedAt = now
+        touched = true
+      }
+      if (work.exportId === id) {
+        work.exportId = ''
+        touched = true
+      }
+      if (touched) work.updatedAt = now
+    }
+    // 文件按版本独占命名；万一有记录共用同一个文件，别把还在用的那个删了。
+    const shared = runtime.state.history.some((item) => item.file === entry.file)
+    if (entry.file && !shared) await rm(path.join(videosDir, entry.file), { force: true }).catch(() => {})
+    await rm(path.join(framesDir, `${entry.id}.jpg`), { force: true }).catch(() => {})
+    await persist()
+    return entry
+  }
+
+  /**
    * 以一条历史成片为底稿再出一条：脚本和标题可以改，模型/参数/首帧来源沿用原片，
    * 旧片及其记录都不动。拼接成片没有脚本，改的是片段顺序（inputs），重新跑一遍 ffmpeg。
    * 面板的「重新生成 / 重新拼接」走这里；不会改面板里正在创作的那组设置。
@@ -3596,6 +3659,30 @@ export function apply(ctx, config = {}) {
         const body = await readJson(req)
         const entry = await renameClip(body.id, body.title)
         sendJson(res, { ok: true, entry: historyView(entry) })
+      } catch (error) {
+        const status = Number(error?.status) || 500
+        sendJson(res, { ok: false, error: String(error?.message ?? error) }, status)
+      }
+    },
+  }))
+
+  ctx.effect(() => ctx.webServer.register({
+    kind: 'exact',
+    path: `${API_BASE}/take`,
+    handler: async (req, res) => {
+      if (req.method !== 'DELETE') {
+        res.setHeader('allow', 'DELETE')
+        return sendJson(res, { ok: false, error: '仅支持 DELETE' }, 405)
+      }
+      try {
+        const id = new URL(req.url, 'http://localhost').searchParams.get('id') ?? ''
+        const removed = await dropTake(id)
+        sendJson(res, {
+          ok: true,
+          removed: removed.id,
+          works: runtime.state.works.map(workView),
+          history: runtime.state.history.map(historyView),
+        })
       } catch (error) {
         const status = Number(error?.status) || 500
         sendJson(res, { ok: false, error: String(error?.message ?? error) }, status)

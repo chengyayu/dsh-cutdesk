@@ -1,5 +1,7 @@
 # 视频制作（Video studio）
 
+> A DeepSeek Harness plugin for short video production: a work is an ordered list of clips, each with its own title, script, first frame, and generated takes. Reference videos split into shots, two providers across seven models, per-second cost estimates, and local ffmpeg export. Sidebar panel plus agent tools.
+
 一句话 → 短视频。**一个作品由若干片段按顺序组成**，每个片段有自己的标题、脚本、首帧、参数，
 以及一版或多版成片。左侧栏「视频制作」打开就是作品工作台：上方是作品（标题、总时长、播放、导出），
 中间是片段轨道，下面是选中片段的编辑区——左边写脚本，右边看成片和它的版本。
@@ -100,7 +102,9 @@ git clone https://github.com/chengyayu/text2video.git
 - **成片 / 版本（take）** 是片段的一次产出：一版 mp4 落在本机数据目录，同时进历史（也就是「成片库」）。
   一个片段可以有多版，用成片下方的版本胶囊切换；旧版不会被覆盖。
   版本号按出片时间固定（最早的一版是 v1，新出的一版往后接），切版本只换当前播放的那一版，号码不跟着走——
-  选中的胶囊高亮，说的就是它当前正在用的版本。
+  选中的胶囊高亮，说的就是它当前正在用的版本。版本胶囊右边的删除按钮删的是**当前选中的那一版**：
+  mp4、末帧缓存、历史记录和所有作品里的引用一起清掉，不能恢复；删掉正在用的版本会退回剩下最新的一版，
+  一版不剩就回到草稿。拼接成片是独立的一版，删来源不会连带删它。
 
 **生成由片段发起**：提交时带上 `workId` / `clipId`，任务完成、成片落盘时自动挂回这个片段的版本列表，
 不再需要「放回创作区」来建立归属。由此带来几条直接的结果：
@@ -113,6 +117,8 @@ git clone https://github.com/chengyayu/text2video.git
 - **导出成片**按片段顺序把所有当前版本拼成一条（本地 ffmpeg，不花钱）。有片段还没有成片时导出按钮置灰；
   作品只有一个片段时，「导出」就是下载那一条；
 - 删除片段只改作品结构，成片仍留在成片库；被片段引用的成片不会被历史轮转清掉（历史默认保留 40 条）。
+- 删除版本不可恢复：那一版的 mp4、末帧缓存和历史记录都会删掉；拼接成片作为独立的一版保留，
+  删掉它的来源片段也不影响它播放。
 
 标题写进 `state.json` 的 `works[].clips[].title`，成片记录仍是 `history[].title`；
 智能体可以用 `generate_video` 的 `title` 参数给成片起标题，`concat_videos` 的 `name` 也会落成标题。
@@ -177,9 +183,9 @@ transcribeCommand: >-
 
 ## 版本号
 
-面板顶栏显示插件版本（如 `v0.16.0`），数值来自本插件 `package.json` 的 `version`，
+面板顶栏显示插件版本（如 `v0.17.0`），数值来自本插件 `package.json` 的 `version`，
 由 Host 在 `/text2video/api/state` 里返回，界面不另存常量，发版后自动跟着走。
-鼠标悬停可以看到完整的「视频制作 0.16.0」。
+鼠标悬停可以看到完整的「视频制作 0.17.0」。
 
 ## 数据目录
 
@@ -241,6 +247,7 @@ POST /text2video/api/generate         提交生成（可带 title / provider / m
 POST /text2video/api/merge            按顺序拼接（ids 数组 + 可选 name / workId，落成标题与作品导出记录）
 POST /text2video/api/regenerate       以历史成片为底稿再出一条（脚本/工具用；title/prompt/inputs 都可传，面板不再直接触发）
 POST /text2video/api/title            给成片起/改标题（id + title，空串表示去掉；面板改标题走 work/clip，这里是工具与脚本用的入口）
+DEL  /text2video/api/take?id=         删除一版成片（mp4、末帧缓存、历史与作品引用一起清；当前版本退回最新一版）
 POST /text2video/api/key              保存 Key（走凭据库）
 DEL  /text2video/api/key?provider=    删除已存 Key
 POST /text2video/api/settings         记住服务商、模型与参数
@@ -262,7 +269,7 @@ GET  /text2video/media/<file>.mp4     成片流式播放，支持 Range
 node --test test/*.test.mjs
 ```
 
-覆盖内置单价、USD→CNY 估算、模型/参数校验、标题的存取/改名/清空与状态持久化、以旧片为底稿重新生成（新脚本、旧记录保留、不换面板设置、拼接来源校验）、作品与片段（CRUD、排序、生成完成自动挂回片段、被引用的成片不被轮转），并用桩替身跑通 MiniMax 与百炼两条提交/轮询/下载链路；`breakdown.test.mjs` 覆盖切点吸附/均分/最短段、避开人声的切点、字幕解析（SRT/VTT/ASS）、模型输出解析、整体分析，以及「多文件导入（视频分段 + 独立音轨 + 字幕）→ 合成 → 抽关键帧 → 台词归属 → 模型写标题脚本 → 删除清理」的完整链路（本机没有 ffmpeg 时跳过端到端用例）；`client-i18n.test.mjs` 静态检查面板文案表（中英键集一致、没有缺词条、没有死词条）。文案之外的面板视觉与布局，仍需在 DSH 里实际打开确认。
+覆盖内置单价、USD→CNY 估算、模型/参数校验、标题的存取/改名/清空与状态持久化、以旧片为底稿重新生成（新脚本、旧记录保留、不换面板设置、拼接来源校验）、作品与片段（CRUD、排序、删除版本时文件/缓存/引用一起清、生成完成自动挂回片段、被引用的成片不被轮转），并用桩替身跑通 MiniMax 与百炼两条提交/轮询/下载链路；`breakdown.test.mjs` 覆盖切点吸附/均分/最短段、避开人声的切点、字幕解析（SRT/VTT/ASS）、模型输出解析、整体分析，以及「多文件导入（视频分段 + 独立音轨 + 字幕）→ 合成 → 抽关键帧 → 台词归属 → 模型写标题脚本 → 删除清理」的完整链路（本机没有 ffmpeg 时跳过端到端用例）；`client-i18n.test.mjs` 静态检查面板文案表（中英键集一致、没有缺词条、没有死词条）。文案之外的面板视觉与布局，仍需在 DSH 里实际打开确认。
 
 ## 限制
 
