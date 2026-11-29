@@ -889,7 +889,6 @@ export function parseShotOutput(text) {
   return { title, script }
 }
 
-
 /**
  * 字幕文件 → 时间轴台词。支持 SRT / WebVTT / ASS / SSA：
  * 只取时间码和文本，样式指令一律丢掉。台词是拆解里的「对白」来源，
@@ -2758,7 +2757,6 @@ export function apply(ctx, config = {}) {
     // 至少有一个作品；面板打开即可写片段。
     ensureWork()
     const provider = runtime.state.settings.provider
-    const def = PROVIDERS[provider] ?? PROVIDERS.minimax
     const jobs = [...runtime.jobs.values()]
       .sort((a, b) => b.createdAt - a.createdAt)
       .slice(0, 20)
@@ -2768,7 +2766,6 @@ export function apply(ctx, config = {}) {
     return {
       ok: true,
       provider,
-      settings: runtime.state.settings,
       providers: Object.fromEntries(Object.entries(PROVIDERS).map(([id, value]) => [id, {
         id,
         label: value.label,
@@ -2795,28 +2792,17 @@ export function apply(ctx, config = {}) {
       pricing: {
         asOf: '2026-11-29',
         usdToCny: Number(settings.usdToCny),
-        currencies: CURRENCIES,
       },
       keys,
-      key: keys[provider] ?? { configured: false, ref: def.keyRef },
       jobs,
       history: runtime.state.history.map(historyView),
       works: runtime.state.works.map(workView),
-      work: {
-        limit: WORK_LIMIT,
-        clipLimit: WORK_CLIP_LIMIT,
-      },
+      work: { limit: WORK_LIMIT },
       keyframes: runtime.state.keyframes.map(keyframeView),
       breakdowns: runtime.state.breakdowns.map(breakdownView),
-      breakdown: {
-        maxBytes: Number(settings.breakdownMaxBytes),
-        limit: Number(settings.breakdownLimit),
-        minSeconds: 0.4,
-      },
+      breakdown: { maxBytes: Number(settings.breakdownMaxBytes) },
       version: runtime.version,
-      dataDir,
       videosDir,
-      importsDir,
     }
   }
 
@@ -3539,6 +3525,36 @@ export function apply(ctx, config = {}) {
     res.end(JSON.stringify(body))
   }
 
+  /** 统一的失败回包：消息 + 可选 hint，状态码取 error.status，缺省用路由约定的兜底值。 */
+  function sendError(res, error, fallbackStatus = 500) {
+    const payload = { ok: false, error: String(error?.message ?? error) }
+    const hint = String(error?.hint ?? '')
+    if (hint) payload.hint = hint
+    sendJson(res, payload, Number(error?.status) || fallbackStatus)
+  }
+
+  /** 方法不匹配时的统一回包：allow 头 + 405。 */
+  function methodNotAllowed(res, methods) {
+    res.setHeader('allow', methods.join(', '))
+    sendJson(res, { ok: false, error: `仅支持 ${methods.join(' / ')}` }, 405)
+  }
+
+  /** 注册一个 JSON 接口：方法白名单与错误序列化在这里，handler 只写业务和成功回包。 */
+  function jsonRoute(path, methods, handler, { defaultStatus = 500 } = {}) {
+    return ctx.effect(() => ctx.webServer.register({
+      kind: 'exact',
+      path,
+      handler: async (req, res) => {
+        if (!methods.includes(req.method)) return methodNotAllowed(res, methods)
+        try {
+          await handler(req, res)
+        } catch (error) {
+          sendError(res, error, defaultStatus)
+        }
+      },
+    }))
+  }
+
   async function readJson(req) {
     const chunks = []
     for await (const chunk of req) chunks.push(chunk)
@@ -3612,7 +3628,6 @@ export function apply(ctx, config = {}) {
     return streamFileResponse(req, res, path.join(videosDir, name), 'video/mp4')
   }
 
-
   ctx.effect(() => ctx.webServer.register({
     kind: 'exact',
     path: `${API_BASE}/state`,
@@ -3632,223 +3647,132 @@ export function apply(ctx, config = {}) {
     }),
   }))
 
-  ctx.effect(() => ctx.webServer.register({
-    kind: 'exact',
-    path: `${API_BASE}/generate`,
-    handler: async (req, res) => {
-      if (req.method !== 'POST') return sendJson(res, { ok: false, error: '仅支持 POST' }, 405)
-      try {
-        const body = await readJson(req)
-        const job = await startJob(body)
-        sendJson(res, { ok: true, job: viewOf(job) })
-      } catch (error) {
-        sendJson(res, { ok: false, error: String(error?.message ?? error), hint: String(error?.hint ?? '') }, 400)
-      }
-    },
-  }))
+  jsonRoute(`${API_BASE}/generate`, ['POST'], async (req, res) => {
+    const body = await readJson(req)
+    const job = await startJob(body)
+    sendJson(res, { ok: true, job: viewOf(job) })
+  }, { defaultStatus: 400 })
 
-  ctx.effect(() => ctx.webServer.register({
-    kind: 'exact',
-    path: `${API_BASE}/title`,
-    handler: async (req, res) => {
-      if (req.method !== 'POST') {
-        res.setHeader('allow', 'POST')
-        return sendJson(res, { ok: false, error: '仅支持 POST' }, 405)
-      }
-      try {
-        const body = await readJson(req)
-        const entry = await renameClip(body.id, body.title)
-        sendJson(res, { ok: true, entry: historyView(entry) })
-      } catch (error) {
-        const status = Number(error?.status) || 500
-        sendJson(res, { ok: false, error: String(error?.message ?? error) }, status)
-      }
-    },
-  }))
+  jsonRoute(`${API_BASE}/title`, ['POST'], async (req, res) => {
+    const body = await readJson(req)
+    const entry = await renameClip(body.id, body.title)
+    sendJson(res, { ok: true, entry: historyView(entry) })
+  })
 
-  ctx.effect(() => ctx.webServer.register({
-    kind: 'exact',
-    path: `${API_BASE}/take`,
-    handler: async (req, res) => {
-      if (req.method !== 'DELETE') {
-        res.setHeader('allow', 'DELETE')
-        return sendJson(res, { ok: false, error: '仅支持 DELETE' }, 405)
-      }
-      try {
-        const id = new URL(req.url, 'http://localhost').searchParams.get('id') ?? ''
-        const removed = await dropTake(id)
-        sendJson(res, {
-          ok: true,
-          removed: removed.id,
-          works: runtime.state.works.map(workView),
-          history: runtime.state.history.map(historyView),
-        })
-      } catch (error) {
-        const status = Number(error?.status) || 500
-        sendJson(res, { ok: false, error: String(error?.message ?? error) }, status)
-      }
-    },
-  }))
+  jsonRoute(`${API_BASE}/take`, ['DELETE'], async (req, res) => {
+    const id = new URL(req.url, 'http://localhost').searchParams.get('id') ?? ''
+    const removed = await dropTake(id)
+    sendJson(res, {
+      ok: true,
+      removed: removed.id,
+      works: runtime.state.works.map(workView),
+      history: runtime.state.history.map(historyView),
+    })
+  })
 
-  ctx.effect(() => ctx.webServer.register({
-    kind: 'exact',
-    path: `${API_BASE}/merge`,
-    handler: async (req, res) => {
-      if (req.method !== 'POST') {
-        res.setHeader('allow', 'POST')
-        return sendJson(res, { ok: false, error: '仅支持 POST' }, 405)
-      }
-      try {
-        const body = await readJson(req)
-        const entry = await mergeClips(body.ids, { name: body.name, workId: body.workId })
-        sendJson(res, { ok: true, merged: historyView(entry) })
-      } catch (error) {
-        const status = Number(error?.status) || 500
-        sendJson(res, { ok: false, error: String(error?.message ?? error) }, status)
-      }
-    },
-  }))
+  jsonRoute(`${API_BASE}/merge`, ['POST'], async (req, res) => {
+    const body = await readJson(req)
+    const entry = await mergeClips(body.ids, { name: body.name, workId: body.workId })
+    sendJson(res, { ok: true, merged: historyView(entry) })
+  })
 
-  ctx.effect(() => ctx.webServer.register({
-    kind: 'exact',
-    path: `${API_BASE}/work`,
-    handler: async (req, res) => {
-      if (req.method !== 'POST' && req.method !== 'DELETE') {
-        res.setHeader('allow', 'POST, DELETE')
-        return sendJson(res, { ok: false, error: '仅支持 POST / DELETE' }, 405)
-      }
-      try {
-        await runtime.ready
-        ensureWork()
-        if (req.method === 'DELETE') {
-          const id = new URL(req.url, 'http://localhost').searchParams.get('id') ?? ''
-          runtime.state.works = runtime.state.works.filter((item) => item.id !== String(id))
-          // 面板永远至少有一个作品；删掉最后一个等于重置成空作品。
-          if (runtime.state.works.length === 0) runtime.state.works.push(newWork())
-          await persist()
-          return sendJson(res, { ok: true, works: runtime.state.works.map(workView) })
+  jsonRoute(`${API_BASE}/work`, ['POST', 'DELETE'], async (req, res) => {
+    await runtime.ready
+    ensureWork()
+    if (req.method === 'DELETE') {
+      const id = new URL(req.url, 'http://localhost').searchParams.get('id') ?? ''
+      runtime.state.works = runtime.state.works.filter((item) => item.id !== String(id))
+      // 面板永远至少有一个作品；删掉最后一个等于重置成空作品。
+      if (runtime.state.works.length === 0) runtime.state.works.push(newWork())
+      await persist()
+      return sendJson(res, { ok: true, works: runtime.state.works.map(workView) })
+    }
+    const body = await readJson(req)
+    if (body.id) {
+      const work = runtime.state.works.find((item) => item.id === String(body.id))
+      if (work === undefined) return sendJson(res, { ok: false, error: '没有这个作品' }, 404)
+      if (body.title !== undefined) work.title = normalizeTitle(body.title)
+      work.updatedAt = Date.now()
+      await persist()
+      return sendJson(res, { ok: true, work: workView(work), works: runtime.state.works.map(workView) })
+    }
+    if (runtime.state.works.length >= WORK_LIMIT) {
+      return sendJson(res, { ok: false, error: `最多 ${WORK_LIMIT} 个作品` }, 400)
+    }
+    const work = newWork(body.title)
+    runtime.state.works.unshift(work)
+    await persist()
+    return sendJson(res, { ok: true, work: workView(work), works: runtime.state.works.map(workView) })
+  })
+
+  jsonRoute(`${API_BASE}/work/clip`, ['POST'], async (req, res) => {
+    await runtime.ready
+    const body = await readJson(req)
+    const work = findWork(body.workId)
+    if (work === undefined) return sendJson(res, { ok: false, error: '没有这个作品' }, 404)
+    const op = String(body.op ?? 'add')
+    let clip = null
+    if (op === 'add') {
+      clip = await addClip(work, body)
+    } else if (op === 'update') {
+      clip = findClip(work, body.clipId)
+      if (clip === undefined) return sendJson(res, { ok: false, error: '没有这个片段' }, 404)
+      patchClip(clip, body.patch ?? body.fields ?? {})
+    } else if (op === 'remove') {
+      const before = work.clips.length
+      work.clips = work.clips.filter((item) => item.id !== String(body.clipId ?? ''))
+      if (work.clips.length === before) return sendJson(res, { ok: false, error: '没有这个片段' }, 404)
+    } else if (op === 'move') {
+      clip = findClip(work, body.clipId)
+      if (clip === undefined) return sendJson(res, { ok: false, error: '没有这个片段' }, 404)
+      const from = work.clips.indexOf(clip)
+      if (body.index !== undefined && body.index !== null) {
+        const to = Number(body.index)
+        // 拖到第几格就落到第几格：越界直接拒掉，不能退化成「往后挪一位」把片段放错位置。
+        if (!Number.isInteger(to) || to < 0 || to >= work.clips.length) {
+          return sendJson(res, { ok: false, error: '落点超出片段范围' }, 400)
         }
-        const body = await readJson(req)
-        if (body.id) {
-          const work = runtime.state.works.find((item) => item.id === String(body.id))
-          if (work === undefined) return sendJson(res, { ok: false, error: '没有这个作品' }, 404)
-          if (body.title !== undefined) work.title = normalizeTitle(body.title)
-          work.updatedAt = Date.now()
-          await persist()
-          return sendJson(res, { ok: true, work: workView(work), works: runtime.state.works.map(workView) })
+        if (to !== from) {
+          work.clips.splice(from, 1)
+          work.clips.splice(to, 0, clip)
         }
-        if (runtime.state.works.length >= WORK_LIMIT) {
-          return sendJson(res, { ok: false, error: `最多 ${WORK_LIMIT} 个作品` }, 400)
+      } else {
+        // 旧调用只给 step（±1）：保留给还没换新面板的客户端。
+        const step = Number(body.step) === -1 ? -1 : 1
+        const target = from + step
+        if (target >= 0 && target < work.clips.length) {
+          work.clips.splice(from, 1)
+          work.clips.splice(target, 0, clip)
         }
-        const work = newWork(body.title)
-        runtime.state.works.unshift(work)
-        await persist()
-        return sendJson(res, { ok: true, work: workView(work), works: runtime.state.works.map(workView) })
-      } catch (error) {
-        const status = Number(error?.status) || 500
-        sendJson(res, { ok: false, error: String(error?.message ?? error) }, status)
       }
-    },
-  }))
+    } else if (op === 'take') {
+      clip = findClip(work, body.clipId)
+      if (clip === undefined) return sendJson(res, { ok: false, error: '没有这个片段' }, 404)
+      setClipTake(clip, body.takeId)
+    } else {
+      return sendJson(res, { ok: false, error: `不认识的片段操作：${op}` }, 400)
+    }
+    work.updatedAt = Date.now()
+    // 片段可能刚刚挂上一版成片：轮转时别把它清掉。
+    trimHistory()
+    await persist()
+    return sendJson(res, {
+      ok: true,
+      work: workView(work),
+      clip: clip === null ? null : clipView(clip),
+      works: runtime.state.works.map(workView),
+    })
+  })
 
-  ctx.effect(() => ctx.webServer.register({
-    kind: 'exact',
-    path: `${API_BASE}/work/clip`,
-    handler: async (req, res) => {
-      if (req.method !== 'POST') {
-        res.setHeader('allow', 'POST')
-        return sendJson(res, { ok: false, error: '仅支持 POST' }, 405)
-      }
-      try {
-        await runtime.ready
-        const body = await readJson(req)
-        const work = findWork(body.workId)
-        if (work === undefined) return sendJson(res, { ok: false, error: '没有这个作品' }, 404)
-        const op = String(body.op ?? 'add')
-        let clip = null
-        if (op === 'add') {
-          clip = await addClip(work, body)
-        } else if (op === 'update') {
-          clip = findClip(work, body.clipId)
-          if (clip === undefined) return sendJson(res, { ok: false, error: '没有这个片段' }, 404)
-          patchClip(clip, body.patch ?? body.fields ?? {})
-        } else if (op === 'remove') {
-          const before = work.clips.length
-          work.clips = work.clips.filter((item) => item.id !== String(body.clipId ?? ''))
-          if (work.clips.length === before) return sendJson(res, { ok: false, error: '没有这个片段' }, 404)
-        } else if (op === 'move') {
-          clip = findClip(work, body.clipId)
-          if (clip === undefined) return sendJson(res, { ok: false, error: '没有这个片段' }, 404)
-          const from = work.clips.indexOf(clip)
-          if (body.index !== undefined && body.index !== null) {
-            const to = Number(body.index)
-            // 拖到第几格就落到第几格：越界直接拒掉，不能退化成「往后挪一位」把片段放错位置。
-            if (!Number.isInteger(to) || to < 0 || to >= work.clips.length) {
-              return sendJson(res, { ok: false, error: '落点超出片段范围' }, 400)
-            }
-            if (to !== from) {
-              work.clips.splice(from, 1)
-              work.clips.splice(to, 0, clip)
-            }
-          } else {
-            // 旧调用只给 step（±1）：保留给还没换新面板的客户端。
-            const step = Number(body.step) === -1 ? -1 : 1
-            const target = from + step
-            if (target >= 0 && target < work.clips.length) {
-              work.clips.splice(from, 1)
-              work.clips.splice(target, 0, clip)
-            }
-          }
-        } else if (op === 'take') {
-          clip = findClip(work, body.clipId)
-          if (clip === undefined) return sendJson(res, { ok: false, error: '没有这个片段' }, 404)
-          setClipTake(clip, body.takeId)
-        } else {
-          return sendJson(res, { ok: false, error: `不认识的片段操作：${op}` }, 400)
-        }
-        work.updatedAt = Date.now()
-        // 片段可能刚刚挂上一版成片：轮转时别把它清掉。
-        trimHistory()
-        await persist()
-        return sendJson(res, {
-          ok: true,
-          work: workView(work),
-          clip: clip === null ? null : clipView(clip),
-          works: runtime.state.works.map(workView),
-        })
-      } catch (error) {
-        const status = Number(error?.status) || 500
-        sendJson(res, { ok: false, error: String(error?.message ?? error) }, status)
-      }
-    },
-  }))
-
-  ctx.effect(() => ctx.webServer.register({
-    kind: 'exact',
-    path: `${API_BASE}/regenerate`,
-    handler: async (req, res) => {
-      if (req.method !== 'POST') {
-        res.setHeader('allow', 'POST')
-        return sendJson(res, { ok: false, error: '仅支持 POST' }, 405)
-      }
-      try {
-        const body = await readJson(req)
-        const result = await regenerateClip(body)
-        if (result.kind === 'merge') {
-          sendJson(res, { ok: true, kind: 'merge', id: result.value.id, merged: historyView(result.value) })
-        } else {
-          sendJson(res, { ok: true, kind: 'generate', id: result.value.id, job: viewOf(result.value) })
-        }
-      } catch (error) {
-        const status = Number(error?.status) || 500
-        sendJson(res, {
-          ok: false,
-          error: String(error?.message ?? error),
-          hint: String(error?.hint ?? ''),
-        }, status)
-      }
-    },
-  }))
+  jsonRoute(`${API_BASE}/regenerate`, ['POST'], async (req, res) => {
+    const body = await readJson(req)
+    const result = await regenerateClip(body)
+    if (result.kind === 'merge') {
+      sendJson(res, { ok: true, kind: 'merge', id: result.value.id, merged: historyView(result.value) })
+    } else {
+      sendJson(res, { ok: true, kind: 'generate', id: result.value.id, job: viewOf(result.value) })
+    }
+  })
 
   ctx.effect(() => ctx.webServer.register({
     kind: 'exact',
@@ -3880,41 +3804,32 @@ export function apply(ctx, config = {}) {
         }
         return sendJson(res, { ok: false, error: '仅支持 POST / DELETE' }, 405)
       } catch (error) {
-        return sendJson(res, { ok: false, error: String(error?.message ?? error) }, 500)
+        sendError(res, error, 500)
       }
     },
   }))
 
-  ctx.effect(() => ctx.webServer.register({
-    kind: 'exact',
-    path: `${API_BASE}/settings`,
-    handler: async (req, res) => {
-      if (req.method !== 'POST') return sendJson(res, { ok: false, error: '仅支持 POST' }, 405)
-      try {
-        await runtime.ready
-        const body = await readJson(req)
-        const next = { ...runtime.state.settings, params: { ...(runtime.state.settings.params ?? {}) } }
-        if (PROVIDERS[body.provider]) next.provider = body.provider
-        // PROVIDERS 的键就是服务商 id；条目里没有 id 字段，别用 target.id。
-        const provider = next.provider
-        const before = currentParams(provider)
-        const modelId = body.model !== undefined && PROVIDERS[provider].models[body.model] ? body.model : before.model
-        const model = PROVIDERS[provider].models[modelId]
-        const base = modelId === before.model ? before : { ...model.defaults, model: modelId }
-        const saved = { model: modelId, duration: base.duration, ratio: base.ratio, resolution: base.resolution }
-        for (const key of ['duration', 'ratio', 'resolution']) {
-          if (body[key] !== undefined) saved[key] = body[key]
-        }
-        assertModelParams(provider, modelId, saved)
-        next.params = { ...next.params, [provider]: saved }
-        runtime.state.settings = next
-        await persist()
-        sendJson(res, { ok: true, settings: runtime.state.settings, current: currentParams(provider) })
-      } catch (error) {
-        sendJson(res, { ok: false, error: String(error?.message ?? error) }, 400)
-      }
-    },
-  }))
+  jsonRoute(`${API_BASE}/settings`, ['POST'], async (req, res) => {
+    await runtime.ready
+    const body = await readJson(req)
+    const next = { ...runtime.state.settings, params: { ...(runtime.state.settings.params ?? {}) } }
+    if (PROVIDERS[body.provider]) next.provider = body.provider
+    // PROVIDERS 的键就是服务商 id；条目里没有 id 字段，别用 target.id。
+    const provider = next.provider
+    const before = currentParams(provider)
+    const modelId = body.model !== undefined && PROVIDERS[provider].models[body.model] ? body.model : before.model
+    const model = PROVIDERS[provider].models[modelId]
+    const base = modelId === before.model ? before : { ...model.defaults, model: modelId }
+    const saved = { model: modelId, duration: base.duration, ratio: base.ratio, resolution: base.resolution }
+    for (const key of ['duration', 'ratio', 'resolution']) {
+      if (body[key] !== undefined) saved[key] = body[key]
+    }
+    assertModelParams(provider, modelId, saved)
+    next.params = { ...next.params, [provider]: saved }
+    runtime.state.settings = next
+    await persist()
+    sendJson(res, { ok: true, settings: runtime.state.settings, current: currentParams(provider) })
+  }, { defaultStatus: 400 })
 
   ctx.effect(() => ctx.webServer.register({
     kind: 'prefix',
@@ -3964,10 +3879,9 @@ export function apply(ctx, config = {}) {
           if (!removed) return sendJson(res, { ok: false, error: '没有这张关键帧' }, 404)
           return sendJson(res, { ok: true })
         }
-        res.setHeader('allow', 'POST, DELETE')
-        return sendJson(res, { ok: false, error: '仅支持 POST / DELETE' }, 405)
+        return methodNotAllowed(res, ['POST', 'DELETE'])
       } catch (error) {
-        return sendJson(res, { ok: false, error: String(error?.message ?? error) }, Number(error?.status) || 400)
+        sendError(res, error, 400)
       }
     },
   }))
@@ -4037,67 +3951,30 @@ export function apply(ctx, config = {}) {
           if (!removed) return sendJson(res, { ok: false, error: '没有这条拆解记录' }, 404)
           return sendJson(res, { ok: true })
         }
-        res.setHeader('allow', 'POST, DELETE')
-        return sendJson(res, { ok: false, error: '仅支持 POST / DELETE' }, 405)
+        return methodNotAllowed(res, ['POST', 'DELETE'])
       } catch (error) {
-        return sendJson(res, { ok: false, error: String(error?.message ?? error) }, Number(error?.status) || 400)
+        sendError(res, error, 400)
       }
     },
   }))
 
-  ctx.effect(() => ctx.webServer.register({
-    kind: 'exact',
-    path: `${API_BASE}/breakdown/start`,
-    handler: async (req, res) => {
-      if (req.method !== 'POST') {
-        res.setHeader('allow', 'POST')
-        return sendJson(res, { ok: false, error: '仅支持 POST' }, 405)
-      }
-      try {
-        const body = await readJson(req)
-        const entry = await startDraft(body.id, body)
-        sendJson(res, { ok: true, breakdown: breakdownView(entry) })
-      } catch (error) {
-        sendJson(res, { ok: false, error: String(error?.message ?? error) }, Number(error?.status) || 400)
-      }
-    },
-  }))
+  jsonRoute(`${API_BASE}/breakdown/start`, ['POST'], async (req, res) => {
+    const body = await readJson(req)
+    const entry = await startDraft(body.id, body)
+    sendJson(res, { ok: true, breakdown: breakdownView(entry) })
+  }, { defaultStatus: 400 })
 
-  ctx.effect(() => ctx.webServer.register({
-    kind: 'exact',
-    path: `${API_BASE}/breakdown/retry`,
-    handler: async (req, res) => {
-      if (req.method !== 'POST') {
-        res.setHeader('allow', 'POST')
-        return sendJson(res, { ok: false, error: '仅支持 POST' }, 405)
-      }
-      try {
-        const body = await readJson(req)
-        const entry = await retryBreakdown(body.id, body)
-        return sendJson(res, { ok: true, breakdown: breakdownView(entry) })
-      } catch (error) {
-        return sendJson(res, { ok: false, error: String(error?.message ?? error) }, Number(error?.status) || 400)
-      }
-    },
-  }))
+  jsonRoute(`${API_BASE}/breakdown/retry`, ['POST'], async (req, res) => {
+    const body = await readJson(req)
+    const entry = await retryBreakdown(body.id, body)
+    return sendJson(res, { ok: true, breakdown: breakdownView(entry) })
+  }, { defaultStatus: 400 })
 
-  ctx.effect(() => ctx.webServer.register({
-    kind: 'exact',
-    path: `${API_BASE}/breakdown/use`,
-    handler: async (req, res) => {
-      if (req.method !== 'POST') {
-        res.setHeader('allow', 'POST')
-        return sendJson(res, { ok: false, error: '仅支持 POST' }, 405)
-      }
-      try {
-        const body = await readJson(req)
-        const result = await useBreakdownShot(body.id, body.index)
-        return sendJson(res, { ok: true, ...result })
-      } catch (error) {
-        return sendJson(res, { ok: false, error: String(error?.message ?? error) }, Number(error?.status) || 400)
-      }
-    },
-  }))
+  jsonRoute(`${API_BASE}/breakdown/use`, ['POST'], async (req, res) => {
+    const body = await readJson(req)
+    const result = await useBreakdownShot(body.id, body.index)
+    return sendJson(res, { ok: true, ...result })
+  }, { defaultStatus: 400 })
 
   // 关键帧缩略图（同步返回）与懒切片段的 mp4（第一次访问时本地重编码）。
   ctx.effect(() => ctx.webServer.register({

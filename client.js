@@ -689,7 +689,6 @@ window.__ModuleLoader__.load({
 .t2v-frame-empty svg{opacity:.45}
 .t2v-frame-empty[data-busy="1"] b{color:var(--t2v-text)}
 .t2v-frame-empty[data-busy="1"] span{color:var(--t2v-muted)}
-.t2v-progress{padding:16px 16px 18px;background:var(--t2v-surface-2)}
 .t2v-progress-top{display:flex;align-items:center;gap:9px;font-size:12px}
 .t2v-progress-top b{font-weight:600}
 .t2v-progress-top span{margin-left:auto;font-size:10.5px;color:var(--t2v-muted);font-variant-numeric:tabular-nums}
@@ -939,12 +938,15 @@ window.__ModuleLoader__.load({
       return total
     }
 
-    const fmtElapsed = (ms) => {
-      const total = Math.max(0, Math.round(Number(ms) / 1000))
-      const minutes = Math.floor(total / 60)
-      const seconds = total % 60
-      return `${minutes}:${String(seconds).padStart(2, '0')}`
+    const pad2 = (value) => String(value).padStart(2, '0')
+
+    /** 秒 → m:ss：进度用时和作品总时长是同一套写法。 */
+    const fmtClock = (seconds) => {
+      const total = Math.max(0, Math.round(Number(seconds) || 0))
+      return `${Math.floor(total / 60)}:${pad2(total % 60)}`
     }
+    /** 任务用时是毫秒，换算成同一套 m:ss。 */
+    const fmtElapsed = (ms) => fmtClock(Number(ms) / 1000)
 
     const fmtSeconds = (value) => {
       const n = Number(value)
@@ -955,16 +957,14 @@ window.__ModuleLoader__.load({
     const fmtTime = (value) => {
       if (!value) return ''
       const date = new Date(value)
-      const pad = (part) => String(part).padStart(2, '0')
-      return `${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`
+      return `${pad2(date.getMonth() + 1)}-${pad2(date.getDate())} ${pad2(date.getHours())}:${pad2(date.getMinutes())}`
     }
 
     /** 草稿时间只到分钟：给「现在存的」一个可信的落点，不占地方。 */
     const clockOf = (value) => {
       if (!value) return ''
       const date = new Date(value)
-      const pad = (part) => String(part).padStart(2, '0')
-      return `${pad(date.getHours())}:${pad(date.getMinutes())}`
+      return `${pad2(date.getHours())}:${pad2(date.getMinutes())}`
     }
 
     const fmtSize = (bytes) => {
@@ -1002,7 +1002,6 @@ window.__ModuleLoader__.load({
       stop: 'M7 7h10v10H7z',
       plus: 'M12 5v14M5 12h14',
       download: 'M12 4v11m0 0 4.2-4.2M12 15l-4.2-4.2M5 19h14',
-      close: 'M6 6l12 12M18 6 6 18',
       left: 'M14.5 6 8.5 12l6 6',
       right: 'M9.5 6l6 6-6 6',
       grip: 'M9 6.5h.01M15 6.5h.01M9 12h.01M15 12h.01M9 17.5h.01M15 17.5h.01',
@@ -1010,7 +1009,6 @@ window.__ModuleLoader__.load({
       film: 'M4 6.5h16v11H4zM8 6.5v11M16 6.5v11M4 10h4M4 14h4M16 10h4M16 14h4',
       check: 'M5 12.5 10 17l9-10',
       trash: 'M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12',
-      arrow: 'M5 12h13m0 0-5-5m5 5-5 5',
       grid: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',
       save: 'M5 4.5h9.4L19 9.1v10.4H5zM8.6 4.5v5h5.8v-5M8.6 19.5v-5.4h6.8v5.4',
       pencil: 'M5 19h3l9.5-9.5-3-3L5 16zM13.5 6.5l3 3',
@@ -1237,7 +1235,7 @@ window.__ModuleLoader__.load({
       )
     }
 
-    function ReferenceRecord({ t, item, open, busy, retrying, shotBusy, isShotInWork, onToggle, onRetry, onDelete, onAddShot, onAddAll }) {
+    function ReferenceRecord({ t, item, open, retrying, shotBusy, isShotInWork, onToggle, onRetry, onDelete, onAddShot, onAddAll }) {
       const stage = item.status === 'running'
         ? item.stage === 'compose' ? t('stageCompose')
           : item.stage === 'detect' ? t('stageDetect')
@@ -1818,6 +1816,11 @@ window.__ModuleLoader__.load({
         return () => { mounted.current = false }
       }, [])
 
+      /** 动作失败统一回显在编辑区顶部：别在 14 个 catch 里各抄一遍。 */
+      const report = (failure) => {
+        if (mounted.current) setActionError(String(failure?.message || failure))
+      }
+
       const readJson = async (response, fallback) => {
         const text = await response.text()
         const failed = response.status === 404 ? t('apiNotReady') : `${fallback || t('httpFailed')} · HTTP ${response.status}`
@@ -1888,7 +1891,7 @@ window.__ModuleLoader__.load({
           applyWorks(data)
           return true
         } catch (failure) {
-          setActionError(String(failure?.message || failure))
+          report(failure)
           return false
         }
       }
@@ -2014,7 +2017,7 @@ window.__ModuleLoader__.load({
           }
           return true
         } catch (failure) {
-          if (mounted.current) setActionError(String(failure?.message || failure))
+          report(failure)
           return false
         } finally {
           savingRef.current = Math.max(0, savingRef.current - 1)
@@ -2038,7 +2041,7 @@ window.__ModuleLoader__.load({
           }
           return true
         } catch (failure) {
-          if (mounted.current) setActionError(String(failure?.message || failure))
+          report(failure)
           return false
         } finally {
           savingRef.current = Math.max(0, savingRef.current - 1)
@@ -2127,12 +2130,11 @@ window.__ModuleLoader__.load({
           if (!titleSaveRef.current.workId) setSavedAt(Date.now())
           setNotice(t('clipSaved'))
         } catch (failure) {
-          if (mounted.current) setActionError(String(failure?.message || failure))
+          report(failure)
         } finally {
           if (mounted.current) setClipSaveBusy(false)
         }
       }
-
 
       useEffect(() => {
         saveAllRef.current = saveAll
@@ -2193,7 +2195,7 @@ window.__ModuleLoader__.load({
           }
           return null
         } catch (failure) {
-          setActionError(String(failure?.message || failure))
+          report(failure)
           return null
         }
       }
@@ -2208,7 +2210,7 @@ window.__ModuleLoader__.load({
           setPlayAt(-1)
           setNotice(t('clipRemoved'))
         } catch (failure) {
-          setActionError(String(failure?.message || failure))
+          report(failure)
         }
       }
 
@@ -2265,7 +2267,7 @@ window.__ModuleLoader__.load({
             setNotice(t('workCreated'))
           }
         } catch (failure) {
-          setActionError(String(failure?.message || failure))
+          report(failure)
         } finally {
           if (mounted.current) setCreateBusy(false)
         }
@@ -2296,7 +2298,7 @@ window.__ModuleLoader__.load({
           if (next && (removingActive || !work)) persistActive(next.id)
           setNotice(t('workDeleted'))
         } catch (failure) {
-          setActionError(String(failure?.message || failure))
+          report(failure)
         }
       }
 
@@ -2309,7 +2311,7 @@ window.__ModuleLoader__.load({
           setNotice(t('workRenamed'))
           return true
         } catch (failure) {
-          setActionError(String(failure?.message || failure))
+          report(failure)
           return false
         }
       }
@@ -2388,7 +2390,7 @@ window.__ModuleLoader__.load({
           }
           void load()
         } catch (failure) {
-          if (mounted.current) setActionError(String(failure?.message || failure))
+          report(failure)
         } finally {
           if (mounted.current) setSubmitBusy(false)
         }
@@ -2402,7 +2404,7 @@ window.__ModuleLoader__.load({
           const data = await api('/work/clip', { workId: work.id, op: 'take', clipId: clip.id, takeId })
           applyWorks(data)
         } catch (failure) {
-          setActionError(String(failure?.message || failure))
+          report(failure)
         } finally {
           if (mounted.current) setTakeBusy('')
         }
@@ -2428,7 +2430,7 @@ window.__ModuleLoader__.load({
           }
           setNotice(t('takeDeleted'))
         } catch (failure) {
-          setActionError(String(failure?.message || failure))
+          report(failure)
         } finally {
           if (mounted.current) setTakeBusy('')
         }
@@ -2512,7 +2514,7 @@ window.__ModuleLoader__.load({
           }
           void load()
         } catch (failure) {
-          if (mounted.current) setActionError(String(failure?.message || failure))
+          report(failure)
         } finally {
           if (mounted.current) setUploadBusy(false)
         }
@@ -2604,7 +2606,7 @@ window.__ModuleLoader__.load({
           setNotice(t('exportDone'))
           if (data?.merged) void load()
         } catch (failure) {
-          setActionError(String(failure?.message || failure))
+          report(failure)
         } finally {
           if (mounted.current) setMergeBusy(false)
         }
@@ -3141,7 +3143,7 @@ window.__ModuleLoader__.load({
                 ? h('span', { className: 't2v-state', 'data-tone': 'run' }, h('i', null),
                     `${playAt + 1}/${playable.length}`)
                 // 出片过程中这一格说的是「这版正在出」，不是旧片的状态：
-                // 第一次生成时没有旧片，重拍时旧片还在，两种情况都得先看到生成中。
+                // 第一次生成没有旧片，再出一版时旧片还在：两种情况都得先看到生成中。
                 : isRunning
                   ? h('span', { className: 't2v-state', 'data-tone': 'run' }, h('i', null),
                       runningJob.status === 'downloading'
@@ -3712,7 +3714,6 @@ window.__ModuleLoader__.load({
                         item,
                         isShotInWork: (shot) => addedShotKeys.has(`${item.id}:${shot.index}`),
                         open: breakdownOpenId === item.id,
-                        busy: breakdownIdBusy === item.id || breakdownRetryId === item.id,
                         retrying: breakdownRetryId === item.id,
                         shotBusy,
                         onToggle: () => setBreakdownOpenId((current) => (current === item.id ? '' : item.id)),
@@ -3779,13 +3780,6 @@ window.__ModuleLoader__.load({
       const value = String(raw ?? '').replace(/\s+/g, '')
       if (value.length <= 20) return value
       return `${value.slice(0, 8)}…${value.slice(-4)}`
-    }
-
-    const fmtClock = (seconds) => {
-      const total = Math.max(0, Math.round(Number(seconds) || 0))
-      const minutes = Math.floor(total / 60)
-      const rest = total % 60
-      return `${minutes}:${String(rest).padStart(2, '0')}`
     }
 
     return {
