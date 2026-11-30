@@ -38,7 +38,7 @@ test('generate_video sends the selected model and returns its cost estimate', as
 
   try {
     apply({
-      get: () => undefined,
+      get: (name) => (name === 'connection' ? { requestRejection: () => undefined } : undefined),
       effect(fn) {
         const dispose = fn()
         if (typeof dispose === 'function') disposers.push(dispose)

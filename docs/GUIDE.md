@@ -251,6 +251,12 @@ GET  /cutdesk/breakdown/<id>/clip/<index>.mp4    懒切片段（首次访问时�
 GET  /cutdesk/media/<file>.mp4     成片流式播放，支持 Range
 ```
 
+**访问检查**：上面的路由没有一条是公开的。每条路由在进入业务前都先过 DSH `connection` 的
+`requestRejection`——Host/Origin 栅栏（挡跨站页面发起的请求、`Origin: null` 的不透明来源、
+DNS rebinding 和非本机 Host）加上浏览器凭据校验（请求要带 DSH 登录后的会话 cookie）。
+拒绝时回 `401`（没登录）或 `403`（来源不对），正文是 `{ ok: false, error }`；
+当前 profile 没有 `connection` 服务时回 `503` 而不是放行。
+
 ## 版本号
 
 面板顶栏显示插件版本（形如 `v0.18.1`），数值来自本插件 `package.json` 的 `version`，

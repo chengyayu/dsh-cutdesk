@@ -65,7 +65,7 @@ test('panel state exposes models, unit prices, and picks up the saved model', as
   const tools = new Map()
   const disposers = []
   const ctx = {
-    get: () => undefined,
+    get: (name) => (name === 'connection' ? { requestRejection: () => undefined } : undefined),
     effect(fn) {
       const dispose = fn()
       if (typeof dispose === 'function') disposers.push(dispose)

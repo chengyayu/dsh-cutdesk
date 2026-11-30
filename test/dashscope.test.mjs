@@ -33,7 +33,7 @@ test('a model id alone selects its provider (Bailian) and prices in USD', async 
 
   try {
     apply({
-      get: () => undefined,
+      get: (name) => (name === 'connection' ? { requestRejection: () => undefined } : undefined),
       effect(fn) {
         const dispose = fn()
         if (typeof dispose === 'function') disposers.push(dispose)

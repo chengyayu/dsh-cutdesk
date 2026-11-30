@@ -234,7 +234,8 @@ test('panel import splits a reference video and the model writes every shot', as
   try {
     apply({
       get: (name) => (name === 'llm' ? llm : name === 'attachments' ? attachments
-        : name === 'agentDefaultModel' ? agentDefaultModel : undefined),
+        : name === 'agentDefaultModel' ? agentDefaultModel
+          : name === 'connection' ? { requestRejection: () => undefined } : undefined),
       effect(fn) {
         const dispose = fn()
         if (typeof dispose === 'function') disposers.push(dispose)
@@ -341,7 +342,7 @@ test('breakdown_video tool imports a path, splits without the model, and returns
   const disposers = []
   try {
     apply({
-      get: () => undefined,
+      get: (name) => (name === 'connection' ? { requestRejection: () => undefined } : undefined),
       effect(fn) {
         const dispose = fn()
         if (typeof dispose === 'function') disposers.push(dispose)
@@ -463,7 +464,7 @@ test('multi-file import composes video parts, a separate audio track, and subtit
   const disposers = []
   try {
     apply({
-      get: () => undefined,
+      get: (name) => (name === 'connection' ? { requestRejection: () => undefined } : undefined),
       effect(fn) {
         const dispose = fn()
         if (typeof dispose === 'function') disposers.push(dispose)

@@ -3560,9 +3560,50 @@ export function apply(ctx, config = {}) {
     sendJson(res, { ok: false, error: `仅支持 ${methods.join(' / ')}` }, 405)
   }
 
+  /**
+   * 所有 /cutdesk/* 路由都先过 DSH connection 的检查，再进业务：
+   * Host/Origin 栅栏挡跨站请求、非同源 Origin、DNS rebinding 和非本机 Host；
+   * 浏览器凭据校验要求请求带 DSH 登录 cookie（就是打开面板的那一个会话）。
+   * 结果是 401（没认证）、403（来源不对）、503（当前 profile 没有 connection 服务），放行时是 undefined。
+   */
+  const ACCESS_MESSAGE = {
+    401: '需要先通过 DSH 登录：在 DSH 里刷新面板后再试',
+    403: '请求来源被拒绝：只接受本机、同源的面板请求',
+    503: '当前 profile 没有 connection 服务，无法校验请求来源',
+  }
+
+  function accessStatus(headers) {
+    const connection = ctx.get('connection')
+    return connection === undefined ? 503 : connection.requestRejection({ headers })
+  }
+
+  const accessDenied = (status) => ({ ok: false, error: ACCESS_MESSAGE[status] ?? '请求被拒绝' })
+
+  /** 注册一条 web 路由；handler 与 resource 两种形态都在最前面加同一道访问检查。 */
+  const webServer = {
+    register(spec) {
+      const checked = { ...spec }
+      if (spec.handler !== undefined) {
+        checked.handler = (req, res) => {
+          const status = accessStatus(req.headers)
+          if (status !== undefined) return sendJson(res, accessDenied(status), status)
+          return spec.handler(req, res)
+        }
+      }
+      if (spec.resource !== undefined) {
+        checked.resource = async (request) => {
+          const status = accessStatus(request.headers)
+          if (status !== undefined) return jsonResponse(accessDenied(status), status)
+          return spec.resource(request)
+        }
+      }
+      return ctx.effect(() => ctx.webServer.register(checked))
+    },
+  }
+
   /** 注册一个 JSON 接口：方法白名单与错误序列化在这里，handler 只写业务和成功回包。 */
   function jsonRoute(path, methods, handler, { defaultStatus = 500 } = {}) {
-    return ctx.effect(() => ctx.webServer.register({
+    return ctx.effect(() => webServer.register({
       kind: 'exact',
       path,
       handler: async (req, res) => {
@@ -3649,13 +3690,13 @@ export function apply(ctx, config = {}) {
     return streamFileResponse(req, res, path.join(videosDir, name), 'video/mp4')
   }
 
-  ctx.effect(() => ctx.webServer.register({
+  ctx.effect(() => webServer.register({
     kind: 'exact',
     path: `${API_BASE}/state`,
     resource: guard(() => snapshot()),
   }))
 
-  ctx.effect(() => ctx.webServer.register({
+  ctx.effect(() => webServer.register({
     kind: 'exact',
     path: `${API_BASE}/job`,
     resource: guard(async (request) => {
@@ -3795,7 +3836,7 @@ export function apply(ctx, config = {}) {
     }
   })
 
-  ctx.effect(() => ctx.webServer.register({
+  ctx.effect(() => webServer.register({
     kind: 'exact',
     path: `${API_BASE}/key`,
     handler: async (req, res) => {
@@ -3852,14 +3893,14 @@ export function apply(ctx, config = {}) {
     sendJson(res, { ok: true, settings: runtime.state.settings, current: currentParams(provider) })
   }, { defaultStatus: 400 })
 
-  ctx.effect(() => ctx.webServer.register({
+  ctx.effect(() => webServer.register({
     kind: 'prefix',
     path: MEDIA_BASE,
     handler: streamVideo,
   }))
 
   // 面板里续拍时显示首帧缩略图；同一个接口也供生成时取帧（有缓存）。
-  ctx.effect(() => ctx.webServer.register({
+  ctx.effect(() => webServer.register({
     kind: 'prefix',
     path: `${ROUTE_BASE}/frame`,
     resource: async (request) => {
@@ -3884,7 +3925,7 @@ export function apply(ctx, config = {}) {
   }))
 
   // 关键帧库：面板上传/删除，以及缩略图预览。
-  ctx.effect(() => ctx.webServer.register({
+  ctx.effect(() => webServer.register({
     kind: 'exact',
     path: `${API_BASE}/keyframe`,
     handler: async (req, res) => {
@@ -3907,7 +3948,7 @@ export function apply(ctx, config = {}) {
     },
   }))
 
-  ctx.effect(() => ctx.webServer.register({
+  ctx.effect(() => webServer.register({
     kind: 'prefix',
     path: `${ROUTE_BASE}/keyframe`,
     resource: async (request) => {
@@ -3927,7 +3968,7 @@ export function apply(ctx, config = {}) {
   }))
 
   // 参考视频拆解：导入（POST 原始字节）/ 删除 / 重试 / 把某一段放回创作区。
-  ctx.effect(() => ctx.webServer.register({
+  ctx.effect(() => webServer.register({
     kind: 'exact',
     path: `${API_BASE}/breakdown`,
     handler: async (req, res) => {
@@ -3998,7 +4039,7 @@ export function apply(ctx, config = {}) {
   }, { defaultStatus: 400 })
 
   // 关键帧缩略图（同步返回）与懒切片段的 mp4（第一次访问时本地重编码）。
-  ctx.effect(() => ctx.webServer.register({
+  ctx.effect(() => webServer.register({
     kind: 'prefix',
     path: `${ROUTE_BASE}/breakdown`,
     handler: async (req, res) => {

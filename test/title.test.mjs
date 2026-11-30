@@ -63,7 +63,7 @@ test('titles stay separate from prompts and can be renamed or cleared', async ()
 
   try {
     apply({
-      get: () => undefined,
+      get: (name) => (name === 'connection' ? { requestRejection: () => undefined } : undefined),
       effect(fn) {
         const dispose = fn()
         if (typeof dispose === 'function') disposers.push(dispose)

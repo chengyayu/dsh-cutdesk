@@ -70,7 +70,7 @@ test('works hold ordered clips and generated takes attach back to their clip', a
 
   try {
     apply({
-      get: () => undefined,
+      get: (name) => (name === 'connection' ? { requestRejection: () => undefined } : undefined),
       effect(fn) {
         const dispose = fn()
         if (typeof dispose === 'function') disposers.push(dispose)
@@ -232,7 +232,7 @@ test('a take referenced by a clip survives history rotation', async () => {
     }), 'utf8')
 
     apply({
-      get: () => undefined,
+      get: (name) => (name === 'connection' ? { requestRejection: () => undefined } : undefined),
       effect(fn) {
         const dispose = fn()
         if (typeof dispose === 'function') disposers.push(dispose)

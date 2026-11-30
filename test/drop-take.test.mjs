@@ -123,7 +123,7 @@ test('deleting a take purges its file, cached frame, history entry and every wor
     }), 'utf8')
 
     apply({
-      get: () => undefined,
+      get: (name) => (name === 'connection' ? { requestRejection: () => undefined } : undefined),
       effect(fn) {
         const dispose = fn()
         if (typeof dispose === 'function') disposers.push(dispose)

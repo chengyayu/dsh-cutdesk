@@ -69,7 +69,7 @@ test('regenerate keeps the source clip and the composer settings, and accepts a 
 
   try {
     apply({
-      get: () => undefined,
+      get: (name) => (name === 'connection' ? { requestRejection: () => undefined } : undefined),
       effect(fn) {
         const dispose = fn()
         if (typeof dispose === 'function') disposers.push(dispose)
@@ -176,7 +176,7 @@ test('regenerate validates a merge source list instead of silently reusing it', 
       keyframes: [],
     }))
     apply({
-      get: () => undefined,
+      get: (name) => (name === 'connection' ? { requestRejection: () => undefined } : undefined),
       effect(fn) {
         const dispose = fn()
         if (typeof dispose === 'function') disposers.push(dispose)
@@ -253,7 +253,7 @@ test('regenerate writes no history entry before the new job finishes', async () 
       keyframes: [],
     }))
     apply({
-      get: () => undefined,
+      get: (name) => (name === 'connection' ? { requestRejection: () => undefined } : undefined),
       effect(fn) {
         const dispose = fn()
         if (typeof dispose === 'function') disposers.push(dispose)
