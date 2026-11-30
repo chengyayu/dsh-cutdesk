@@ -3,7 +3,7 @@
 [![test](https://github.com/chengyayu/dsh-cutdesk/actions/workflows/test.yml/badge.svg)](https://github.com/chengyayu/dsh-cutdesk/actions/workflows/test.yml)
 [![license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-> **English** — A DeepSeek Harness plugin for short-video production: a *work* is an ordered list of *clips*, each with its own title, script, first frame, model settings, and one or more AI takes. Reference videos split into shots with keyframes, shot scripts, and dialogue; two providers, seven models, per-second cost estimates, local ffmpeg export. **Install:** Plugins → Add plugin, then paste `https://github.com/chengyayu/dsh-cutdesk` (or a local clone directory). Needs `ffmpeg` and a MiniMax or DashScope API key. Full guide, in Chinese: [docs/GUIDE.md](docs/GUIDE.md).
+> **English** — A DeepSeek Harness plugin for short-video production: a *work* is an ordered list of *clips*, each with its own title, script, first frame, model settings, and one or more AI takes. Reference videos split into shots with keyframes, shot scripts, and dialogue; two providers, seven models, per-second cost estimates, local ffmpeg export. **Install:** `dsh plugin --profile web add dsh-cutdesk` (npm), or Plugins → Add plugin and paste `https://github.com/chengyayu/dsh-cutdesk` (or a local clone directory). Needs `ffmpeg` and a MiniMax or DashScope API key. Full guide, in Chinese: [docs/GUIDE.md](docs/GUIDE.md).
 
 一句话 → 短视频。**作品**由有序的**片段**组成，每个片段有自己的标题、脚本、首帧和参数，以及一版或多版 AI 成片；侧边栏「成片工坊」打开就是作品工作台，作品可连播、可导出成一条。
 
@@ -22,7 +22,17 @@
 - MiniMax 或阿里云百炼的 API Key
 - 插件没有 npm 依赖，也不需要构建
 
-### 方式一：直接装 Git 仓库（推荐）
+### 方式一：从 npm 安装（推荐）
+
+```bash
+dsh plugin --profile web add dsh-cutdesk
+```
+
+也可以在侧边栏 **插件 → 添加插件 → 安装第三方插件** 里粘贴包名 `dsh-cutdesk`。
+
+npm 上是预构建包，不走源码构建、不用等构建授权，装得最快；升级就是装新版本。装好后插件行默认启用：侧边栏出现「成片工坊」、新会话的工具里有 `generate_video`，就是装好了。没生效就重启 DSH。
+
+### 方式二：直接装 Git 仓库
 
 1. 侧边栏 **插件** → 右上 **添加插件** → **安装第三方插件**
 2. 输入框粘贴仓库地址：
@@ -35,9 +45,9 @@
 
 从 GitHub 拉取，需要网络能访问 github.com；第一次装大约三分钟，等日志里出现 `Done` 再回来看插件行。
 
-装的是仓库副本，升级时在插件页移除后重装。访问 GitHub 需要代理、或者想改代码，用方式二。
+装的是仓库副本，升级时在插件页移除后重装。访问 GitHub 需要代理、或者想改代码，用方式三。
 
-### 方式二：本地目录（要改代码，或想 `git pull` 升级）
+### 方式三：本地目录（要改代码，或想 `git pull` 升级）
 
 ```bash
 git clone https://github.com/chengyayu/dsh-cutdesk.git ~/dsh-plugins/dsh-cutdesk
