@@ -1,0 +1,115 @@
+# Cutdesk
+
+[![test](https://github.com/chengyayu/dsh-cutdesk/actions/workflows/test.yml/badge.svg)](https://github.com/chengyayu/dsh-cutdesk/actions/workflows/test.yml)
+[![license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+[中文](README.md) | **English**
+
+One line in, a short video out. A **work** is an ordered list of **clips**; each clip has its own title, script, first frame and parameters, plus one or more AI takes. The sidebar panel opens straight into the workbench — works play back in sequence and export as a single file.
+
+- Two providers, seven models: MiniMax (H3 / Highspeed / Lite / Max) and Alibaba Cloud Bailian · Wanxiang (3.0 / 3.0 Prime / 2.7), switched in the panel and priced per second
+- A reference video imports together with a separate audio track and subtitles, splits into 2–12 shots, and each shot carries a keyframe, a title, a reusable shot script and its dialogue; cuts avoid speech
+- Agent tools for generating, checking, concatenating and breaking down — sharing one set of logic with the panel
+
+![The Cutdesk panel: the work title with play and export on top, the clip strip in the middle, and the selected clip below](docs/preview.svg)
+
+## Install
+
+**Requirements**
+
+- DSH desktop or `dsh web` (developed and verified on 0.2.2-rc.5)
+- `ffmpeg` / `ffprobe` on the machine — breakdown, concatenation, export and last-frame extraction all use them (macOS: `brew install ffmpeg`)
+- A MiniMax or Alibaba Cloud Bailian API key
+- The plugin has no npm dependencies and no build step
+
+### Option 1: install from npm (recommended)
+
+```bash
+dsh plugin --profile web add dsh-cutdesk
+```
+
+You can also paste the package name `dsh-cutdesk` into **Plugins → Add plugin → Install third-party plugin** in the sidebar.
+
+npm serves a prebuilt package, so there is no source build and no build-approval wait; upgrading means installing the new version. The plugin row is enabled by default — the 「成片工坊」 entry appears in the sidebar and `generate_video` shows up among a new session's tools. Restart DSH if it does not take effect.
+
+### Option 2: install the Git repository
+
+1. Sidebar **Plugins** → **Add plugin** (top right) → **Install third-party plugin**
+2. Paste the repository URL:
+
+   ```
+   https://github.com/chengyayu/dsh-cutdesk
+   ```
+
+3. Install. The plugin row is enabled by default — the 「成片工坊」 entry appears in the sidebar and `generate_video` shows up among a new session's tools. Restart DSH if it does not take effect.
+
+Fetching from GitHub needs access to github.com; the first install takes about three minutes, so wait for `Done` in the log before checking the plugin row.
+
+This installs a copy of the repository, so upgrading means removing it in the plugins page and reinstalling. If you need a proxy for GitHub, or want to change the code, use Option 3.
+
+### Option 3: local directory (to change code, or upgrade with `git pull`)
+
+```bash
+git clone https://github.com/chengyayu/dsh-cutdesk.git ~/dsh-plugins/dsh-cutdesk
+```
+
+Then open **Add plugin** again and paste the directory's **absolute path** (for example `/Users/you/dsh-plugins/dsh-cutdesk`). DSH links this directory instead of copying it, so code changes or `git pull` take effect after a DSH restart.
+
+### Configure keys
+
+Click 「未配置 Key」 in the panel's top right and fill it in (stored in the DSH credential store), or write into `~/.dsh/.env`:
+
+```
+MINIMAX_API_KEY=...
+DASHSCOPE_API_KEY=...
+```
+
+### Uninstall
+
+Disable or remove 「成片工坊」 on the plugins page; finished videos and `state.json` under `~/.dsh/cutdesk/` are kept.
+
+Since 0.18 the package was renamed from `text2video` to `dsh-cutdesk` and the data directory follows: the first start moves `~/.dsh/text2video/` to `~/.dsh/cutdesk/`, so existing works and takes are not lost.
+
+## Quick start
+
+1. Open the workbench from 「成片工坊」 in the sidebar — one work already exists, no need to create one
+2. On the clip strip, 「添加片段」 → blank clip, then write a title and a script
+3. Set ratio, duration and resolution; expand the muted 「模型」 row to switch provider and model — the estimated cost sits to the right of the button
+4. Click 「生成视频」 to submit; the finished take becomes this clip's latest version. Repeat step 2 for further clips
+5. 「播放作品」 plays the clips in order; 「导出成片」 joins them with local ffmpeg (no cost)
+
+## What the panel gives you
+
+| Entry | What it does |
+|---|---|
+| 「成片工坊」 | The workbench: work header (title, total duration, play, export), the clip strip, and the clip editor (script on the left, takes and versions on the right) |
+| 「添加片段」 | Three sources: blank clip / breakdown of a reference video / the take library |
+| 「参考视频 → 片段」 | Imports video parts + audio track + subtitles, splits into 2–12 shots, adds them one by one or all at once |
+| 「作品列表」 · 「保存作品」 | Card view of every work; ⌘S / Ctrl+S saves immediately (it also autosaves) |
+| 「成片库」 | Every version of every take, ready to add to a work or download |
+
+## Agent tools
+
+| Tool | What it does |
+|---|---|
+| `generate_video` | Submits and waits, returning the local mp4 path and the estimated cost; accepts `title`, and `firstFrameFrom` to continue from the previous take's last frame |
+| `video_status` | Checks the jobs still running in this process |
+| `concat_videos` | Joins finished takes in order with local ffmpeg |
+| `breakdown_video` | Imports a local reference video, splits it into N shots and returns each shot's title, script and keyframe |
+| `breakdown_status` | Checks one breakdown's progress and every shot |
+
+## Reference-video breakdown
+
+An existing video can become a source of clips: video parts, a separate audio track and subtitles (SRT / VTT / ASS) import together and split into 2–12 shots, each with a keyframe, a title, a shot script and its dialogue. Cuts avoid speech, and an optional whole-video analysis turns it into one shot list. Without subtitles you can wire up a local transcription command, or enable DSH's built-in local speech recognition (SenseVoice). The model can be skipped entirely: turn analysis off and the plugin only splits and extracts keyframes.
+
+Details live in the [guide](docs/GUIDE.md), which is in Chinese.
+
+## Cost
+
+Estimate = unit price × duration, shown next to the 「生成视频」 button; Bailian prices in USD with a converted CNY reference alongside. The price table sits under 「模型 → 价目表」 in the panel, and the `priceOverrides` setting overrides it when prices change. **Actual billing is whatever the provider charges.**
+
+## More
+
+- [Guide](docs/GUIDE.md) (Chinese): panel interaction, breakdown details, price table, every config option, data directory, HTTP routes, known limitations
+- Self-test: `node --test test/*.test.mjs`
+- License: [MIT](LICENSE)
