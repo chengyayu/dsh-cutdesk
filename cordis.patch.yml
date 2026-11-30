@@ -1,8 +1,8 @@
-# 视频制作的 Loader 补丁层：插入一行插件。可配置项见 index.js 顶部的 DEFAULTS。
+# 成片工坊的 Loader 补丁层：插入一行插件。可配置项见 index.js 顶部的 DEFAULTS。
 # 面板里选过服务商/模型后，选择会写进 <dataDir>/state.json，优先于这里的 provider/minimaxModel/dashscopeModel。
 # 单价与汇率可用 priceOverrides / usdToCny 覆盖，详见 README。
 - insert:
-    - id: text2video
-      name: '@local/text2video'
+    - id: cutdesk
+      name: 'dsh-cutdesk'
       config:
         provider: minimax

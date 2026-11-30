@@ -133,7 +133,7 @@ test('deleting a take purges its file, cached frame, history entry and every wor
       tools: { register: () => () => {} },
     }, { dataDir: dir, provider: 'minimax' })
 
-    const takeRoute = routes.get('/text2video/api/take')
+    const takeRoute = routes.get('/cutdesk/api/take')
     assert.ok(takeRoute?.handler, '注册了删除版本的接口')
 
     const dropped = await post(takeRoute, null, 'DELETE', '?id=take-a')

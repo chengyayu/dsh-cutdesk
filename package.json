@@ -1,9 +1,8 @@
 {
-  "name": "@local/text2video",
-  "version": "0.17.1",
-  "private": true,
+  "name": "dsh-cutdesk",
+  "version": "0.18.0",
   "type": "module",
-  "description": "视频制作：作品由有序片段组成，片段是标题、脚本、首帧与多版 AI 成片；参考视频可与独立音轨、字幕一起导入，拆成多份片段元数据（标题、脚本、关键帧、台词）并直接加入作品；支持多服务商/多视频模型、按秒价格预估、末帧续拍、作品连播与本地导出；侧边栏面板 + 智能体工具",
+  "description": "成片工坊：作品由有序片段组成，片段是标题、脚本、首帧与多版 AI 成片；参考视频可与独立音轨、字幕一起导入，拆成多份片段元数据（标题、脚本、关键帧、台词）并直接加入作品；支持多服务商/多视频模型、按秒价格预估、末帧续拍、作品连播与本地导出；侧边栏面板 + 智能体工具",
   "exports": {
     ".": "./index.js",
     "./client": "./client.js",
@@ -38,11 +37,13 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/chengyayu/text2video.git"
+    "url": "https://github.com/chengyayu/dsh-cutdesk.git"
   },
   "keywords": [
     "dsh-plugin",
     "video",
+    "short-video",
+    "storyboard",
     "text-to-video",
     "minimax",
     "dashscope"

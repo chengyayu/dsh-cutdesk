@@ -1,14 +1,14 @@
-# 视频制作（Video studio）
+# 成片工坊（Cutdesk）
 
-> **English** — A DeepSeek Harness plugin for short-video production: a *work* is an ordered list of *clips*, each with its own title, script, first frame, model settings, and one or more AI takes. Reference videos split into shots with keyframes, shot scripts, and dialogue; two providers, seven models, per-second cost estimates, local ffmpeg export. **Install:** Plugins → Add plugin, then paste `https://github.com/chengyayu/text2video` (or a local clone directory). Needs `ffmpeg` and a MiniMax or DashScope API key. Full guide, in Chinese: [docs/GUIDE.md](docs/GUIDE.md).
+> **English** — A DeepSeek Harness plugin for short-video production: a *work* is an ordered list of *clips*, each with its own title, script, first frame, model settings, and one or more AI takes. Reference videos split into shots with keyframes, shot scripts, and dialogue; two providers, seven models, per-second cost estimates, local ffmpeg export. **Install:** Plugins → Add plugin, then paste `https://github.com/chengyayu/dsh-cutdesk` (or a local clone directory). Needs `ffmpeg` and a MiniMax or DashScope API key. Full guide, in Chinese: [docs/GUIDE.md](docs/GUIDE.md).
 
-一句话 → 短视频。**作品**由有序的**片段**组成，每个片段有自己的标题、脚本、首帧和参数，以及一版或多版 AI 成片；侧边栏「视频制作」打开就是作品工作台，作品可连播、可导出成一条。
+一句话 → 短视频。**作品**由有序的**片段**组成，每个片段有自己的标题、脚本、首帧和参数，以及一版或多版 AI 成片；侧边栏「成片工坊」打开就是作品工作台，作品可连播、可导出成一条。
 
 - 两家服务商、七个模型：MiniMax（H3 / 极速 / 轻量 / Max）、阿里云百炼·万相（3.0 / 3.0 Prime / 2.7），面板里切换，按秒估价
 - 参考视频可以和独立音轨、字幕一起导入，按镜头切成 2–12 段，每段带关键帧、标题、可复用脚本和台词，切点避开对白
 - 生成、查询、拼接、拆解都有智能体工具，和面板共用同一套逻辑
 
-![视频制作面板：上方作品标题与播放/导出，中间片段轨道，下方选中片段的编辑区](docs/preview.svg)
+![成片工坊面板：上方作品标题与播放/导出，中间片段轨道，下方选中片段的编辑区](docs/preview.svg)
 
 ## 安装
 
@@ -25,10 +25,10 @@
 2. 输入框粘贴仓库地址：
 
    ```
-   https://github.com/chengyayu/text2video
+   https://github.com/chengyayu/dsh-cutdesk
    ```
 
-3. 点安装。插件行默认启用；侧边栏出现「视频制作」、新会话的工具里有 `generate_video`，就是装好了。没生效就重启 DSH。
+3. 点安装。插件行默认启用；侧边栏出现「成片工坊」、新会话的工具里有 `generate_video`，就是装好了。没生效就重启 DSH。
 
 从 GitHub 拉取，需要网络能访问 github.com；第一次装大约三分钟，等日志里出现 `Done` 再回来看插件行。
 
@@ -37,10 +37,10 @@
 ### 方式二：本地目录（要改代码，或想 `git pull` 升级）
 
 ```bash
-git clone https://github.com/chengyayu/text2video.git ~/dsh-plugins/text2video
+git clone https://github.com/chengyayu/dsh-cutdesk.git ~/dsh-plugins/dsh-cutdesk
 ```
 
-同样进 **添加插件**，粘贴该目录的**绝对路径**（如 `/Users/you/dsh-plugins/text2video`）。DSH 直接链接这个目录，不复制：改完代码或 `git pull` 之后重启 DSH 即生效。
+同样进 **添加插件**，粘贴该目录的**绝对路径**（如 `/Users/you/dsh-plugins/dsh-cutdesk`）。DSH 直接链接这个目录，不复制：改完代码或 `git pull` 之后重启 DSH 即生效。
 
 ### 配 Key
 
@@ -53,11 +53,11 @@ DASHSCOPE_API_KEY=...
 
 ### 卸载
 
-插件页对「视频制作」停用或移除即可；`~/.dsh/text2video/` 里已生成的成片和 `state.json` 不会被删。
+插件页对「成片工坊」停用或移除即可；`~/.dsh/cutdesk/` 里已生成的成片和 `state.json` 不会被删。
 
 ## 快速开始
 
-1. 侧边栏「视频制作」打开工作台——默认已经有一个作品，不用先新建
+1. 侧边栏「成片工坊」打开工作台——默认已经有一个作品，不用先新建
 2. 片段轨道「添加片段」→ 空白片段，写标题和脚本
 3. 定比例、时长、清晰度；展开那行弱化的「模型」可以换服务商和模型，按钮右侧是预估费用
 4. 点「生成视频」提交，出片后自动成为这个片段的最新版本；再加片段就重复第 2 步
@@ -67,7 +67,7 @@ DASHSCOPE_API_KEY=...
 
 | 入口 | 做什么 |
 |---|---|
-| 「视频制作」 | 作品工作台：作品头（标题、总时长、播放、导出）、片段轨道、片段编辑区（左写脚本，右看成片与版本） |
+| 「成片工坊」 | 作品工作台：作品头（标题、总时长、播放、导出）、片段轨道、片段编辑区（左写脚本，右看成片与版本） |
 | 「添加片段」 | 三条来路：空白片段 / 参考视频拆解 / 成片库 |
 | 「参考视频 → 片段」 | 导入视频分段 + 音轨 + 字幕，按镜头切成 2–12 段，逐段或全部加入作品 |
 | 「作品列表」「保存作品」 | 卡片管理全部作品；⌘S / Ctrl+S 立刻落盘（平时也会自动保存） |

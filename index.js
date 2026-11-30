@@ -1,11 +1,11 @@
 /**
- * 视频制作 —— Host 半边。
+ * 成片工坊 —— Host 半边。
  *
  * 六件事：
  *   1. 把「一句话」提交给视频服务商（MiniMax / 阿里云百炼·万相）的异步接口，支持多模型与按秒估价；
  *   2. 轮询任务、下载 mp4、登记本地历史（成片也是片段的「版本」）；
  *   3. 维护「作品 → 有序片段 → 片段版本」这层结构，并把生成结果挂回发起它的片段；
- *   4. 给面板提供 /text2video/api/* 与 /text2video/media/*（媒体支持 Range，可拖进度条）；
+ *   4. 给面板提供 /cutdesk/api/* 与 /cutdesk/media/*（媒体支持 Range，可拖进度条）；
  *   5. 用本地 ffmpeg 把多段成片拼成一条、或抽出末帧给下一段做首帧（都不调用视频模型）；
  *   6. 给智能体注册 generate_video / video_status / concat_videos 三个工具。
  *
@@ -25,7 +25,7 @@ const execFileAsync = promisify(execFile)
 
 export const inject = ['webServer', 'tools']
 
-const ROUTE_BASE = '/text2video'
+const ROUTE_BASE = '/cutdesk'
 const API_BASE = `${ROUTE_BASE}/api`
 const MEDIA_BASE = `${ROUTE_BASE}/media`
 
@@ -34,7 +34,7 @@ const DSH_HOME = process.env.DSH_HOME || path.join(homedir(), '.dsh')
 /** 可配置项。刻意不导出 Config schema：profile 插件解析不到 schemastery，默认值在这里兜底。 */
 const DEFAULTS = {
   /** 数据目录：state.json、videos/ 都放这里。 */
-  dataDir: path.join(DSH_HOME, 'text2video'),
+  dataDir: path.join(DSH_HOME, 'cutdesk'),
   /** 默认服务商；面板里选过的值会写进 state.json 覆盖它。 */
   provider: 'minimax',
   /** generate_video 默认最多等多久（毫秒）。 */
@@ -197,7 +197,7 @@ const PROVIDER_CATALOG = {
         price: { '480P': 0.33, '768P': 0.5 },
       },
     },
-    /** 视频制作（t2va）：content 里 text 必填。 */
+    /** 成片工坊（t2va）：content 里 text 必填。 */
     async submit({ prompt, model, baseUrl, key, duration, ratio, resolution, firstFrame, signal }) {
       const content = [{ type: 'text', text: prompt }]
       if (firstFrame) content.push({ type: 'image_url', image_url: { url: firstFrame }, role: 'first_frame' })
@@ -2892,7 +2892,7 @@ export function apply(ctx, config = {}) {
     const request = normalizeRequest(input)
     const key = await resolveKey(request.def.keyRef)
     if (key === undefined) {
-      throw new Error(`还没有配置 ${request.def.keyRef}：在「视频制作」面板里填入 Key，或写进 ~/.dsh/.env`)
+      throw new Error(`还没有配置 ${request.def.keyRef}：在「成片工坊」面板里填入 Key，或写进 ~/.dsh/.env`)
     }
     const first = await resolveFirstFrame(request, signal)
     const firstFrame = first.dataUrl
@@ -4099,7 +4099,7 @@ export function apply(ctx, config = {}) {
       }
       if (value.firstFrameName) lines.push(`首帧：关键帧 ${value.firstFrameName}`)
       else if (value.firstFrameFrom) lines.push(`首帧：续拍自 ${value.firstFrameFrom} 的末帧`)
-      lines.push(`任务：${value.jobId}（左侧栏「视频制作」面板里也能回放）`)
+      lines.push(`任务：${value.jobId}（左侧栏「成片工坊」面板里也能回放）`)
       return [{ type: 'text', text: lines.join('\n') }]
     }
     if (value.status === 'failed') {
@@ -4110,7 +4110,7 @@ export function apply(ctx, config = {}) {
     }
     return [{
       type: 'text',
-      text: `任务 ${value.jobId} 还在后台生成（${value.status}）。稍后用 video_status 查询，或在左侧栏「视频制作」面板里看进度。`,
+      text: `任务 ${value.jobId} 还在后台生成（${value.status}）。稍后用 video_status 查询，或在左侧栏「成片工坊」面板里看进度。`,
     }]
   }
 
@@ -4173,7 +4173,7 @@ export function apply(ctx, config = {}) {
     isConcurrencySafe: () => true,
     presentCall: (args) => ({
       card: 'generic',
-      title: `视频制作 · ${String(args?.title || args?.prompt || '').slice(0, 40)}`,
+      title: `成片工坊 · ${String(args?.title || args?.prompt || '').slice(0, 40)}`,
       kind: 'other',
       rawInput: {
         prompt: args?.prompt, title: args?.title, provider: args?.provider, model: args?.model,
@@ -4278,7 +4278,7 @@ export function apply(ctx, config = {}) {
         text: [
           `已拼接 ${value.clips} 段${value.title ? `「${value.title}」` : ''}，成片保存在：${value.path}`,
           `时长 ${value.durationSeconds.toFixed(1)}s · ${value.resolution}${value.bytes ? ` · ${(value.bytes / 1024 / 1024).toFixed(1)} MB` : ''}`,
-          `任务：${value.mergedId}（左侧栏「视频制作」面板里可以回放、下载）`,
+          `任务：${value.mergedId}（左侧栏「成片工坊」面板里可以回放、下载）`,
         ].join('\n'),
       }],
     },

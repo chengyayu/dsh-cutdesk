@@ -76,8 +76,8 @@ test('generate_video sends the selected model and returns its cost estimate', as
     assert.ok(existsSync(done.path), 'downloaded clip should exist')
     assert.equal((await readFile(done.path)).length, 4)
 
-    const state = await (await routes.get('/text2video/api/state').resource(
-      new Request('http://localhost/text2video/api/state'),
+    const state = await (await routes.get('/cutdesk/api/state').resource(
+      new Request('http://localhost/cutdesk/api/state'),
     )).json()
     assert.equal(state.history.length, 1)
     assert.equal(state.history[0].model, 'MiniMax-H3-Lite')

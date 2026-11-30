@@ -244,12 +244,12 @@ test('panel import splits a reference video and the model writes every shot', as
       tools: { register: (definition) => { tools.set(definition.name, definition); return () => {} } },
     }, { dataDir: dir, provider: 'minimax', analysisTimeoutMs: 60_000 })
 
-    const state = async () => (await routes.get('/text2video/api/state').resource(
-      new Request('http://localhost/text2video/api/state'),
+    const state = async () => (await routes.get('/cutdesk/api/state').resource(
+      new Request('http://localhost/cutdesk/api/state'),
     )).json()
 
     const request = Readable.from([await readFile(source)])
-    request.url = 'http://localhost/text2video/api/breakdown?name=reference.mp4&segments=2&analyze=1&language=zh&brief=冷色调'
+    request.url = 'http://localhost/cutdesk/api/breakdown?name=reference.mp4&segments=2&analyze=1&language=zh&brief=冷色调'
     request.method = 'POST'
     const response = {
       statusCode: 200,
@@ -257,7 +257,7 @@ test('panel import splits a reference video and the model writes every shot', as
       setHeader(key, value) { this.headers[key] = value },
       end(text) { this.body = text },
     }
-    await routes.get('/text2video/api/breakdown').handler(request, response)
+    await routes.get('/cutdesk/api/breakdown').handler(request, response)
     const submitted = JSON.parse(response.body)
     assert.equal(submitted.ok, true)
     assert.equal(submitted.breakdown.status, 'running')
@@ -280,7 +280,7 @@ test('panel import splits a reference video and the model writes every shot', as
       assert.equal(shot.title, '镜头标签')
       assert.equal(shot.script, '中景跟拍，冷色调。')
       assert.ok(existsSync(shot.keyframePath), 'keyframe should be written')
-      assert.match(shot.keyframeUrl, new RegExp(`/text2video/breakdown/${id}/frame/`))
+      assert.match(shot.keyframeUrl, new RegExp(`/cutdesk/breakdown/${id}/frame/`))
     }
     // 一段一次视觉请求 + 一次整体分析；图片只出现在逐段请求里。
     assert.equal(llmCalls.length, 3)
@@ -299,10 +299,10 @@ test('panel import splits a reference video and the model writes every shot', as
 
     // 放回创作区：关键帧进首帧库，标题/脚本原样返回。
     const useRequest = Readable.from([Buffer.from(JSON.stringify({ id, index: 1 }))])
-    useRequest.url = 'http://localhost/text2video/api/breakdown/use'
+    useRequest.url = 'http://localhost/cutdesk/api/breakdown/use'
     useRequest.method = 'POST'
     const useResponse = { statusCode: 200, headers: {}, setHeader(key, value) { this.headers[key] = value }, end(text) { this.body = text } }
-    await routes.get('/text2video/api/breakdown/use').handler(useRequest, useResponse)
+    await routes.get('/cutdesk/api/breakdown/use').handler(useRequest, useResponse)
     const used = JSON.parse(useResponse.body)
     assert.equal(used.ok, true)
     assert.equal(used.title, '镜头标签')
@@ -314,10 +314,10 @@ test('panel import splits a reference video and the model writes every shot', as
     const imported = snapshot.breakdowns.find((item) => item.id === id)
     const sourceCopy = imported.sourcePath
     const deleteRequest = Readable.from([])
-    deleteRequest.url = `http://localhost/text2video/api/breakdown?id=${id}`
+    deleteRequest.url = `http://localhost/cutdesk/api/breakdown?id=${id}`
     deleteRequest.method = 'DELETE'
     const deleteResponse = { statusCode: 200, headers: {}, setHeader(key, value) { this.headers[key] = value }, end(text) { this.body = text } }
-    await routes.get('/text2video/api/breakdown').handler(deleteRequest, deleteResponse)
+    await routes.get('/cutdesk/api/breakdown').handler(deleteRequest, deleteResponse)
     assert.equal(JSON.parse(deleteResponse.body).ok, true)
     assert.equal(existsSync(sourceCopy), false)
     assert.equal((await state()).breakdowns.length, 0)
@@ -478,10 +478,10 @@ test('multi-file import composes video parts, a separate audio track, and subtit
       if (id) query.set('id', id)
       else query.set('draft', '1')
       const req = Readable.from([await readFile(file)])
-      req.url = `http://localhost/text2video/api/breakdown?${query}`
+      req.url = `http://localhost/cutdesk/api/breakdown?${query}`
       req.method = 'POST'
       const res = { statusCode: 200, headers: {}, setHeader(key, value) { this.headers[key] = value }, end(text) { this.body = text } }
-      await routes.get('/text2video/api/breakdown').handler(req, res)
+      await routes.get('/cutdesk/api/breakdown').handler(req, res)
       return JSON.parse(res.body)
     }
     const post = async (path, body) => {
@@ -504,14 +504,14 @@ test('multi-file import composes video parts, a separate audio track, and subtit
     const withSub = await upload(subtitleB, { id, kind: 'subtitle', name: 'lines-b.srt' })
     assert.equal(withSub.breakdown.sources.length, 5)
 
-    const started = await post('/text2video/api/breakdown/start', {
+    const started = await post('/cutdesk/api/breakdown/start', {
       id, segments: 2, analyze: 0, overview: 0,
     })
     assert.equal(started.ok, true)
     assert.equal(started.breakdown.status, 'running')
 
-    const state = async () => (await routes.get('/text2video/api/state').resource(
-      new Request('http://localhost/text2video/api/state'),
+    const state = async () => (await routes.get('/cutdesk/api/state').resource(
+      new Request('http://localhost/cutdesk/api/state'),
     )).json()
     let current = null
     for (let attempt = 0; attempt < 300; attempt += 1) {
@@ -541,10 +541,10 @@ test('multi-file import composes video parts, a separate audio track, and subtit
     // 删掉记录时，拼好的工作文件和五个来源一起清掉。
     const files = [current.sourcePath, ...current.sources.map((source) => path.join(dir, 'imports', source.file))]
     const deleteReq = Readable.from([])
-    deleteReq.url = `http://localhost/text2video/api/breakdown?id=${id}`
+    deleteReq.url = `http://localhost/cutdesk/api/breakdown?id=${id}`
     deleteReq.method = 'DELETE'
     const deleteRes = { statusCode: 200, headers: {}, setHeader(key, value) { this.headers[key] = value }, end(text) { this.body = text } }
-    await routes.get('/text2video/api/breakdown').handler(deleteReq, deleteRes)
+    await routes.get('/cutdesk/api/breakdown').handler(deleteReq, deleteRes)
     assert.equal(JSON.parse(deleteRes.body).ok, true)
     for (const file of files) assert.equal(existsSync(file), false, `${path.basename(file)} should be removed`)
   } finally {

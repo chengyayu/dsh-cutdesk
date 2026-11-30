@@ -1,18 +1,18 @@
 window.__ModuleLoader__.load({
-  id: '@local/text2video',
+  id: 'dsh-cutdesk',
   factory(require) {
     const React = require('react')
     const h = React.createElement
     const { useCallback, useEffect, useMemo, useRef, useState } = React
 
-    const API = '/text2video/api'
-    const NS = 'text2video'
+    const API = '/cutdesk/api'
+    const NS = 'cutdesk'
     // 创作区草稿只存在本机浏览器里：它是「还没生成」的输入，不是成片数据。
-    const WORK_KEY = 'text2video:work:v1'
+    const WORK_KEY = 'cutdesk:work:v1'
 
     const DICT_ZH = {
       versionLabel: '版本',
-      title: '视频制作',
+      title: '成片工坊',
       promptLabel: '脚本',
       titleLabel: '标题',
       titleFieldPlaceholder: '标题，例如：镜头1 · 雨夜出场',
@@ -85,7 +85,7 @@ window.__ModuleLoader__.load({
       loadFailed: '读取面板状态失败',
       needRestartTitle: '面板已更新，Host 还是旧版本',
       needRestartHint: '这次改动同时更新了面板和 Host。重启 DSH 后再打开本面板，作品与片段才会出现。',
-      apiNotReady: '接口没有响应：如果刚更新过插件，请重启 DSH 或重新加载 @local/text2video 后再试。',
+      apiNotReady: '接口没有响应：如果刚更新过插件，请重启 DSH 或重新加载 dsh-cutdesk 后再试。',
       httpFailed: '请求失败',
       providerMinimax: 'MiniMax',
       providerDashscope: '阿里云百炼',
@@ -252,7 +252,7 @@ window.__ModuleLoader__.load({
 
     const DICT_EN = {
       versionLabel: 'Version',
-      title: 'Video studio',
+      title: 'Cutdesk',
       promptLabel: 'Script',
       titleLabel: 'Title',
       titleFieldPlaceholder: 'Title, e.g. Shot 1 — rainy night',
@@ -325,7 +325,7 @@ window.__ModuleLoader__.load({
       loadFailed: 'Could not load the panel state',
       needRestartTitle: 'The panel is newer than the Host',
       needRestartHint: 'This change updated both the panel and the Host. Restart DSH, then reopen this panel to see works and clips.',
-      apiNotReady: 'The plugin API is not responding. If you just updated the plugin, restart DSH or reload @local/text2video and try again.',
+      apiNotReady: 'The plugin API is not responding. If you just updated the plugin, restart DSH or reload dsh-cutdesk and try again.',
       httpFailed: 'Request failed',
       providerMinimax: 'MiniMax',
       providerDashscope: 'Alibaba Cloud Bailian',
@@ -512,7 +512,7 @@ window.__ModuleLoader__.load({
 }
 .t2v-root *{box-sizing:border-box}
 .t2v-shell{max-width:1180px;margin:0 auto;padding:22px 28px 40px}
-/* 顶栏只留「视频制作」+ 版本 + Key：作品才是页面主体。 */
+/* 顶栏只留「成片工坊」+ 版本 + Key：作品才是页面主体。 */
 .t2v-brand{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:16px;min-height:30px}
 .t2v-brand-id{display:flex;align-items:baseline;gap:8px;min-width:0}
 .t2v-brand h1{margin:0;font-size:13px;font-weight:650;letter-spacing:.01em;color:var(--t2v-muted)}
@@ -3003,7 +3003,7 @@ window.__ModuleLoader__.load({
                           title: t('continueTake'),
                           'aria-label': t('continueTake'),
                           onClick: clearFirstFrame,
-                        }, h(FrameImage, { src: `/text2video/frame/${clip.firstFrameFrom}`, alt: t('continueTake') }))
+                        }, h(FrameImage, { src: `/cutdesk/frame/${clip.firstFrameFrom}`, alt: t('continueTake') }))
                       : null,
                   (state?.keyframes ?? []).filter((item) => item.id !== clip.keyframeId).slice(0, 10).map((item) => h('button', {
                     key: item.id,
@@ -3810,12 +3810,12 @@ window.__ModuleLoader__.load({
         const Panel = () => h(Workbench, { t, lang: ctx.get('locale')?.getSnapshot?.().active ?? 'zh' })
 
         ctx.slots.inject('sidebar.panellist', () => ctx.slots.register({
-          name: 'sidebar.panellist', id: 'text2video', order: 31,
+          name: 'sidebar.panellist', id: 'cutdesk', order: 31,
           label: () => t('title'),
         }, PanelIcon))
 
         ctx.slots.inject('main', () => ctx.slots.register({
-          name: 'main', key: 'text2video',
+          name: 'main', key: 'cutdesk',
         }, Panel))
       },
     }

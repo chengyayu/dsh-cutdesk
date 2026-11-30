@@ -74,8 +74,8 @@ test('a model id alone selects its provider (Bailian) and prices in USD', async 
     assert.equal(done.provider, 'dashscope')
     assert.ok(existsSync(done.path))
 
-    const state = await (await routes.get('/text2video/api/state').resource(
-      new Request('http://localhost/text2video/api/state'),
+    const state = await (await routes.get('/cutdesk/api/state').resource(
+      new Request('http://localhost/cutdesk/api/state'),
     )).json()
     assert.equal(state.provider, 'dashscope')
     assert.equal(state.providers.dashscope.current.model, 'wan2.7-t2v')

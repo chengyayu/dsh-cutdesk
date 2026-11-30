@@ -77,9 +77,9 @@ test('panel state exposes models, unit prices, and picks up the saved model', as
   try {
     apply(ctx, { dataDir: dir, provider: 'minimax', usdToCny: 7.1 })
 
-    const stateRoute = routes.get('/text2video/api/state')
+    const stateRoute = routes.get('/cutdesk/api/state')
     assert.ok(stateRoute?.resource)
-    const response = await stateRoute.resource(new Request('http://localhost/text2video/api/state'))
+    const response = await stateRoute.resource(new Request('http://localhost/cutdesk/api/state'))
     const state = await response.json()
 
     assert.equal(state.provider, 'minimax')
@@ -92,11 +92,11 @@ test('panel state exposes models, unit prices, and picks up the saved model', as
     assert.deepEqual(h3.price, { '768P': 0.5, '2K': 0.8 })
     assert.equal(state.providers.dashscope.currency, 'USD')
 
-    const settingsRoute = routes.get('/text2video/api/settings')
+    const settingsRoute = routes.get('/cutdesk/api/settings')
     assert.ok(settingsRoute?.handler)
     const callSettings = async (body) => {
       const req = Readable.from([Buffer.from(JSON.stringify(body))])
-      req.url = 'http://localhost/text2video/api/settings'
+      req.url = 'http://localhost/cutdesk/api/settings'
       req.method = 'POST'
       const res = {
         statusCode: 200,

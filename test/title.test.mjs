@@ -39,17 +39,17 @@ test('titles stay separate from prompts and can be renamed or cleared', async ()
   }
 
   const readState = async () => {
-    const route = routes.get('/text2video/api/state')
+    const route = routes.get('/cutdesk/api/state')
     assert.ok(route?.resource)
-    const response = await route.resource(new Request('http://localhost/text2video/api/state'))
+    const response = await route.resource(new Request('http://localhost/cutdesk/api/state'))
     return response.json()
   }
 
   const callTitle = async (body) => {
-    const route = routes.get('/text2video/api/title')
+    const route = routes.get('/cutdesk/api/title')
     assert.ok(route?.handler, 'title route should be registered')
     const req = Readable.from([Buffer.from(JSON.stringify(body))])
-    req.url = 'http://localhost/text2video/api/title'
+    req.url = 'http://localhost/cutdesk/api/title'
     req.method = 'POST'
     const res = {
       statusCode: 200,

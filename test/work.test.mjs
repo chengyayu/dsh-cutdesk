@@ -62,9 +62,9 @@ test('works hold ordered clips and generated takes attach back to their clip', a
   }
 
   const readState = async () => {
-    const route = routes.get('/text2video/api/state')
+    const route = routes.get('/cutdesk/api/state')
     assert.ok(route?.resource)
-    const response = await route.resource(new Request('http://localhost/text2video/api/state'))
+    const response = await route.resource(new Request('http://localhost/cutdesk/api/state'))
     return response.json()
   }
 
@@ -80,9 +80,9 @@ test('works hold ordered clips and generated takes attach back to their clip', a
       tools: { register: (definition) => { tools.set(definition.name, definition); return () => {} } },
     }, { dataDir: dir, provider: 'minimax' })
 
-    const clipRoute = routes.get('/text2video/api/work/clip')
-    const workRoute = routes.get('/text2video/api/work')
-    const generateRoute = routes.get('/text2video/api/generate')
+    const clipRoute = routes.get('/cutdesk/api/work/clip')
+    const workRoute = routes.get('/cutdesk/api/work')
+    const generateRoute = routes.get('/cutdesk/api/generate')
     assert.ok(clipRoute?.handler)
     assert.ok(workRoute?.handler)
     assert.ok(generateRoute?.handler)
@@ -132,7 +132,7 @@ test('works hold ordered clips and generated takes attach back to their clip', a
     const clip = afterTake.works[0].clips[0]
     assert.equal(clip.takeId, generated.job.id)
     assert.deepEqual(clip.takes.map((take) => take.id), [generated.job.id])
-    assert.match(clip.take.media, /^\/text2video\/media\//)
+    assert.match(clip.take.media, /^\/cutdesk\/media\//)
     assert.ok(clip.keyframe === null)
     assert.equal(afterTake.history[0].id, generated.job.id)
 
@@ -242,7 +242,7 @@ test('a take referenced by a clip survives history rotation', async () => {
       tools: { register: () => () => {} },
     }, { dataDir: dir, provider: 'minimax' })
 
-    const route = routes.get('/text2video/api/work/clip')
+    const route = routes.get('/cutdesk/api/work/clip')
     const added = await post(route, {
       workId: 'w-keep',
       op: 'add',
@@ -253,8 +253,8 @@ test('a take referenced by a clip survives history rotation', async () => {
     // 片段里那一版不在历史记录里也不能被删掉（仍按 id 引用），列表顺序保持新到旧。
     assert.equal(added.work.clips[0].takeId, 'old-43')
     const state = await (async () => {
-      const response = await routes.get('/text2video/api/state').resource(
-        new Request('http://localhost/text2video/api/state'),
+      const response = await routes.get('/cutdesk/api/state').resource(
+        new Request('http://localhost/cutdesk/api/state'),
       )
       return response.json()
     })()

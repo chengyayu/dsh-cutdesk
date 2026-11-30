@@ -61,9 +61,9 @@ test('regenerate keeps the source clip and the composer settings, and accepts a 
   }
 
   const readState = async () => {
-    const route = routes.get('/text2video/api/state')
+    const route = routes.get('/cutdesk/api/state')
     assert.ok(route?.resource)
-    const response = await route.resource(new Request('http://localhost/text2video/api/state'))
+    const response = await route.resource(new Request('http://localhost/cutdesk/api/state'))
     return response.json()
   }
 
@@ -93,7 +93,7 @@ test('regenerate keeps the source clip and the composer settings, and accepts a 
     assert.equal(base.status, 'succeeded')
 
     // 面板里换成百炼，模拟用户正在准备另一条片子。
-    const switched = await json(routes.get('/text2video/api/settings'), {
+    const switched = await json(routes.get('/cutdesk/api/settings'), {
       provider: 'dashscope',
       model: 'wan3.0-video',
       duration: 10,
@@ -102,7 +102,7 @@ test('regenerate keeps the source clip and the composer settings, and accepts a 
     })
     assert.equal(switched.ok, true)
 
-    const regenerated = await json(routes.get('/text2video/api/regenerate'), {
+    const regenerated = await json(routes.get('/cutdesk/api/regenerate'), {
       id: base.jobId,
       prompt: '  雨夜街头，侦探停下脚步点烟  ',
       title: '镜头1 · 雨夜出场 v2',
@@ -140,7 +140,7 @@ test('regenerate keeps the source clip and the composer settings, and accepts a 
     assert.equal(state.providers.dashscope.current.model, 'wan3.0-video')
     assert.equal(state.providers.dashscope.current.duration, 10)
 
-    const missing = await json(routes.get('/text2video/api/regenerate'), { id: 'no-such-clip' })
+    const missing = await json(routes.get('/cutdesk/api/regenerate'), { id: 'no-such-clip' })
     assert.equal(missing.status, 404)
   } finally {
     for (const dispose of disposers.reverse()) {
@@ -186,11 +186,11 @@ test('regenerate validates a merge source list instead of silently reusing it', 
       tools: { register: () => () => {} },
     }, { dataDir: dir, provider: 'minimax' })
 
-    const noSources = await json(routes.get('/text2video/api/regenerate'), { id: 'merge-old' })
+    const noSources = await json(routes.get('/cutdesk/api/regenerate'), { id: 'merge-old' })
     assert.equal(noSources.ok, false)
     assert.match(noSources.error, /来源/)
 
-    const tooFew = await json(routes.get('/text2video/api/regenerate'), {
+    const tooFew = await json(routes.get('/cutdesk/api/regenerate'), {
       id: 'merge-old',
       inputs: ['a'],
     })
@@ -198,7 +198,7 @@ test('regenerate validates a merge source list instead of silently reusing it', 
     assert.match(tooFew.error, /2 段/)
 
     // 来源 id 不存在时在动 ffmpeg 之前就被拒绝，说明 inputs 覆盖确实传进了拼接流程。
-    const unknown = await json(routes.get('/text2video/api/regenerate'), {
+    const unknown = await json(routes.get('/cutdesk/api/regenerate'), {
       id: 'merge-old',
       inputs: ['a', 'b'],
     })
@@ -263,10 +263,10 @@ test('regenerate writes no history entry before the new job finishes', async () 
       tools: { register: (definition) => { tools.set(definition.name, definition); return () => {} } },
     }, { dataDir: dir, provider: 'minimax' })
 
-    const pending = await json(routes.get('/text2video/api/regenerate'), { id: 'old-clip' })
+    const pending = await json(routes.get('/cutdesk/api/regenerate'), { id: 'old-clip' })
     assert.equal(pending.ok, true)
-    const stateRoute = routes.get('/text2video/api/state')
-    const before = await (await stateRoute.resource(new Request('http://localhost/text2video/api/state'))).json()
+    const stateRoute = routes.get('/cutdesk/api/state')
+    const before = await (await stateRoute.resource(new Request('http://localhost/cutdesk/api/state'))).json()
     assert.equal(before.history.length, 1, '未完成的重新生成不该提前写进历史')
     assert.equal(before.history[0].prompt, '旧脚本')
     assert.equal(before.jobs.some((job) => job.id === pending.id), true, '新任务应该在 jobs 里')
