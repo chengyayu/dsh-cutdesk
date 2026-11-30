@@ -9,6 +9,8 @@ window.__ModuleLoader__.load({
     const NS = 'cutdesk'
     // 创作区草稿只存在本机浏览器里：它是「还没生成」的输入，不是成片数据。
     const WORK_KEY = 'cutdesk:work:v1'
+    /** 包名改之前草稿 id 存在旧 key 里：读到就沿用，下一次写入自然落到新 key。 */
+    const LEGACY_WORK_KEY = 'text2video:work:v1'
 
     const DICT_ZH = {
       versionLabel: '版本',
@@ -1769,7 +1771,7 @@ window.__ModuleLoader__.load({
       const [state, setState] = useState(null)
       const [works, setWorks] = useState([])
       const [activeWorkId, setActiveWorkId] = useState(() => {
-        try { return localStorage.getItem(WORK_KEY) || '' } catch { return '' }
+        try { return localStorage.getItem(WORK_KEY) || localStorage.getItem(LEGACY_WORK_KEY) || '' } catch { return '' }
       })
       const [selectedClipId, setSelectedClipId] = useState('')
       const [loadError, setLoadError] = useState('')

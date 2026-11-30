@@ -14,7 +14,7 @@
  */
 import { execFile } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
-import { createReadStream, createWriteStream, existsSync } from 'node:fs'
+import { createReadStream, createWriteStream, existsSync, renameSync } from 'node:fs'
 import { copyFile, mkdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import path from 'node:path'
@@ -67,6 +67,24 @@ const DEFAULTS = {
    * 例：whisper {input} --model base --output_format srt --output_dir /tmp && cat /tmp/audio.srt
    */
   transcribeCommand: '',
+}
+
+/** 改名前的旧数据目录（包名还叫 text2video 时）：第一次启动时整体搬过来。 */
+const LEGACY_DATA_DIR = path.join(DSH_HOME, 'text2video')
+
+/**
+ * 0.18 起数据目录从 `~/.dsh/text2video` 换成 `~/.dsh/cutdesk`。
+ * 只在自己没改过 dataDir、且新目录还不存在时搬，避免覆盖已有数据。
+ * 搬不动就留着旧目录：新目录会在保存时重建，旧成片仍在原处。
+ */
+function migrateLegacyDataDir(dir) {
+  if (path.resolve(dir) !== path.resolve(DEFAULTS.dataDir)) return
+  if (existsSync(dir) || !existsSync(LEGACY_DATA_DIR)) return
+  try {
+    renameSync(LEGACY_DATA_DIR, dir)
+  } catch {
+    // 迁移不是启动的必要条件，失败就静默继续。
+  }
 }
 
 /** MiniMax 错误码 → 人话。 */
@@ -1342,6 +1360,9 @@ export function apply(ctx, config = {}) {
   const importsDir = path.join(dataDir, 'imports')
   const breakdownsDir = path.join(dataDir, 'breakdowns')
   const statePath = path.join(dataDir, 'state.json')
+
+  // 包名改成 dsh-cutdesk 之前的数据目录（text2video）在这里搬一次。
+  migrateLegacyDataDir(dataDir)
 
   const ffmpegBin = resolveTool(FFMPEG_CANDIDATES, 'ffmpeg')
   const ffprobeBin = resolveTool(FFPROBE_CANDIDATES, 'ffprobe')

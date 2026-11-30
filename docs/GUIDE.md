@@ -175,7 +175,7 @@ transcribeCommand: >-
 
 ## 数据目录
 
-默认 `~/.dsh/cutdesk/`：
+默认 `~/.dsh/cutdesk/`（0.18 从旧的 `~/.dsh/text2video/` 自动搬过来）：
 
 ```
 state.json    # 服务商/模型/参数 + 作品与片段（works）+ 最近 40 条成片历史（含标题、预估费用）+ 关键帧索引 + 拆解记录

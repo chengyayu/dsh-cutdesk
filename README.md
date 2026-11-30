@@ -55,6 +55,8 @@ DASHSCOPE_API_KEY=...
 
 插件页对「成片工坊」停用或移除即可；`~/.dsh/cutdesk/` 里已生成的成片和 `state.json` 不会被删。
 
+0.18 起包名从 `text2video` 改成 `dsh-cutdesk`，数据目录跟着改名：第一次启动会自动把 `~/.dsh/text2video/` 整体搬到 `~/.dsh/cutdesk/`，已有的作品和成片不会丢。
+
 ## 快速开始
 
 1. 侧边栏「成片工坊」打开工作台——默认已经有一个作品，不用先新建
