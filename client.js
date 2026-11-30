@@ -203,9 +203,9 @@ window.__ModuleLoader__.load({
       readyCount: '成片',
       breakdownRunning: '拆解中',
       inspectorLabel: '片段编辑',
-      dragHint: '长按拖动排序',
+      dragHint: '拖动排序',
       dragKeys: 'Alt + ←/→',
-      dragHintTitle: '按住片段约 0.4 秒再拖动排序，松手落盘；拖动中按 Esc 取消。片段聚焦时按 Alt + ←/→ 也能挪一位。',
+      dragHintTitle: '按住片段拖到新位置，松手落盘；拖动中按 Esc 取消。触屏上要先按住约 0.4 秒再拖，否则算滑轨道。片段聚焦时按 Alt + ←/→ 也能挪一位。',
       clipMoved: '已移到第 {index} 位',
       removeClip: '删除片段',
       libraryTitle: '成片库',
@@ -443,9 +443,9 @@ window.__ModuleLoader__.load({
       readyCount: 'takes',
       breakdownRunning: 'Splitting',
       inspectorLabel: 'Clip editor',
-      dragHint: 'Hold and drag to reorder',
+      dragHint: 'Drag to reorder',
       dragKeys: 'Alt + ←/→',
-      dragHintTitle: 'Hold a clip for about 0.4 s, drag it to a new slot, release to save. Esc cancels; with a clip focused, Alt + ←/→ moves it one slot.',
+      dragHintTitle: 'Drag a clip to a new slot and release to save; Esc cancels. On touch, hold for about 0.4 s first, otherwise the gesture scrolls the strip. With a clip focused, Alt + ←/→ moves it one slot.',
       clipMoved: 'Moved to position {index}',
       removeClip: 'Remove clip',
       libraryTitle: 'Take library',
@@ -565,7 +565,7 @@ window.__ModuleLoader__.load({
 /* ── 片段轨道 ─────────────────────────────────────────── */
 .t2v-strip{display:flex;gap:3px;align-items:stretch;overflow-x:auto;padding:11px 2px 13px;scrollbar-width:thin;border-bottom:1px solid var(--t2v-line)}
 .t2v-strip[data-drag="1"]{cursor:grabbing;touch-action:none;-webkit-user-select:none;user-select:none}
-.t2v-clip{position:relative;flex:0 0 150px;display:flex;flex-direction:column;gap:5px;padding:5px;border:1px solid transparent;border-radius:11px;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.t2v-clip{position:relative;flex:0 0 150px;display:flex;flex-direction:column;gap:5px;padding:5px;border:1px solid transparent;border-radius:11px;background:transparent;color:inherit;font:inherit;text-align:left;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .t2v-clip:hover{background:var(--t2v-surface-2)}
 .t2v-clip[data-on="1"]{border-color:var(--t2v-line-2);background:var(--t2v-surface-2)}
 .t2v-clip[data-drag="1"]{z-index:2;border-color:color-mix(in srgb,var(--t2v-accent) 60%,var(--t2v-line-2));background:var(--t2v-surface-2);box-shadow:0 12px 26px -14px rgba(0,0,0,.5),0 2px 6px rgba(0,0,0,.1);cursor:grabbing}
@@ -1167,7 +1167,7 @@ window.__ModuleLoader__.load({
         'aria-label': `${t('clipN').replace('{index}', String(index + 1))} · ${clip.title || t('clipUntitled')} · ${status}`,
         onClick: onSelect,
         onPointerDown: onGrab,
-        // 缩略图是 <video>/<img>：先把浏览器原生的拖拽挡掉，长按拖动才归面板管。
+        // 缩略图是 <video>/<img>：先把浏览器原生的拖拽挡掉，排序拖动才归面板管。
         onDragStart: (event) => event.preventDefault(),
       },
         h('span', {
@@ -1548,8 +1548,10 @@ window.__ModuleLoader__.load({
 
     // 按住多久算「要排序」、指针挪多远算「在滑轨道」、贴边多宽开始自动滚动。
     const CLIP_HOLD_MS = 420
-    // 手指/触控板按住时会漂：用直线距离，16px 以内都还当「没动」。
+    // 触屏上按住会漂：用直线距离，16px 以内都还当「没动」。
     const CLIP_SLOP_PX = 16
+    // 鼠标/触控笔按下就挪：越过几个像素就该是排序，不必先按住等 0.4 秒。
+    const CLIP_DRAG_START_PX = 5
     const CLIP_EDGE_PX = 42
 
     const stopClipGesture = (gesture) => {
@@ -1567,9 +1569,10 @@ window.__ModuleLoader__.load({
     }
 
     /**
-     * 片段排序只靠长按拖动：按住约 0.4 秒进入拖动，横向拖到新位置，松手才写盘。
+     * 片段排序只靠拖动：鼠标按下后挪过几个像素就进入拖动，横向拖到新位置，松手才写盘；
+     * 触屏上「按下就挪」是滑轨道，所以要按住约 0.4 秒才算拖动。
      * 短按仍然是选中；按住后没挪动就松手也不算拖动。
-     * 落点跟「按下时量下的格子中心」比，格子边拖边换位也不会互相追赶。
+     * 落点跟「进入拖动时量下的格子中心」比，格子边拖边换位也不会互相追赶。
      */
     function useClipReorder({ clips, stripRef, commit }) {
       const [draft, setDraft] = useState(null) // { clipId, index, active }
@@ -1634,7 +1637,7 @@ window.__ModuleLoader__.load({
         gestureRef.current = null
         stopClipGesture(gesture)
         if (!gesture.active) {
-          setDraft(null) // 长按还没到，什么也没发生
+          setDraft(null) // 还没进入拖动，什么也没发生
           return
         }
         if (!drop || gesture.index === gesture.from) {
@@ -1646,6 +1649,25 @@ window.__ModuleLoader__.load({
         void moveTo(gesture.clipId, gesture.index, gesture.from)
       }
 
+      /**
+       * 进入拖动：先把剩下几格的中心量下来，再切到预览顺序。
+       * 鼠标一挪就进来，触屏要按住够久才进来——两条路都走这里。
+       */
+      const activate = (gesture) => {
+        if (gesture.active) return
+        const strip = gesture.strip
+        const rect = strip.getBoundingClientRect()
+        // 一次量下每格的原始中心（内容坐标，滚动也不影响），后面只拿这些比。
+        gesture.centers = [...strip.querySelectorAll('.t2v-clip')]
+          .filter((node) => node.getAttribute('data-clip') !== gesture.clipId)
+          .map((node) => {
+            const box = node.getBoundingClientRect()
+            return box.left - rect.left + strip.scrollLeft + box.width / 2
+          })
+        gesture.active = true
+        setDraft({ clipId: gesture.clipId, index: gesture.index, active: true })
+      }
+
       const start = (event, clipId) => {
         if (event.button !== 0 || gestureRef.current || busyRef.current) return
         const strip = stripRef.current
@@ -1655,6 +1677,7 @@ window.__ModuleLoader__.load({
         const gesture = {
           clipId,
           pointerId: event.pointerId,
+          pointerType: event.pointerType || 'mouse',
           startX: event.clientX,
           startY: event.clientY,
           from,
@@ -1671,11 +1694,15 @@ window.__ModuleLoader__.load({
         gesture.onMove = (move) => {
           if (move.pointerId !== gesture.pointerId) return
           if (!gesture.active) {
-            // 长按还没到就挪了指针：这是在滑轨道或点选，不是排序。
-            if (Math.hypot(move.clientX - gesture.startX, move.clientY - gesture.startY) > CLIP_SLOP_PX) {
-              finish(gesture, false)
+            const moved = Math.hypot(move.clientX - gesture.startX, move.clientY - gesture.startY)
+            if (gesture.pointerType === 'touch') {
+              // 触屏上「按下就挪」是滑轨道，只有按住够久才算排序；一旦滑起来就放弃这次手势。
+              if (moved > CLIP_SLOP_PX) finish(gesture, false)
+              return
             }
-            return
+            // 鼠标/触控笔没有「拖动滚轨道」这个手势：挪过阈值就是排序，立刻进入拖动。
+            if (moved <= CLIP_DRAG_START_PX) return
+            activate(gesture)
           }
           move.preventDefault()
           gesture.lastX = move.clientX
@@ -1704,16 +1731,7 @@ window.__ModuleLoader__.load({
         }
         gesture.timer = setTimeout(() => {
           gesture.timer = 0
-          const rect = strip.getBoundingClientRect()
-          // 一次量下每格的原始中心（内容坐标，滚动也不影响），后面只拿这些比。
-          gesture.centers = [...strip.querySelectorAll('.t2v-clip')]
-            .filter((node) => node.getAttribute('data-clip') !== clipId)
-            .map((node) => {
-              const box = node.getBoundingClientRect()
-              return box.left - rect.left + strip.scrollLeft + box.width / 2
-            })
-          gesture.active = true
-          setDraft({ clipId, index: gesture.index, active: true })
+          activate(gesture)
         }, CLIP_HOLD_MS)
         gestureRef.current = gesture
         document.addEventListener('pointermove', gesture.onMove)
