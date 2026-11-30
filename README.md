@@ -1,5 +1,8 @@
 # 成片工坊（Cutdesk）
 
+[![test](https://github.com/chengyayu/dsh-cutdesk/actions/workflows/test.yml/badge.svg)](https://github.com/chengyayu/dsh-cutdesk/actions/workflows/test.yml)
+[![license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 > **English** — A DeepSeek Harness plugin for short-video production: a *work* is an ordered list of *clips*, each with its own title, script, first frame, model settings, and one or more AI takes. Reference videos split into shots with keyframes, shot scripts, and dialogue; two providers, seven models, per-second cost estimates, local ffmpeg export. **Install:** Plugins → Add plugin, then paste `https://github.com/chengyayu/dsh-cutdesk` (or a local clone directory). Needs `ffmpeg` and a MiniMax or DashScope API key. Full guide, in Chinese: [docs/GUIDE.md](docs/GUIDE.md).
 
 一句话 → 短视频。**作品**由有序的**片段**组成，每个片段有自己的标题、脚本、首帧和参数，以及一版或多版 AI 成片；侧边栏「成片工坊」打开就是作品工作台，作品可连播、可导出成一条。

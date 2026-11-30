@@ -1,0 +1,30 @@
+name: test
+
+# 插件没有构建步骤，也没有 npm 依赖：装上 ffmpeg 之后直接跑 node --test。
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      # 拆解、末帧续拍、拼接这几条用例会真的调用 ffmpeg / ffprobe。
+      - name: Install ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
+
+      - run: node --version
+      - run: ffmpeg -version | head -1
+
+      - name: Test
+        run: node --test test/*.test.mjs
