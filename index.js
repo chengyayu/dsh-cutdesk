@@ -216,16 +216,17 @@ const PROVIDER_CATALOG = {
       },
     },
     /** 成片工坊（t2va）：content 里 text 必填。 */
-    async submit({ prompt, model, baseUrl, key, duration, ratio, resolution, firstFrame, signal }) {
+    async submit({ prompt, model, baseUrl, key, duration, ratio, resolution, firstFrame, lastFrame, signal }) {
       const content = [{ type: 'text', text: prompt }]
       if (firstFrame) content.push({ type: 'image_url', image_url: { url: firstFrame }, role: 'first_frame' })
+      if (lastFrame) content.push({ type: 'image_url', image_url: { url: lastFrame }, role: 'last_frame' })
       const body = {
         model,
         content,
         resolution,
         duration,
-        // 图生视频的比例由首帧决定，官方文档要求/默认为 adaptive。
-        ratio: firstFrame ? 'adaptive' : ratio,
+        // 图生视频的比例由输入图片决定，官方文档要求/默认为 adaptive。
+        ratio: firstFrame || lastFrame ? 'adaptive' : ratio,
         aigc_watermark: false,
       }
       const result = await requestJson(`${baseUrl}/v2/video_generation`, { method: 'POST', key, body, signal })
@@ -264,7 +265,7 @@ const PROVIDER_CATALOG = {
         note: '全能参考，最长 30 秒',
         resolutions: ['480P', '720P', '1080P'],
         ratios: ['16:9', '9:16', '1:1'],
-        durations: [5, 10, 15, 30],
+        durations: [5, 10, 15, 20, 30],
         durationRange: [2, 30],
         defaults: { resolution: '720P', ratio: '16:9', duration: 10 },
         price: { '480P': 0.041256, '720P': 0.082513, '1080P': 0.165025 },
@@ -274,7 +275,7 @@ const PROVIDER_CATALOG = {
         note: '画质更高；资源紧张时按标准版计费',
         resolutions: ['480P', '720P', '1080P'],
         ratios: ['16:9', '9:16', '1:1'],
-        durations: [5, 10, 15, 30],
+        durations: [5, 10, 15, 20, 30],
         durationRange: [2, 30],
         defaults: { resolution: '720P', ratio: '16:9', duration: 10 },
         price: { '480P': 0.0636, '720P': 0.127199, '1080P': 0.254399 },
@@ -1499,6 +1500,8 @@ export function apply(ctx, config = {}) {
                   keyframeId: typeof clip.keyframeId === 'string' ? clip.keyframeId : '',
                   firstFrameName: typeof clip.firstFrameName === 'string' ? clip.firstFrameName : '',
                   firstFrameFrom: typeof clip.firstFrameFrom === 'string' ? clip.firstFrameFrom : '',
+                  lastFrameId: typeof clip.lastFrameId === 'string' ? clip.lastFrameId : '',
+                  lastFrameName: typeof clip.lastFrameName === 'string' ? clip.lastFrameName : '',
                   provider,
                   model: PROVIDERS[provider].models[clip.model] ? clip.model : params.model,
                   duration: Number.isFinite(Number(clip.duration)) ? Number(clip.duration) : params.duration,
@@ -1653,6 +1656,19 @@ export function apply(ctx, config = {}) {
     const entry = runtime.state.keyframes.find((item) => item.id === id)
     if (entry === undefined) return false
     runtime.state.keyframes = runtime.state.keyframes.filter((item) => item.id !== id)
+    // 被片段选作首帧/尾帧的图删了，引用也一起清掉，别留下点开才报 404 的指针。
+    for (const work of runtime.state.works ?? []) {
+      for (const clip of work.clips ?? []) {
+        if (clip.keyframeId === id) {
+          clip.keyframeId = ''
+          clip.firstFrameName = ''
+        }
+        if (clip.lastFrameId === id) {
+          clip.lastFrameId = ''
+          clip.lastFrameName = ''
+        }
+      }
+    }
     await rm(path.join(keyframesDir, entry.file), { force: true }).catch(() => {})
     await persist()
     return true
@@ -1696,6 +1712,33 @@ export function apply(ctx, config = {}) {
     return {
       dataUrl: `data:${entry.mime};base64,${bytes.toString('base64')}`,
       fields: { keyframeId: entry.id, firstFrameName: entry.name },
+    }
+  }
+
+  /** 尾帧：从已经上传的关键帧库选，或把本地图片收进关键帧库，再统一成 data URL。 */
+  async function resolveLastFrame(request) {
+    const sources = [request.lastFrameId, request.lastFramePath].filter(Boolean)
+    if (sources.length > 1) throw badRequest('尾帧只能指定一个来源：lastFrameId / lastFramePath')
+    if (sources.length === 0) return {}
+    if (request.provider !== 'minimax') {
+      throw badRequest('尾帧目前只支持 MiniMax；请把服务商切到 MiniMax')
+    }
+    if (request.lastFrameId) {
+      const entry = runtime.state.keyframes.find((item) => item.id === request.lastFrameId)
+      if (entry === undefined) throw badRequest(`找不到这张尾帧：${request.lastFrameId}`)
+      const target = path.join(keyframesDir, entry.file)
+      if (!existsSync(target)) throw badRequest(`尾帧文件不存在：${entry.file}`)
+      const bytes = await readFile(target)
+      return {
+        dataUrl: `data:${entry.mime};base64,${bytes.toString('base64')}`,
+        fields: { lastFrameId: entry.id, lastFrameName: entry.name },
+      }
+    }
+    const entry = await importKeyframeFile(request.lastFramePath)
+    const bytes = await readFile(path.join(keyframesDir, entry.file))
+    return {
+      dataUrl: `data:${entry.mime};base64,${bytes.toString('base64')}`,
+      fields: { lastFrameId: entry.id, lastFrameName: entry.name },
     }
   }
 
@@ -2713,6 +2756,8 @@ export function apply(ctx, config = {}) {
       firstFrameFrom: input.firstFrameFrom || '',
       keyframeId: input.keyframeId || '',
       firstFrameName: input.firstFrameName || '',
+      lastFrameId: input.lastFrameId || '',
+      lastFrameName: input.lastFrameName || '',
       /* 发起这条任务的片段：成片落历史时靠它挂回片段的版本列表。 */
       workId: input.workId || '',
       clipId: input.clipId || '',
@@ -2754,6 +2799,8 @@ export function apply(ctx, config = {}) {
     if (job.firstFrameFrom) view.firstFrameFrom = job.firstFrameFrom
     if (job.keyframeId) view.keyframeId = job.keyframeId
     if (job.firstFrameName) view.firstFrameName = job.firstFrameName
+    if (job.lastFrameId) view.lastFrameId = job.lastFrameId
+    if (job.lastFrameName) view.lastFrameName = job.lastFrameName
     if (job.workId) view.workId = job.workId
     if (job.clipId) view.clipId = job.clipId
     if (job.estimate) view.estimate = job.estimate
@@ -2892,14 +2939,26 @@ export function apply(ctx, config = {}) {
     const firstFrameFrom = input.firstFrameFrom ? String(input.firstFrameFrom) : ''
     const keyframeId = input.keyframeId ? String(input.keyframeId) : ''
     const firstFramePath = input.firstFramePath ? String(input.firstFramePath) : ''
+    const lastFrameId = input.lastFrameId ? String(input.lastFrameId) : ''
+    const lastFramePath = input.lastFramePath ? String(input.lastFramePath) : ''
     if ([firstFrameFrom, keyframeId, firstFramePath].filter(Boolean).length > 1) {
       throw Object.assign(new Error('首帧只能指定一个来源：firstFrameFrom / keyframeId / firstFramePath'), { status: 400 })
     }
-    if ((firstFrameFrom || keyframeId || firstFramePath) && provider !== 'minimax') {
-      throw Object.assign(new Error('首帧续拍/关键帧目前只支持 MiniMax；请把服务商切到 MiniMax'), { status: 400 })
+    if ([lastFrameId, lastFramePath].filter(Boolean).length > 1) {
+      throw Object.assign(new Error('尾帧只能指定一个来源：lastFrameId / lastFramePath'), { status: 400 })
+    }
+    const hasFirstFrame = Boolean(firstFrameFrom || keyframeId || firstFramePath)
+    const hasLastFrame = Boolean(lastFrameId || lastFramePath)
+    if ((hasFirstFrame || hasLastFrame) && provider !== 'minimax') {
+      throw Object.assign(new Error('首帧/尾帧图片驱动目前只支持 MiniMax；请把服务商切到 MiniMax'), { status: 400 })
+    }
+    // H3-Max 不支持只给尾帧：官方要求它和首帧成对出现。
+    if (modelId === 'MiniMax-H3-Max' && hasLastFrame && !hasFirstFrame) {
+      throw Object.assign(new Error('MiniMax-H3-Max 的尾帧需要和首帧一起使用'), { status: 400 })
     }
     return {
-      provider, def, model: modelId, modelDef: model, prompt, title, duration, ratio, resolution, firstFrameFrom, keyframeId, firstFramePath,
+      provider, def, model: modelId, modelDef: model, prompt, title, duration, ratio, resolution,
+      firstFrameFrom, keyframeId, firstFramePath, lastFrameId, lastFramePath,
     }
   }
 
@@ -2917,6 +2976,8 @@ export function apply(ctx, config = {}) {
     }
     const first = await resolveFirstFrame(request, signal)
     const firstFrame = first.dataUrl
+    const last = await resolveLastFrame(request)
+    const lastFrame = last.dataUrl
     if (remember) {
       runtime.state.settings = {
         ...runtime.state.settings,
@@ -2943,6 +3004,7 @@ export function apply(ctx, config = {}) {
       ratio: request.ratio,
       resolution: request.resolution,
       firstFrame,
+      lastFrame,
       signal,
     })
     return createJob({
@@ -2951,11 +3013,12 @@ export function apply(ctx, config = {}) {
       provider: request.provider,
       model: request.model,
       duration: request.duration,
-      // 图生视频的实际比例由首帧决定。
-      ratio: firstFrame ? 'adaptive' : request.ratio,
+      // 图生视频的实际比例由输入图片决定。
+      ratio: firstFrame || lastFrame ? 'adaptive' : request.ratio,
       resolution: request.resolution,
       taskId,
       ...first.fields,
+      ...last.fields,
       workId: input.workId ? String(input.workId) : '',
       clipId: input.clipId ? String(input.clipId) : '',
       estimate,
@@ -3016,6 +3079,8 @@ export function apply(ctx, config = {}) {
       ...job.firstFrameFrom ? { firstFrameFrom: job.firstFrameFrom } : {},
       ...job.keyframeId ? { keyframeId: job.keyframeId } : {},
       ...job.firstFrameName ? { firstFrameName: job.firstFrameName } : {},
+      ...job.lastFrameId ? { lastFrameId: job.lastFrameId } : {},
+      ...job.lastFrameName ? { lastFrameName: job.lastFrameName } : {},
       ...job.estimate ? { estimate: job.estimate } : {},
     }
     runtime.state.history = [entry, ...runtime.state.history.filter((item) => item.id !== entry.id)]
@@ -3124,7 +3189,7 @@ export function apply(ctx, config = {}) {
   const WORK_CLIP_LIMIT = 30
   const CLIP_SCRIPT_LIMIT = 2000
   const CLIP_PATCH_FIELDS = new Set([
-    'title', 'script', 'keyframeId', 'firstFrameName', 'firstFrameFrom',
+    'title', 'script', 'keyframeId', 'firstFrameName', 'firstFrameFrom', 'lastFrameId', 'lastFrameName',
     'provider', 'model', 'duration', 'ratio', 'resolution',
   ])
 
@@ -3180,11 +3245,15 @@ export function apply(ctx, config = {}) {
     const keyframe = clip.keyframeId
       ? runtime.state.keyframes.find((item) => item.id === clip.keyframeId)
       : undefined
+    const lastFrame = clip.lastFrameId
+      ? runtime.state.keyframes.find((item) => item.id === clip.lastFrameId)
+      : undefined
     return {
       ...clip,
       takes,
       take: takeView(clip.takeId) ?? takes[0] ?? null,
       keyframe: keyframe === undefined ? null : keyframeView(keyframe),
+      lastFrame: lastFrame === undefined ? null : keyframeView(lastFrame),
     }
   }
 
@@ -3203,6 +3272,8 @@ export function apply(ctx, config = {}) {
       keyframeId: '',
       firstFrameName: '',
       firstFrameFrom: '',
+      lastFrameId: '',
+      lastFrameName: '',
       provider,
       model: params.model,
       duration: params.duration,
@@ -3245,6 +3316,8 @@ export function apply(ctx, config = {}) {
     clip.keyframeId = entry.keyframeId ?? ''
     clip.firstFrameName = entry.firstFrameName ?? ''
     clip.firstFrameFrom = entry.firstFrameFrom ?? ''
+    clip.lastFrameId = entry.lastFrameId ?? ''
+    clip.lastFrameName = entry.lastFrameName ?? ''
     // 聚合记录（拼接片）的 model / resolution 是技术字段，不能直接当下一版生成参数。
     const models = PROVIDERS[provider].models
     const modelId = models[entry.model] ? entry.model : PROVIDERS[provider].defaultModel
@@ -3437,6 +3510,7 @@ export function apply(ctx, config = {}) {
         resolution: entry.resolution,
         ...entry.firstFrameFrom ? { firstFrameFrom: entry.firstFrameFrom } : {},
         ...entry.keyframeId ? { keyframeId: entry.keyframeId } : {},
+        ...entry.lastFrameId ? { lastFrameId: entry.lastFrameId } : {},
         ...input.workId ? { workId: input.workId } : {},
         ...input.clipId ? { clipId: input.clipId } : {},
       }, signal, { remember: false }),
@@ -3561,43 +3635,16 @@ export function apply(ctx, config = {}) {
   }
 
   /**
-   * 所有 /cutdesk/* 路由都先过 DSH connection 的检查，再进业务：
-   * Host/Origin 栅栏挡跨站请求、非同源 Origin、DNS rebinding 和非本机 Host；
-   * 浏览器凭据校验要求请求带 DSH 登录 cookie（就是打开面板的那一个会话）。
-   * 结果是 401（没认证）、403（来源不对）、503（当前 profile 没有 connection 服务），放行时是 undefined。
+   * 注册一条 /cutdesk/* web 路由，并显式声明 DSH WebServer 的 required 准入。
+   *
+   * DSH 0.3 起，具名路由默认按 `auth: 'required'` 走 Host/Origin 栅栏与 DSH 登录凭据校验，
+   * 未通过的请求到不了 handler / resource。旧版 connection.requestRejection 已从 DSH 移除，
+   * 在路由里再调它会抛错，被 WebServer 统一回成 400（面板读状态就会“加载失败”）。
+   * 这里显式保留 required，别让默认值变动把路由放成匿名。
    */
-  const ACCESS_MESSAGE = {
-    401: '需要先通过 DSH 登录：在 DSH 里刷新面板后再试',
-    403: '请求来源被拒绝：只接受本机、同源的面板请求',
-    503: '当前 profile 没有 connection 服务，无法校验请求来源',
-  }
-
-  function accessStatus(headers) {
-    const connection = ctx.get('connection')
-    return connection === undefined ? 503 : connection.requestRejection({ headers })
-  }
-
-  const accessDenied = (status) => ({ ok: false, error: ACCESS_MESSAGE[status] ?? '请求被拒绝' })
-
-  /** 注册一条 web 路由；handler 与 resource 两种形态都在最前面加同一道访问检查。 */
   const webServer = {
     register(spec) {
-      const checked = { ...spec }
-      if (spec.handler !== undefined) {
-        checked.handler = (req, res) => {
-          const status = accessStatus(req.headers)
-          if (status !== undefined) return sendJson(res, accessDenied(status), status)
-          return spec.handler(req, res)
-        }
-      }
-      if (spec.resource !== undefined) {
-        checked.resource = async (request) => {
-          const status = accessStatus(request.headers)
-          if (status !== undefined) return jsonResponse(accessDenied(status), status)
-          return spec.resource(request)
-        }
-      }
-      return ctx.effect(() => ctx.webServer.register(checked))
+      return ctx.webServer.register({ ...spec, auth: 'required' })
     },
   }
 
@@ -4101,6 +4148,8 @@ export function apply(ctx, config = {}) {
     if (job.firstFrameFrom) view.firstFrameFrom = job.firstFrameFrom
     if (job.keyframeId) view.keyframeId = job.keyframeId
     if (job.firstFrameName) view.firstFrameName = job.firstFrameName
+    if (job.lastFrameId) view.lastFrameId = job.lastFrameId
+    if (job.lastFrameName) view.lastFrameName = job.lastFrameName
     if (job.estimate) view.estimate = job.estimate
     return view
   }
@@ -4127,6 +4176,8 @@ export function apply(ctx, config = {}) {
       firstFrameFrom: { type: 'string' },
       keyframeId: { type: 'string' },
       firstFrameName: { type: 'string' },
+      lastFrameId: { type: 'string' },
+      lastFrameName: { type: 'string' },
       estimate: {
         type: 'object',
         additionalProperties: false,
@@ -4161,6 +4212,7 @@ export function apply(ctx, config = {}) {
       }
       if (value.firstFrameName) lines.push(`首帧：关键帧 ${value.firstFrameName}`)
       else if (value.firstFrameFrom) lines.push(`首帧：续拍自 ${value.firstFrameFrom} 的末帧`)
+      if (value.lastFrameName) lines.push(`尾帧：关键帧 ${value.lastFrameName}`)
       lines.push(`任务：${value.jobId}（左侧栏「成片工坊」面板里也能回放）`)
       return [{ type: 'text', text: lines.join('\n') }]
     }
@@ -4178,7 +4230,7 @@ export function apply(ctx, config = {}) {
 
   ctx.effect(() => ctx.tools.register({
     name: 'generate_video',
-    description: 'Generate a short video clip from a text prompt with a selected provider and model, optionally starting from a keyframe image (firstFramePath) or from the last frame of a finished clip (firstFrameFrom). Submits the task, waits for it (10 minutes by default), saves the MP4 under the plugin data directory, and returns its local path plus an estimated cost from the official per-second price. If the wait budget runs out, returns the running job id; use video_status later.',
+    description: 'Generate a short video clip from a text prompt with a selected provider and model, optionally starting from a keyframe image (firstFramePath) or from the last frame of a finished clip (firstFrameFrom), and/or ending on a supplied last frame (lastFramePath). Pair firstFramePath with lastFramePath for start-and-end control. Submits the task, waits for it (10 minutes by default), saves the MP4 under the plugin data directory, and returns its local path plus an estimated cost from the official per-second price. If the wait budget runs out, returns the running job id; use video_status later.',
     parameters: {
       type: 'object',
       additionalProperties: false,
@@ -4227,6 +4279,10 @@ export function apply(ctx, config = {}) {
           type: 'string',
           description: 'Optional absolute path to a local JPEG/PNG/WebP image to use as the shot keyframe (image-to-video). MiniMax only; mutually exclusive with firstFrameFrom.',
         },
+        lastFramePath: {
+          type: 'string',
+          description: 'Optional absolute path to a local JPEG/PNG/WebP image to use as the ending frame (last-frame-to-video). Pair it with firstFramePath for start-and-end control; MiniMax-H3-Max requires the pair. MiniMax only. Cannot be combined with reference_image mode.',
+        },
       },
       required: ['prompt'],
     },
@@ -4240,6 +4296,7 @@ export function apply(ctx, config = {}) {
       rawInput: {
         prompt: args?.prompt, title: args?.title, provider: args?.provider, model: args?.model,
         duration: args?.duration, ratio: args?.ratio, resolution: args?.resolution,
+        firstFramePath: args?.firstFramePath, lastFramePath: args?.lastFramePath,
       },
     }),
     async execute(args, exec) {
@@ -4293,6 +4350,8 @@ export function apply(ctx, config = {}) {
         ...entry.firstFrameFrom ? { firstFrameFrom: entry.firstFrameFrom } : {},
         ...entry.keyframeId ? { keyframeId: entry.keyframeId } : {},
         ...entry.firstFrameName ? { firstFrameName: entry.firstFrameName } : {},
+        ...entry.lastFrameId ? { lastFrameId: entry.lastFrameId } : {},
+        ...entry.lastFrameName ? { lastFrameName: entry.lastFrameName } : {},
         ...estimate ? { estimate } : {},
       }
     },

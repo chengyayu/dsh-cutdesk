@@ -18,7 +18,7 @@ test('legacy text2video data directory moves to cutdesk on first start', async (
   const routes = new Map()
   const disposers = []
   const ctx = {
-    get: (name) => (name === 'connection' ? { requestRejection: () => undefined } : undefined),
+    get: () => undefined,
     effect(fn) {
       const dispose = fn()
       if (typeof dispose === 'function') disposers.push(dispose)

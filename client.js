@@ -17,6 +17,9 @@ window.__ModuleLoader__.load({
       title: '成片工坊',
       promptLabel: '脚本',
       titleLabel: '标题',
+      sectionScript: '标题与脚本',
+      sectionParams: '画面与参数',
+      sectionModel: '模型与费用',
       titleFieldPlaceholder: '标题，例如：镜头1 · 雨夜出场',
       retry: '重试',
       promptPlaceholder: '例如：雨夜霓虹街头，侦探快步走过水洼，低机位跟拍，电影感；或「第1个镜头 大远景草原追逐，第2个镜头 贴地跟拍马蹄」',
@@ -58,18 +61,48 @@ window.__ModuleLoader__.load({
       copyFailed: '复制失败，请手动选择路径',
       mergeBadge: '拼接',
       continuePlaceholder: '继续描述动作/镜头，例如：继续向前走，镜头缓慢右移',
-      ratioAuto: '自适应（跟随首帧）',
+      ratioAuto: '自适应（跟随首帧/尾帧）',
       keyframeLabel: '首帧',
-      keyframeUpload: '上传关键帧',
       keyframeUploading: '上传中…',
       keyframeChange: '换一张',
-      keyframeRemove: '移除关键帧',
       keyframeType: '只支持 JPEG / PNG / WebP 图片',
       keyframeTooLarge: '图片不能超过 15 MB',
       keyframeUploaded: '关键帧已保存',
       firstFrameTag: '首帧',
       firstFrameSwitched: '已切换到 MiniMax 以使用首帧',
       firstFrameCleared: '已清除首帧',
+      lastFrameLabel: '尾帧（结束画面）',
+      lastFrameUploaded: '尾帧已保存',
+      lastFrameTag: '尾帧',
+      lastFrameSwitched: '已切换到 MiniMax 以使用尾帧',
+      lastFrameCleared: '已清除尾帧',
+      framesClearedByProvider: '已清除首帧和尾帧：图片驱动只支持 MiniMax',
+      galleryTitle: '图库',
+      galleryManageTitle: '图库管理',
+      galleryManageHint: '所有图片都在这里上传、删除（单张或批量）。要选用某张图，在片段编辑区的「首帧」「尾帧」入口点选。',
+      galleryPickFirstHint: '点一张图片，把它设为当前片段的首帧。上传和删除也都在这里。',
+      galleryPickLastHint: '点一张图片，把它设为当前片段的尾帧。上传和删除也都在这里。',
+      galleryUpload: '上传图片',
+      galleryUploaded: '图片已加入图库',
+      galleryEmpty: '图库里还没有图片。点「上传图片」添加第一张。',
+      galleryTotal: '共 {count} 张',
+      chooseFrame: '选图…',
+      pickFirstFrame: '选择首帧',
+      pickLastFrame: '选择尾帧',
+      frameClear: '清除',
+      deleteKeyframe: '从图库删除',
+      deleteKeyframeConfirm: '从图库删除「{name}」？用到它的首帧/尾帧引用会一起清掉，已有成片不会删除。',
+      keyframeDeleted: '已从图库删除',
+      bulkDeleteKeyframes: '批量删除图库图片（{count} 张）',
+      bulkSelectedCount: '已选 {count} 张',
+      bulkSelectAll: '全选',
+      bulkClearSelection: '取消全选',
+      bulkDeleteSelected: '删除选中（{count}）',
+      bulkExitMode: '退出批量',
+      bulkDeleteConfirm: '从图库删除选中的 {count} 张图片？用到它们的首帧/尾帧引用会一起清掉，已有成片不会删除。',
+      bulkSelectKeyframe: '选中这张图',
+      keyframesDeleted: '已从图库删除 {count} 张',
+      keyframesDeletedPartial: '已删除 {count} 张，{failed} 张没删掉',
       keyTitle: 'API Key',
       keyConfigured: 'Key 已配置',
       keyMissing: '未配置 Key',
@@ -137,8 +170,7 @@ window.__ModuleLoader__.load({
       shotAdded: '「{name}」已加入作品',
       shotsAdded: '已加入 {count} 个片段',
       takeAdded: '这条成片已加入作品',
-      firstFrameLabel: '首帧',
-      firstFrameAuto: '首帧决定画面比例',
+      firstFrameAuto: '画面比例由首帧/尾帧决定',
       continueTake: '续拍',
       submitting: '提交中…',
       unsaved: '未保存',
@@ -257,6 +289,9 @@ window.__ModuleLoader__.load({
       title: 'Cutdesk',
       promptLabel: 'Script',
       titleLabel: 'Title',
+      sectionScript: 'Title & script',
+      sectionParams: 'Frame & settings',
+      sectionModel: 'Model & cost',
       titleFieldPlaceholder: 'Title, e.g. Shot 1 — rainy night',
       retry: 'Retry',
       promptPlaceholder: 'e.g. A detective walks through rain-soaked neon streets in low-angle tracking shot, cinematic. Multi-shot: "Shot 1 wide chase across the grassland, shot 2 ground-level tracking of hooves"',
@@ -298,18 +333,48 @@ window.__ModuleLoader__.load({
       copyFailed: 'Copy failed; select the path manually',
       mergeBadge: 'Merged',
       continuePlaceholder: 'Describe the continuation, e.g. keep walking and pan right slowly',
-      ratioAuto: 'Adaptive (follows first frame)',
-      keyframeLabel: 'Keyframe',
-      keyframeUpload: 'Upload keyframe',
+      ratioAuto: 'Adaptive (follows first/last frame)',
+      keyframeLabel: 'First frame',
       keyframeUploading: 'Uploading…',
       keyframeChange: 'Replace keyframe',
-      keyframeRemove: 'Remove keyframe',
       keyframeType: 'Only JPEG / PNG / WebP images are supported',
       keyframeTooLarge: 'Image must be 15 MB or smaller',
       keyframeUploaded: 'Keyframe saved',
       firstFrameTag: 'First frame',
       firstFrameSwitched: 'Switched to MiniMax for first-frame generation',
       firstFrameCleared: 'First frame cleared',
+      lastFrameLabel: 'Last frame (ending)',
+      lastFrameUploaded: 'Last frame saved',
+      lastFrameTag: 'Last frame',
+      lastFrameSwitched: 'Switched to MiniMax for last-frame generation',
+      lastFrameCleared: 'Last frame cleared',
+      framesClearedByProvider: 'First and last frames cleared: only MiniMax supports image-driven clips',
+      galleryTitle: 'Library',
+      galleryManageTitle: 'Image library',
+      galleryManageHint: 'Upload and delete images here (one at a time or in bulk). To use one, pick it from the First frame / Last frame field in the clip editor.',
+      galleryPickFirstHint: 'Click an image to make it the first frame of the current clip. Upload and delete are here too.',
+      galleryPickLastHint: 'Click an image to make it the last frame of the current clip. Upload and delete are here too.',
+      galleryUpload: 'Upload image',
+      galleryUploaded: 'Image added to the library',
+      galleryEmpty: 'The library is empty. Use “Upload image” to add the first one.',
+      galleryTotal: '{count} images',
+      chooseFrame: 'Choose…',
+      pickFirstFrame: 'Choose first frame',
+      pickLastFrame: 'Choose last frame',
+      frameClear: 'Clear',
+      deleteKeyframe: 'Delete from library',
+      deleteKeyframeConfirm: 'Delete “{name}” from the library? First/last-frame references to it will be cleared; existing takes are kept.',
+      keyframeDeleted: 'Removed from library',
+      bulkDeleteKeyframes: 'Bulk delete library images ({count})',
+      bulkSelectedCount: '{count} selected',
+      bulkSelectAll: 'Select all',
+      bulkClearSelection: 'Clear selection',
+      bulkDeleteSelected: 'Delete selected ({count})',
+      bulkExitMode: 'Exit bulk mode',
+      bulkDeleteConfirm: 'Delete the selected {count} images from the library? First/last-frame references to them will be cleared; existing takes are kept.',
+      bulkSelectKeyframe: 'Select this image',
+      keyframesDeleted: 'Removed {count} images from the library',
+      keyframesDeletedPartial: 'Removed {count}; {failed} could not be removed',
       keyTitle: 'API key',
       keyConfigured: 'Key configured',
       keyMissing: 'No API key',
@@ -377,8 +442,7 @@ window.__ModuleLoader__.load({
       shotAdded: '“{name}” added to the work',
       shotsAdded: 'Added {count} clips',
       takeAdded: 'Take added to the work',
-      firstFrameLabel: 'First frame',
-      firstFrameAuto: 'The first frame sets the aspect ratio',
+      firstFrameAuto: 'The first or last frame sets the aspect ratio',
       continueTake: 'Continue',
       submitting: 'Submitting…',
       unsaved: 'Unsaved',
@@ -527,7 +591,7 @@ window.__ModuleLoader__.load({
 .t2v-dot{width:7px;height:7px;border-radius:50%;background:currentColor;flex:0 0 auto}
 
 /* ── 作品头 ───────────────────────────────────────────── */
-.t2v-work{display:flex;flex-direction:column;gap:9px;padding-bottom:15px;border-bottom:1px solid var(--t2v-line)}
+.t2v-work{display:flex;flex-direction:column;gap:10px;padding:16px 20px 17px;border:1px solid var(--t2v-line);border-radius:16px;background:var(--t2v-surface);box-shadow:0 1px 2px rgba(0,0,0,.025)}
 .t2v-work-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .t2v-work-id{position:relative;display:flex;align-items:center;gap:2px;flex:0 1 auto;min-width:0}
 .t2v-work-title{width:auto;min-width:10ch;max-width:min(58vw,560px);field-sizing:content;margin-left:-9px;padding:2px 9px;border:1px solid transparent;border-radius:9px;background:transparent;color:var(--t2v-text);font:inherit;font-size:26px;font-weight:650;letter-spacing:-.022em;line-height:1.3;outline:none}
@@ -565,7 +629,7 @@ window.__ModuleLoader__.load({
 .t2v-save-state[data-tone="warn"]::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor}
 
 /* ── 片段轨道 ─────────────────────────────────────────── */
-.t2v-strip{display:flex;gap:3px;align-items:stretch;overflow-x:auto;padding:11px 2px 13px;scrollbar-width:thin;border-bottom:1px solid var(--t2v-line)}
+.t2v-strip{display:flex;gap:3px;align-items:stretch;overflow-x:auto;padding:8px 0 4px;scrollbar-width:thin}
 .t2v-strip[data-drag="1"]{cursor:grabbing;touch-action:none;-webkit-user-select:none;user-select:none}
 .t2v-clip{position:relative;flex:0 0 150px;display:flex;flex-direction:column;gap:5px;padding:5px;border:1px solid transparent;border-radius:11px;background:transparent;color:inherit;font:inherit;text-align:left;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .t2v-clip:hover{background:var(--t2v-surface-2)}
@@ -593,22 +657,38 @@ window.__ModuleLoader__.load({
 .t2v-add-cell svg{opacity:.7}
 
 /* ── 片段检查器 ───────────────────────────────────────── */
-.t2v-inspector{padding-top:16px}
-.t2v-inspector-head{display:flex;align-items:center;gap:10px;margin-bottom:11px;min-height:30px}
-.t2v-kicker{font-size:10.5px;font-weight:600;letter-spacing:.05em;color:var(--t2v-muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.t2v-inspector{margin-top:14px;padding:16px 20px 20px;border:1px solid var(--t2v-line);border-radius:16px;background:var(--t2v-surface);box-shadow:0 1px 2px rgba(0,0,0,.025)}
+.t2v-inspector-head{display:flex;align-items:center;gap:10px;margin-bottom:15px;padding-bottom:11px;min-height:30px;border-bottom:1px solid var(--t2v-line)}
+.t2v-kicker{display:inline-flex;align-items:center;height:22px;padding:0 8px;border:1px solid var(--t2v-line);border-radius:999px;background:var(--t2v-surface-2);font-size:10.5px;font-weight:600;letter-spacing:.03em;color:var(--t2v-muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+/* 分区骨架：作品头 / 片段轨道 / 片段编辑三块卡片；编辑区内部再按块分区。 */
+.t2v-rail{margin-top:14px;padding:13px 16px 9px;border:1px solid var(--t2v-line);border-radius:16px;background:var(--t2v-surface);box-shadow:0 1px 2px rgba(0,0,0,.025)}
+.t2v-section-head{display:flex;align-items:center;gap:8px;min-height:20px}
+.t2v-section-title{display:inline-flex;align-items:center;gap:6px;margin:0;font-size:12px;font-weight:650;letter-spacing:.05em;line-height:1.25;color:var(--t2v-text);white-space:nowrap}
+.t2v-section-title::before{content:'';flex:0 0 auto;width:3px;height:12px;border-radius:2px;background:var(--t2v-accent);opacity:.9}
+.t2v-section-count{font-size:10.5px;color:var(--t2v-muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.t2v-section-rule{flex:1 1 auto;height:1px;background:var(--t2v-line);opacity:.8}
+.t2v-block{display:flex;flex-direction:column;gap:8px;min-width:0}
+.t2v-block + .t2v-block{margin-top:16px;padding-top:14px;border-top:1px solid var(--t2v-line)}
+.t2v-block-head{display:flex;align-items:center;gap:8px}
+.t2v-block-title{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:650;letter-spacing:.03em;line-height:1.3;color:var(--t2v-muted);white-space:nowrap}
+.t2v-block-title::before{content:'';flex:0 0 auto;width:3px;height:10px;border-radius:2px;background:var(--t2v-accent);opacity:.55}
+.t2v-block-rule{flex:1 1 auto;height:1px;background:var(--t2v-line);opacity:.7}
 .t2v-drag-hint{display:inline-flex;align-items:center;gap:4px;font-size:11px;color:var(--t2v-muted);white-space:nowrap}
 .t2v-drag-keys{color:var(--t2v-faint);font-variant-numeric:tabular-nums}
 .t2v-inspector-tools{display:flex;align-items:center;gap:2px;margin-left:auto}
 .t2v-inspector-grid{display:grid;grid-template-columns:minmax(0,1.06fr) minmax(0,1fr);gap:0;align-items:start}
 .t2v-editor{padding-right:24px;border-right:1px solid var(--t2v-line);min-width:0}
 .t2v-player{padding-left:24px;min-width:0}
-.t2v-titlefield{display:block;width:100%;height:34px;margin-bottom:9px;padding:0 11px;border:1px solid var(--t2v-line);border-radius:9px;background:var(--t2v-surface-2);color:var(--t2v-text);font:inherit;font-size:14px;font-weight:600;outline:none}
+.t2v-titlefield{display:block;width:100%;height:34px;margin-bottom:0;padding:0 11px;border:1px solid var(--t2v-line);border-radius:9px;background:var(--t2v-surface-2);color:var(--t2v-text);font:inherit;font-size:14px;font-weight:600;outline:none}
 .t2v-titlefield::placeholder{color:var(--t2v-faint);font-weight:400}
 .t2v-titlefield:focus{border-color:color-mix(in srgb,var(--t2v-accent) 55%,var(--t2v-line));box-shadow:0 0 0 2px color-mix(in srgb,var(--t2v-accent) 13%,transparent)}
 .t2v-textarea{display:block;width:100%;min-height:168px;resize:vertical;padding:11px 12px;border:1px solid var(--t2v-line);border-radius:10px;background:var(--t2v-surface-2);color:var(--t2v-text);font:inherit;font-size:13px;line-height:1.75;outline:none}
 .t2v-textarea::placeholder{color:var(--t2v-faint)}
 .t2v-textarea:focus{border-color:color-mix(in srgb,var(--t2v-accent) 55%,var(--t2v-line));box-shadow:0 0 0 2px color-mix(in srgb,var(--t2v-accent) 13%,transparent)}
-.t2v-fields{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.t2v-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 14px;margin-top:0}
+.t2v-fields .t2v-select,.t2v-fields .t2v-static{width:100%;min-width:0}
+.t2v-frames{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;margin-top:0}
+.t2v-frames .t2v-frame-btn{flex:1 1 auto;min-width:0;max-width:none}
 .t2v-field{display:flex;flex-direction:column;gap:3px;min-width:0}
 .t2v-field label{font-size:10.5px;color:var(--t2v-muted)}
 .t2v-select{height:30px;min-width:86px;padding:0 8px;border:1px solid var(--t2v-line);border-radius:8px;background:var(--t2v-surface-2);color:var(--t2v-text);font:inherit;font-size:12px;outline:none;cursor:pointer}
@@ -623,23 +703,53 @@ window.__ModuleLoader__.load({
 .t2v-btn-danger{color:var(--t2v-hot);border-color:color-mix(in srgb,var(--t2v-hot) 32%,var(--t2v-line))}
 .t2v-btn-danger:hover:not(:disabled){border-color:color-mix(in srgb,var(--t2v-hot) 58%,var(--t2v-line));background:color-mix(in srgb,var(--t2v-hot) 8%,transparent)}
 .t2v-hint{font-size:10.5px;line-height:1.55;color:var(--t2v-muted)}
-.t2v-actions{display:flex;align-items:center;gap:10px;margin-top:14px;flex-wrap:wrap}
+.t2v-actions{display:flex;align-items:center;gap:10px;margin-top:16px;padding-top:14px;border-top:1px solid var(--t2v-line);flex-wrap:wrap}
 .t2v-actions .t2v-hint{margin-left:auto;text-align:right;font-variant-numeric:tabular-nums}
 .t2v-bad{margin-top:12px;padding:9px 11px;border:1px solid color-mix(in srgb,var(--t2v-hot) 38%,var(--t2v-line));border-radius:9px;background:color-mix(in srgb,var(--t2v-hot) 7%,transparent);color:var(--t2v-hot);font-size:11.5px;line-height:1.6;white-space:pre-wrap}
 .t2v-warnbox{margin-top:12px;padding:9px 11px;border:1px solid color-mix(in srgb,var(--t2v-warn) 36%,var(--t2v-line));border-radius:9px;background:color-mix(in srgb,var(--t2v-warn) 7%,transparent);font-size:11.5px;line-height:1.6}
 .t2v-warnbox b{display:block;color:var(--t2v-warn);margin-bottom:2px}
 .t2v-warn-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
 
-/* 首帧 */
-.t2v-kf-strip{display:flex;align-items:center;gap:6px;margin-top:10px;flex-wrap:wrap}
-.t2v-kf-label{font-size:10.5px;color:var(--t2v-muted)}
-.t2v-kf-thumb{width:38px;height:38px;padding:0;border:1px solid var(--t2v-line);border-radius:7px;overflow:hidden;background:var(--t2v-stage);cursor:pointer}
-.t2v-kf-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+/* 首帧 / 尾帧：工作台只留一个紧凑的选图入口；上传、删除、批量删除都搬到图库弹框。 */
+.t2v-frame-pick{display:flex;align-items:center;gap:6px;min-width:0}
+.t2v-frame-btn{display:inline-flex;align-items:center;gap:5px;height:30px;min-width:78px;max-width:180px;padding:0 9px 0 5px;border:1px solid var(--t2v-line);border-radius:8px;background:var(--t2v-surface-2);color:var(--t2v-text);font:inherit;font-size:12px;cursor:pointer;white-space:nowrap}
+.t2v-frame-btn:hover{border-color:var(--t2v-line-3)}
+.t2v-frame-btn:focus-visible{outline:2px solid color-mix(in srgb,var(--t2v-accent) 60%,transparent);outline-offset:1px}
+.t2v-frame-btn[data-on="1"]{border-color:var(--t2v-accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--t2v-accent) 16%,transparent)}
+.t2v-frame-btn img{display:block;flex:0 0 auto;width:22px;height:22px;border-radius:5px;object-fit:cover;background:var(--t2v-stage)}
+.t2v-frame-btn>svg{color:var(--t2v-muted)}
+.t2v-frame-btn-label{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.t2v-frame-clear{padding:0;border:0;background:transparent;color:var(--t2v-muted);font:inherit;font-size:11px;line-height:1;cursor:pointer;white-space:nowrap}
+.t2v-frame-clear:hover{color:var(--t2v-hot);text-decoration:underline;text-underline-offset:2px}
+.t2v-frame-clear:focus-visible{outline:2px solid color-mix(in srgb,var(--t2v-accent) 60%,transparent);outline-offset:2px;border-radius:3px}
 .t2v-thumb-fallback{display:flex;align-items:center;justify-content:center;width:100%;height:100%;background:var(--t2v-surface-2);color:var(--t2v-faint)}
-.t2v-kf-thumb[data-on="1"]{border-color:var(--t2v-accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--t2v-accent) 22%,transparent)}
+.t2v-kf-preview{position:fixed;z-index:1300;width:260px;max-width:calc(100vw - 16px);padding:5px;border:1px solid var(--t2v-line-2);border-radius:10px;background:var(--t2v-surface);box-shadow:0 24px 54px -18px rgba(0,0,0,.55),0 3px 10px rgba(0,0,0,.12);pointer-events:none}
+.t2v-kf-preview img{display:block;width:auto;height:auto;max-width:100%;max-height:min(52vh,360px);margin:0 auto;border-radius:6px;background:var(--t2v-stage)}
+.t2v-kf-preview-meta{padding:5px 4px 2px;font-size:10.5px;line-height:1.4;color:var(--t2v-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
 
+/* 图库弹框：统一的图片管理入口（上传 / 单张删除 / 批量删除） */
+.t2v-gallery-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.t2v-gallery-total{font-size:11px;color:var(--t2v-muted);font-variant-numeric:tabular-nums}
+.t2v-gallery-empty{padding:38px 16px;border:1px dashed var(--t2v-line-2);border-radius:12px;background:var(--t2v-surface-2);color:var(--t2v-muted);font-size:12px;text-align:center}
+.t2v-gallery-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px;max-height:min(52vh,440px);overflow-y:auto;padding:2px 2px 2px 0}
+.t2v-gallery-card{position:relative;display:flex;flex-direction:column;gap:3px;min-width:0}
+.t2v-gallery-thumb{position:relative;display:block;width:100%;padding:0;border:1px solid var(--t2v-line);border-radius:9px;overflow:hidden;aspect-ratio:4/3;background:var(--t2v-stage)}
+.t2v-gallery-thumb img{display:block;width:100%;height:100%;object-fit:cover}
+button.t2v-gallery-thumb{cursor:pointer}
+button.t2v-gallery-thumb:hover,.t2v-gallery-card:hover .t2v-gallery-thumb{border-color:var(--t2v-line-3)}
+.t2v-gallery-thumb:focus-visible{outline:2px solid color-mix(in srgb,var(--t2v-accent) 62%,transparent);outline-offset:1px}
+.t2v-gallery-thumb[data-on="1"]{border-color:var(--t2v-accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--t2v-accent) 24%,transparent)}
+.t2v-gallery-thumb[aria-pressed="true"]::after{content:'✓';position:absolute;z-index:1;top:5px;left:5px;display:block;width:19px;height:19px;border-radius:6px;background:var(--t2v-accent);color:#fff;font-size:12px;font-weight:700;line-height:19px;text-align:center}
+.t2v-gallery-name{margin-top:3px;min-width:0;font-size:11px;line-height:1.35;color:var(--t2v-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t2v-gallery-dims{font-size:10px;line-height:1.3;color:var(--t2v-muted);font-variant-numeric:tabular-nums}
+.t2v-gallery-del{position:absolute;z-index:2;top:5px;right:5px;display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;padding:0;border:1px solid var(--t2v-line-2);border-radius:6px;background:color-mix(in srgb,var(--t2v-surface) 88%,transparent);color:var(--t2v-muted);font:inherit;font-size:14px;line-height:1;cursor:pointer;opacity:.72;transition:opacity .12s ease,color .12s ease}
+.t2v-gallery-card:hover .t2v-gallery-del,.t2v-gallery-del:hover,.t2v-gallery-del:focus-visible{opacity:1}
+.t2v-gallery-del:hover{color:var(--t2v-hot);border-color:color-mix(in srgb,var(--t2v-hot) 45%,var(--t2v-line))}
+.t2v-gallery-del:disabled{opacity:.4;cursor:default}
+.t2v-kf-bulkbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.t2v-kf-bulkcount{font-size:10.5px;color:var(--t2v-muted);font-variant-numeric:tabular-nums}
 /* 模型折叠行 */
-.t2v-model{margin-top:12px;border-top:1px solid var(--t2v-line);padding-top:9px}
+.t2v-model{margin-top:0;border-top:0;padding-top:0}
 .t2v-model>summary{display:flex;align-items:center;gap:5px;min-height:24px;font-size:11.5px;color:var(--t2v-muted);cursor:pointer;list-style:none}
 .t2v-model>summary::-webkit-details-marker{display:none}
 .t2v-model>summary:hover{color:var(--t2v-text)}
@@ -675,17 +785,18 @@ window.__ModuleLoader__.load({
 
 /* ── 播放器 / 版本 ────────────────────────────────────── */
 .t2v-player-head{display:flex;align-items:center;gap:8px;min-height:24px;margin-bottom:8px}
-.t2v-player-k{flex:0 0 auto;white-space:nowrap;font-size:10.5px;font-weight:600;letter-spacing:.05em;color:var(--t2v-muted)}
+.t2v-player-k{display:inline-flex;align-items:center;gap:6px;flex:0 0 auto;white-space:nowrap;font-size:11.5px;font-weight:650;letter-spacing:.03em;color:var(--t2v-text)}
+.t2v-player-k::before{content:'';flex:0 0 auto;width:3px;height:10px;border-radius:2px;background:var(--t2v-accent);opacity:.55}
 .t2v-player-time{margin-left:auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10.5px;color:var(--t2v-faint);font-variant-numeric:tabular-nums}
 .t2v-state{display:inline-flex;align-items:center;gap:5px;height:20px;padding:0 8px;border:1px solid var(--t2v-line);border-radius:999px;background:var(--t2v-surface-2);font-size:10.5px;color:var(--t2v-muted);white-space:nowrap;font-variant-numeric:tabular-nums}
 .t2v-state i{width:6px;height:6px;border-radius:50%;background:currentColor;flex:0 0 auto}
 .t2v-state[data-tone="ok"]{color:color-mix(in srgb,var(--t2v-ok) 46%,var(--t2v-text));border-color:color-mix(in srgb,var(--t2v-ok) 42%,var(--t2v-line));background:color-mix(in srgb,var(--t2v-ok) 9%,var(--t2v-surface-2))}
 .t2v-state[data-tone="run"]{color:color-mix(in srgb,var(--t2v-run) 46%,var(--t2v-text));border-color:color-mix(in srgb,var(--t2v-run) 42%,var(--t2v-line));background:color-mix(in srgb,var(--t2v-run) 9%,var(--t2v-surface-2))}
 .t2v-state[data-tone="fail"]{color:color-mix(in srgb,var(--t2v-hot) 46%,var(--t2v-text));border-color:color-mix(in srgb,var(--t2v-hot) 42%,var(--t2v-line));background:color-mix(in srgb,var(--t2v-hot) 9%,var(--t2v-surface-2))}
-.t2v-frame{border-radius:12px;overflow:hidden;background:var(--t2v-stage);border:1px solid var(--t2v-line)}
-.t2v-frame video{display:block;width:100%;max-height:46vh;background:var(--t2v-stage)}
+.t2v-frame{position:relative;border-radius:12px;overflow:hidden;background:var(--t2v-stage);border:1px solid var(--t2v-line);aspect-ratio:16/9}
+.t2v-frame video{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain;background:var(--t2v-stage)}
 .t2v-frame[data-empty="1"]{background:transparent;border-style:dashed;border-color:var(--t2v-line-2)}
-.t2v-frame-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;aspect-ratio:16/9;padding:20px;text-align:center;color:var(--t2v-faint);background:transparent}
+.t2v-frame-empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:20px;text-align:center;color:var(--t2v-faint);background:transparent}
 .t2v-frame-empty b{color:var(--t2v-muted);font-size:12.5px;font-weight:600}
 .t2v-frame-empty span{font-size:10.5px;line-height:1.6;max-width:250px}
 .t2v-frame-empty svg{opacity:.45}
@@ -699,7 +810,7 @@ window.__ModuleLoader__.load({
 .t2v-bar i{position:absolute;inset:0;background:var(--t2v-accent);transform-origin:left center;animation:t2v-bar 1.6s ease-in-out infinite}
 .t2v-metas{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
 .t2v-meta{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:1px 7px;border:1px solid var(--t2v-line);border-radius:5px;background:var(--t2v-surface-2);font-size:10.5px;color:var(--t2v-muted);font-variant-numeric:tabular-nums}
-.t2v-takes{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:12px}
+.t2v-takes{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:14px;padding-top:11px;border-top:1px solid var(--t2v-line)}
 .t2v-takes-label{font-size:10.5px;color:var(--t2v-muted);margin-right:1px}
 .t2v-take{display:inline-flex;align-items:center;gap:5px;height:25px;padding:0 9px;border:1px solid var(--t2v-line);border-radius:999px;background:transparent;color:var(--t2v-muted);font:inherit;font-size:10.5px;cursor:pointer;font-variant-numeric:tabular-nums}
 .t2v-take:hover{border-color:var(--t2v-line-3);color:var(--t2v-text)}
@@ -714,7 +825,7 @@ window.__ModuleLoader__.load({
 @media (hover:none){.t2v-take-drop{opacity:1}}
 .t2v-take-drop:hover{opacity:1;color:var(--t2v-hot);border-color:var(--t2v-line);background:var(--t2v-surface-2)}
 .t2v-take-drop:disabled{opacity:.5;cursor:progress}
-.t2v-path{display:flex;align-items:center;gap:7px;margin-top:9px;flex-wrap:wrap}
+.t2v-path{display:flex;align-items:center;gap:7px;margin-top:10px;padding-top:10px;border-top:1px solid var(--t2v-line);flex-wrap:wrap}
 .t2v-path code{flex:1 1 200px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:4px 8px;line-height:16px;border:1px solid var(--t2v-line);border-radius:6px;background:var(--t2v-surface-2);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10px;color:var(--t2v-muted)}
 .t2v-path .t2v-btn{height:26px;padding:0 9px;font-size:11px;text-decoration:none}
 
@@ -743,7 +854,9 @@ window.__ModuleLoader__.load({
 .t2v-works-id h2{margin:0;font-size:21px;font-weight:650;letter-spacing:-.02em;line-height:1.2}
 .t2v-works-id span{font-size:11.5px;color:var(--t2v-muted);font-variant-numeric:tabular-nums;white-space:nowrap}
 .t2v-works-head .t2v-btn-primary{margin-left:auto}
-.t2v-works-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(216px,1fr));gap:13px}
+/* 作品列表里横竖屏混排：封面一律装进统一的 16:9 画框，素材完整显示、不裁切；
+   竖屏素材左右空出来的部分用同一张图的模糊衬底垫满，所以每张卡一样宽、一样高。 */
+.t2v-works-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(216px,1fr));gap:13px;align-items:start}
 .t2v-workcard{position:relative;display:flex;flex-direction:column;border:1px solid var(--t2v-line);border-radius:14px;background:var(--t2v-surface);overflow:hidden;transition:border-color .15s ease,box-shadow .15s ease,transform .15s ease}
 .t2v-workcard:hover{border-color:var(--t2v-line-3);box-shadow:0 10px 24px -14px rgba(0,0,0,.35);transform:translateY(-1px)}
 .t2v-workcard[data-on="1"]{border-color:color-mix(in srgb,var(--t2v-accent) 48%,var(--t2v-line))}
@@ -751,7 +864,9 @@ window.__ModuleLoader__.load({
 .t2v-workcard-hit:focus-visible{outline:2px solid color-mix(in srgb,var(--t2v-accent) 62%,transparent);outline-offset:-3px}
 .t2v-workcard-cover{position:relative;display:flex;align-items:center;justify-content:center;aspect-ratio:16/9;background:var(--t2v-stage);border-bottom:1px solid var(--t2v-line);overflow:hidden}
 .t2v-workcard-cover[data-empty="1"]{background:var(--t2v-surface-2);border-bottom:1px dashed var(--t2v-line-2)}
-.t2v-workcard-cover img,.t2v-workcard-cover video{display:block;width:100%;height:100%;object-fit:cover}
+.t2v-workcard-media{position:absolute;inset:0;overflow:hidden}
+.t2v-workcard-cover img,.t2v-workcard-cover video{position:relative;z-index:1;display:block;width:100%;height:100%;object-fit:contain}
+.t2v-workcard-cover .t2v-workcard-bg{position:absolute;z-index:0;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.16);filter:blur(22px) saturate(1.1);opacity:.5;pointer-events:none}
 .t2v-workcard-fallback{display:flex;align-items:center;justify-content:center;width:100%;height:100%;color:var(--t2v-faint)}
 .t2v-workcard-count{position:absolute;top:7px;left:7px;min-width:19px;height:19px;padding:0 5px;border-radius:6px;background:rgba(8,11,17,.72);color:#fff;font-size:10.5px;font-weight:650;line-height:19px;text-align:center;font-variant-numeric:tabular-nums}
 .t2v-workcard-body{display:flex;flex-direction:column;gap:3px;padding:11px 12px 13px;min-width:0}
@@ -897,12 +1012,217 @@ window.__ModuleLoader__.load({
   .t2v-shots{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
   .t2v-work-actions{margin-left:0;width:100%}
   .t2v-work-actions .t2v-btn-primary{flex:1 1 auto}
+  .t2v-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .t2v-frames{grid-template-columns:minmax(0,1fr)}
   .t2v-modal{padding:12px}
   .t2v-dialog{width:100%;max-height:calc(100vh - 24px);border-radius:14px}
 }
 @media (prefers-reduced-motion:reduce){
   .t2v-modal,.t2v-dialog,.t2v-clip-run i,.t2v-bar i,.t2v-spin{animation:none}
   .t2v-strip[data-drag="1"] .t2v-clip{transition:none}
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   成片工坊 · 「片场」主题
+   墨绿放映间 + 象牙白纸感文字 + 钨丝灯琥珀。
+   去掉层层卡片：版头 → 胶片轨道 → 左右开本的剪辑桌。
+   ══════════════════════════════════════════════════════════════════ */
+.t2v-root{
+  --t2v-bg:#0b1311;
+  --t2v-line:#20312a;
+  --t2v-line-2:#2e453c;
+  --t2v-line-3:#486459;
+  --t2v-surface:#101a17;
+  --t2v-surface-2:#17261f;
+  --t2v-text:#f3eddf;
+  --t2v-muted:#a3b1a6;
+  --t2v-faint:#7b8c81;
+  --t2v-accent:#f2b44b;
+  --t2v-accent-ink:#1b1507;
+  --t2v-ok:#86d6a6;
+  --t2v-warn:#eac15e;
+  --t2v-hot:#ff8570;
+  --t2v-run:#7bcce8;
+  --t2v-stage:#030807;
+  --t2v-serif:"Songti SC","STSong","Noto Serif CJK SC","Source Han Serif SC",serif;
+  --t2v-mono:"SF Mono","SFMono-Regular",ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:dark;
+  background:
+    radial-gradient(1000px 560px at 74% -8%, rgba(242,180,75,.10), transparent 66%),
+    radial-gradient(900px 520px at 4% 100%, rgba(110,195,185,.05), transparent 64%),
+    #0b1311;
+  color:var(--t2v-text);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  scrollbar-color:#2e453c transparent;
+}
+.t2v-root ::selection{background:rgba(242,180,75,.30);color:var(--t2v-text)}
+.t2v-shell{max-width:1240px;padding:26px 32px 48px}
+.t2v-btn-primary{color:var(--t2v-accent-ink)}
+.t2v-btn-primary:hover:not(:disabled){background:#ffc765;color:var(--t2v-accent-ink)}
+
+/* 顶栏：身份与出口，克制到只占一行 */
+.t2v-brand{margin-bottom:22px;min-height:26px;align-items:center}
+.t2v-brand-id{gap:10px}
+.t2v-brand h1{font-family:var(--t2v-serif);font-size:14px;font-weight:600;letter-spacing:.14em;color:var(--t2v-text)}
+.t2v-version{padding:0 5px;border-color:var(--t2v-line);border-radius:4px;background:transparent;color:var(--t2v-faint);font-family:var(--t2v-mono);font-size:9.5px;letter-spacing:0;line-height:1.7}
+.t2v-brand-tools{gap:6px}
+.t2v-chip{height:28px;padding:0 11px;border-color:var(--t2v-line);background:transparent;color:var(--t2v-muted);font-size:11px}
+.t2v-chip:hover{border-color:var(--t2v-line-3);background:rgba(255,255,255,.025);color:var(--t2v-text)}
+.t2v-navbtn[data-on="1"]{border-color:color-mix(in srgb,var(--t2v-accent) 46%,var(--t2v-line));color:var(--t2v-text)}
+.t2v-navcount{min-width:16px;height:16px;padding:0 4px;border-color:var(--t2v-line);background:transparent;color:var(--t2v-muted);font-family:var(--t2v-mono);font-size:9.5px;line-height:14px}
+.t2v-dot{width:5px;height:5px}
+
+/* 作品头：宋体大标题，下面只留一条细轨 */
+.t2v-work{padding:0 0 18px;border:0;border-bottom:1px solid var(--t2v-line);border-radius:0;background:transparent;box-shadow:none;gap:11px}
+.t2v-work-title{margin-left:-3px;padding:0 3px;font-family:var(--t2v-serif);font-size:40px;font-weight:600;letter-spacing:.015em;line-height:1.18;color:var(--t2v-text)}
+.t2v-work-title:hover{border-color:var(--t2v-line-2)}
+.t2v-work-title:focus{border-color:var(--t2v-line-3);background:var(--t2v-surface)}
+.t2v-work-id .t2v-iconbtn{width:30px;height:30px;color:var(--t2v-faint)}
+.t2v-work-meta{font-size:11px;letter-spacing:.045em;color:var(--t2v-muted);gap:4px 10px}
+.t2v-work-meta b{font-family:var(--t2v-mono);font-weight:500;font-size:11.5px;color:var(--t2v-text)}
+.t2v-work-meta .t2v-sep{color:var(--t2v-line-3)}
+.t2v-work-bar{height:2px;gap:3px;border-radius:0;background:var(--t2v-line);margin-top:2px}
+.t2v-work-bar button{border-radius:1px;background:var(--t2v-faint);opacity:.55}
+.t2v-work-bar button[data-take="1"]{background:var(--t2v-accent);opacity:.9}
+.t2v-work-bar button[data-on="1"]{background:var(--t2v-text);opacity:1}
+.t2v-work-actions{gap:5px}
+.t2v-work-actions .t2v-btn{height:32px;padding:0 12px;border-color:transparent;background:transparent;color:var(--t2v-muted);font-size:11.5px}
+.t2v-work-actions .t2v-btn:hover{border-color:var(--t2v-line-2);background:var(--t2v-surface);color:var(--t2v-text)}
+.t2v-work-actions .t2v-btn-primary{height:34px;padding:0 16px;border-color:transparent;background:var(--t2v-accent);color:var(--t2v-accent-ink);font-size:12px;font-weight:650}
+.t2v-work-actions .t2v-btn-primary:hover:not(:disabled){background:#ffc765;color:var(--t2v-accent-ink)}
+.t2v-save{gap:10px}
+.t2v-save-state{font-size:10.5px;color:var(--t2v-faint);letter-spacing:.03em}
+.t2v-btn-save{color:var(--t2v-faint)!important}
+.t2v-btn-save[data-dirty="1"]{color:var(--t2v-text)!important}
+.t2v-btn-save[data-dirty="1"] svg{color:var(--t2v-accent)}
+
+/* 片段轨道：一条胶片带，卡片退成小格子 */
+.t2v-rail{padding:15px 0 13px;border:0;border-bottom:1px solid var(--t2v-line);border-radius:0;background:transparent;box-shadow:none}
+.t2v-section-head{gap:9px;min-height:18px}
+.t2v-section-title{font-family:var(--t2v-serif);font-size:17px;font-weight:600;letter-spacing:.08em;line-height:1.3;color:var(--t2v-text)}
+.t2v-section-title::before{width:5px;height:5px;border-radius:50%;background:var(--t2v-accent);opacity:1}
+.t2v-section-count{font-family:var(--t2v-mono);font-size:10px;letter-spacing:.02em;color:var(--t2v-faint)}
+.t2v-section-rule{height:1px;background:var(--t2v-line);opacity:1;margin-left:4px}
+.t2v-strip{gap:8px;padding:10px 0 2px}
+.t2v-clip{flex-basis:152px;gap:6px;padding:6px;border-radius:12px;border-color:transparent}
+.t2v-clip:hover{background:var(--t2v-surface)}
+.t2v-clip[data-on="1"]{border-color:var(--t2v-line-2);background:var(--t2v-surface);box-shadow:0 18px 34px -26px rgba(0,0,0,.85)}
+.t2v-clip[data-on="1"]::after{content:'';position:absolute;left:16px;right:16px;top:-1px;height:2px;border-radius:0 0 2px 2px;background:var(--t2v-accent)}
+.t2v-clip-thumb{border-radius:8px}
+.t2v-clip[data-on="1"] .t2v-clip-thumb{border-color:var(--t2v-line-3)}
+.t2v-clip-index{top:6px;left:6px;min-width:18px;height:18px;padding:0 4px;border:1px solid rgba(255,255,255,.12);border-radius:5px;background:rgba(3,8,7,.76);color:var(--t2v-text);font-family:var(--t2v-mono);font-size:9.5px;font-weight:500;line-height:16px}
+.t2v-clip[data-on="1"] .t2v-clip-index{border-color:transparent;background:var(--t2v-accent);color:var(--t2v-accent-ink)}
+.t2v-clip-title{font-size:11.5px;font-weight:600;letter-spacing:.01em}
+.t2v-clip-meta{font-size:10px;letter-spacing:.03em}
+.t2v-add-cell{flex-basis:126px;min-height:98px;border-color:var(--t2v-line-2);border-radius:12px;background:transparent;color:var(--t2v-faint);font-size:11px}
+.t2v-add-cell:hover{background:var(--t2v-surface);color:var(--t2v-text)}
+
+/* 片段编辑：两栏开本，中线分开；预览在滚动时留在身边 */
+.t2v-inspector{margin-top:0;padding:18px 0 0;border:0;border-radius:0;background:transparent;box-shadow:none}
+.t2v-inspector-head{gap:10px;margin-bottom:18px;padding-bottom:0;min-height:22px;border-bottom:0}
+.t2v-kicker{height:20px;padding:0 7px;border-color:var(--t2v-line);border-radius:5px;background:transparent;color:var(--t2v-faint);font-family:var(--t2v-mono);font-size:9.5px;font-weight:500;letter-spacing:.01em}
+.t2v-inspector-grid{grid-template-columns:minmax(0,1.16fr) minmax(0,.84fr)}
+.t2v-editor{padding-right:34px;border-right:1px solid var(--t2v-line)}
+.t2v-player{padding-left:34px;position:sticky;top:16px;align-self:start}
+
+/* 编辑区里的分区标题：条目化、安静、有刻度 */
+.t2v-block{gap:9px}
+.t2v-block + .t2v-block{margin-top:20px;padding-top:17px;border-top:1px solid var(--t2v-line)}
+.t2v-block-head{gap:7px}
+.t2v-block-title{font-size:10.5px;font-weight:650;letter-spacing:.16em;color:var(--t2v-muted)}
+.t2v-block-title::before{width:4px;height:4px;border-radius:50%;background:var(--t2v-accent);opacity:1}
+.t2v-block-rule{height:1px;background:var(--t2v-line);opacity:1}
+
+/* 输入与参数：边缘用细线，焦点用暖光 */
+.t2v-field label{font-size:10px;letter-spacing:.05em;color:var(--t2v-faint)}
+.t2v-titlefield{height:42px;padding:0 12px;border-color:var(--t2v-line);border-radius:10px;background:rgba(255,255,255,.022);color:var(--t2v-text);font-size:15px;font-weight:600;letter-spacing:.01em}
+.t2v-titlefield:hover{border-color:var(--t2v-line-2)}
+.t2v-titlefield:focus{border-color:color-mix(in srgb,var(--t2v-accent) 55%,var(--t2v-line));background:var(--t2v-surface);box-shadow:0 0 0 3px color-mix(in srgb,var(--t2v-accent) 10%,transparent)}
+.t2v-textarea{min-height:236px;padding:13px 14px;border-color:var(--t2v-line);border-radius:10px;background:rgba(255,255,255,.022);color:var(--t2v-text);font-size:13.5px;line-height:1.9;letter-spacing:.01em;scrollbar-color:#2e453c transparent}
+.t2v-textarea:hover{border-color:var(--t2v-line-2)}
+.t2v-textarea:focus{border-color:color-mix(in srgb,var(--t2v-accent) 55%,var(--t2v-line));background:var(--t2v-surface);box-shadow:0 0 0 3px color-mix(in srgb,var(--t2v-accent) 10%,transparent)}
+.t2v-fields{gap:11px 16px}
+.t2v-frames{gap:11px 16px}
+.t2v-select{height:36px;padding:0 10px;border-color:var(--t2v-line);border-radius:8px;background:rgba(255,255,255,.022);color:var(--t2v-text);font-size:12px}
+.t2v-select:hover{border-color:var(--t2v-line-3)}
+.t2v-select:focus{border-color:color-mix(in srgb,var(--t2v-accent) 55%,var(--t2v-line));box-shadow:0 0 0 2px color-mix(in srgb,var(--t2v-accent) 10%,transparent)}
+.t2v-static{height:36px;padding:0 10px;border-color:var(--t2v-line);border-radius:8px;background:transparent;color:var(--t2v-muted);font-size:11.5px}
+.t2v-frame-btn{height:44px;padding:0 11px 0 6px;border-color:var(--t2v-line);border-radius:10px;background:rgba(255,255,255,.022);font-size:12px;gap:8px}
+.t2v-frame-btn:hover{border-color:var(--t2v-line-3);background:var(--t2v-surface)}
+.t2v-frame-btn[data-on="1"]{border-color:color-mix(in srgb,var(--t2v-accent) 48%,var(--t2v-line));box-shadow:0 0 0 2px color-mix(in srgb,var(--t2v-accent) 9%,transparent)}
+.t2v-frame-btn img{width:30px;height:30px;border-radius:6px}
+.t2v-frame-clear{font-size:10.5px;color:var(--t2v-faint)}
+.t2v-frame-clear:hover{color:var(--t2v-hot)}
+
+/* 模型与费用、操作区 */
+.t2v-model>summary{min-height:26px;font-size:12px;letter-spacing:.01em;color:var(--t2v-muted)}
+.t2v-model-k{font-size:10.5px;letter-spacing:.05em;color:var(--t2v-faint)}
+.t2v-model-name{color:var(--t2v-text);font-weight:600}
+.t2v-model-calc{font-size:11px;color:var(--t2v-muted)}
+.t2v-model-calc b{font-family:var(--t2v-mono);font-size:12px;font-weight:500;color:var(--t2v-text)}
+.t2v-model-body{gap:10px}
+.t2v-actions{margin-top:22px;padding-top:18px;gap:8px;border-top:1px solid var(--t2v-line)}
+.t2v-actions .t2v-btn{height:38px;padding:0 16px;border-color:var(--t2v-line);border-radius:9px;background:transparent;color:var(--t2v-muted);font-size:12px}
+.t2v-actions .t2v-btn:hover{border-color:var(--t2v-line-3);color:var(--t2v-text);background:var(--t2v-surface)}
+.t2v-actions .t2v-btn-primary{height:42px;padding:0 22px;border-color:transparent;border-radius:10px;background:var(--t2v-accent);color:var(--t2v-accent-ink);font-size:13.5px;font-weight:700;letter-spacing:.02em}
+.t2v-actions .t2v-btn-primary:hover:not(:disabled){background:#ffc765;color:var(--t2v-accent-ink)}
+.t2v-actions .t2v-btn-primary:disabled{border-color:var(--t2v-line);background:var(--t2v-surface-2);color:var(--t2v-faint)}
+.t2v-actions .t2v-hint{font-size:10.5px;color:var(--t2v-faint)}
+
+/* 成片段落：标题与左栏的小节标题对齐，画面和版本各归其位 */
+.t2v-player-head{min-height:20px;gap:8px;margin-bottom:12px}
+.t2v-player-k{font-size:10.5px;font-weight:650;letter-spacing:.16em;color:var(--t2v-muted);gap:7px}
+.t2v-player-k::before{width:4px;height:4px;border-radius:50%;background:var(--t2v-accent);opacity:1}
+.t2v-player-time{font-size:10.5px;color:var(--t2v-faint)}
+.t2v-frame{border-radius:10px;border-color:var(--t2v-line-2);box-shadow:0 26px 60px -34px rgba(0,0,0,.9)}
+.t2v-state{height:22px;border-color:var(--t2v-line);background:transparent;font-size:10px;letter-spacing:.02em}
+.t2v-metas{gap:6px;margin-top:12px}
+.t2v-meta{padding:0 6px;border-color:var(--t2v-line);border-radius:4px;background:transparent;color:var(--t2v-muted);font-family:var(--t2v-mono);font-size:9.5px}
+.t2v-takes{margin-top:15px;padding-top:13px;border-top:1px solid var(--t2v-line);gap:5px}
+.t2v-takes-label{font-size:10px;letter-spacing:.06em;color:var(--t2v-faint)}
+.t2v-take{height:26px;border-color:var(--t2v-line);font-family:var(--t2v-mono);font-size:10px}
+.t2v-take[data-on="1"]{border-color:color-mix(in srgb,var(--t2v-accent) 55%,var(--t2v-line));background:color-mix(in srgb,var(--t2v-accent) 10%,transparent);color:var(--t2v-text)}
+.t2v-path{margin-top:12px;padding-top:12px;border-top:1px solid var(--t2v-line);gap:6px}
+.t2v-path code{border-color:var(--t2v-line);background:transparent;color:var(--t2v-faint);font-size:9.5px}
+.t2v-path .t2v-btn{height:26px;padding:0 9px;border-color:var(--t2v-line);background:transparent;color:var(--t2v-muted);font-size:10.5px}
+.t2v-path .t2v-btn:hover{border-color:var(--t2v-line-3);color:var(--t2v-text)}
+
+
+@keyframes t2v-rise{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
+.t2v-work{animation:t2v-rise .55s cubic-bezier(.2,.75,.2,1) both}
+@media (prefers-reduced-motion:reduce){.t2v-work{animation:none}}
+
+/* 页脚、弹框与作品列表随同一套夜色 */
+.t2v-foot{margin-top:26px;padding-top:16px;border-top:1px solid var(--t2v-line);font-size:10px;color:var(--t2v-faint);letter-spacing:.03em}
+.t2v-modal{background:rgba(3,7,6,.70)}
+.t2v-dialog-head h2{font-family:var(--t2v-serif);font-size:19px;font-weight:600;letter-spacing:.03em}
+.t2v-dialog{background:var(--t2v-surface);border-color:var(--t2v-line-2)}
+.t2v-works-head h2{font-family:var(--t2v-serif);font-size:24px;letter-spacing:.04em}
+.t2v-works-id h2{font-family:var(--t2v-serif)}
+.t2v-workcard{background:var(--t2v-surface);border-color:var(--t2v-line)}
+.t2v-workcard:hover{border-color:var(--t2v-line-3)}
+.t2v-workcard-hit:focus-visible{outline-color:var(--t2v-accent)}
+.t2v-kf-preview,.t2v-toast{background:var(--t2v-surface);border-color:var(--t2v-line-2)}
+.t2v-toast{color:var(--t2v-text)}
+.t2v-dialog .t2v-btn-primary{height:34px;padding:0 18px;border-radius:9px}
+.t2v-dialog-foot{border-top-color:var(--t2v-line)}
+.t2v-dialog-head{border-bottom-color:var(--t2v-line)}
+.t2v-gallery-thumb{border-color:var(--t2v-line);background:var(--t2v-stage)}
+.t2v-gallery-empty,.t2v-lib-empty{background:transparent;border-color:var(--t2v-line-2);color:var(--t2v-muted)}
+
+@media (max-width:840px){
+  .t2v-inspector-grid{grid-template-columns:minmax(0,1fr)}
+  .t2v-editor{padding-right:0;border-right:0;padding-bottom:20px;border-bottom:1px solid var(--t2v-line)}
+  .t2v-player{padding-left:0;padding-top:20px;position:static}
+  .t2v-shell{padding-left:22px;padding-right:22px}
+}
+@media (max-width:640px){
+  .t2v-work-title{font-size:30px}
+  .t2v-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .t2v-frames{grid-template-columns:minmax(0,1fr)}
+  .t2v-clip{flex-basis:128px}
+  .t2v-add-cell{flex-basis:108px}
+  .t2v-work-actions{width:100%;margin-left:0}
 }
 `
 
@@ -962,18 +1282,34 @@ window.__ModuleLoader__.load({
       return `${pad2(date.getMonth() + 1)}-${pad2(date.getDate())} ${pad2(date.getHours())}:${pad2(date.getMinutes())}`
     }
 
-    /** 草稿时间只到分钟：给「现在存的」一个可信的落点，不占地方。 */
-    const clockOf = (value) => {
-      if (!value) return ''
-      const date = new Date(value)
-      return `${pad2(date.getHours())}:${pad2(date.getMinutes())}`
-    }
-
     const fmtSize = (bytes) => {
       const value = Number(bytes)
       if (!Number.isFinite(value) || value <= 0) return ''
       return value >= 1024 * 1024 ? `${(value / 1024 / 1024).toFixed(1)} MB` : `${Math.round(value / 1024)} KB`
     }
+
+    const ratioNumber = (value) => {
+      const match = /^\s*(\d+(?:\.\d+)?)\s*[:/]\s*(\d+(?:\.\d+)?)\s*$/.exec(String(value ?? ''))
+      if (match === null) return null
+      const width = Number(match[1])
+      const height = Number(match[2])
+      return width > 0 && height > 0 ? width / height : null
+    }
+
+    const frameNumber = (frame) => {
+      const width = Number(frame?.width)
+      const height = Number(frame?.height)
+      return width > 0 && height > 0 ? width / height : null
+    }
+
+    /**
+     * 画框跟着画面走：选中的首帧/尾帧优先，其次才是成片或比例档。
+     * 竖屏图进竖画框，横屏图进横画框，不再一律 16:9。
+     */
+    const previewAspect = (clip) => (
+      frameNumber(clip?.keyframe) ?? frameNumber(clip?.lastFrame)
+      ?? ratioNumber(clip?.take?.ratio) ?? ratioNumber(clip?.ratio) ?? 16 / 9
+    )
 
     /** 列表里的「上次改到什么时候」：比绝对时间更容易扫读。 */
     const fmtAgo = (t, value) => {
@@ -1012,6 +1348,7 @@ window.__ModuleLoader__.load({
       check: 'M5 12.5 10 17l9-10',
       trash: 'M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12',
       grid: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',
+      image: 'M4 5h16v14H4zM8.5 9.5a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0-3.6 0M4.6 16.8l4.4-4.3 3.1 3 2.6-2.4 4.7 4.4',
       save: 'M5 4.5h9.4L19 9.1v10.4H5zM8.6 4.5v5h5.8v-5M8.6 19.5v-5.4h6.8v5.4',
       pencil: 'M5 19h3l9.5-9.5-3-3L5 16zM13.5 6.5l3 3',
       spark: 'M12 4.5l1.7 5.3L19 11.5l-5.3 1.7L12 18.5l-1.7-5.3L5 11.5l5.3-1.7z',
@@ -1156,7 +1493,9 @@ window.__ModuleLoader__.load({
           })
         : clip.keyframe
           ? h('img', { src: clip.keyframe.url, alt: '', loading: 'lazy' })
-          : null
+          : clip.lastFrame
+            ? h('img', { src: clip.lastFrame.url, alt: '', loading: 'lazy' })
+            : null
       return h('button', {
         type: 'button',
         className: 't2v-clip',
@@ -1175,6 +1514,7 @@ window.__ModuleLoader__.load({
         h('span', {
           className: 't2v-clip-thumb',
           'data-empty': thumb ? '0' : '1',
+          style: { aspectRatio: String(previewAspect(clip)) },
         },
           thumb,
           h('span', { className: 't2v-clip-index' }, String(index + 1)),
@@ -1192,10 +1532,10 @@ window.__ModuleLoader__.load({
     }
 
     /** 参考视频里的一段：关键帧、标题、脚本、台词，一个动作——加入作品。 */
-    function ShotCard({ t, shot, busy, locked, inWork, onAdd }) {
+    function ShotCard({ t, shot, busy, locked, inWork, onAdd, aspect }) {
       const range = `${fmtSeconds(shot.start)}–${fmtSeconds(shot.end)}${t('seconds')}`
       return h('article', { className: 't2v-shot' },
-        h('div', { className: 't2v-shot-frame' },
+        h('div', { className: 't2v-shot-frame', style: aspect ? { aspectRatio: String(aspect) } : undefined },
           h('img', { src: shot.keyframeUrl, alt: '', loading: 'lazy' }),
           h('span', { className: 't2v-shot-index' }, String(shot.index + 1)),
           h('span', { className: 't2v-shot-time' }, range),
@@ -1350,6 +1690,7 @@ window.__ModuleLoader__.load({
                           key: shot.index,
                           t,
                           shot,
+                          aspect: Number(item.width) > 0 && Number(item.height) > 0 ? item.width / item.height : null,
                           inWork: isShotInWork(shot),
                           busy: shotBusy === `${item.id}:${shot.index}`,
                           locked: Boolean(shotBusy),
@@ -1369,9 +1710,18 @@ window.__ModuleLoader__.load({
     function WorkCover({ work }) {
       const clips = work.clips ?? []
       const withTake = clips.find((entry) => entry.take?.media) ?? null
-      const withFrame = clips.find((entry) => entry.keyframe?.url) ?? null
+      const withFrame = clips.find((entry) => entry.keyframe?.url)
+        ?? clips.find((entry) => entry.lastFrame?.url) ?? null
       const [failed, setFailed] = useState(false)
-      if (withFrame) return h(FrameImage, { src: withFrame.keyframe.url })
+      if (withFrame) {
+        const src = withFrame.keyframe?.url ?? withFrame.lastFrame?.url
+        return h('div', { className: 't2v-workcard-media' },
+          h('img', {
+            className: 't2v-workcard-bg', src, alt: '', 'aria-hidden': 'true', loading: 'lazy',
+          }),
+          h(FrameImage, { src }),
+        )
+      }
       if (withTake && !failed) {
         return h('video', {
           className: 't2v-workcard-video',
@@ -1434,7 +1784,7 @@ window.__ModuleLoader__.load({
         const stats = workStats(work)
         const renaming = renamingId === work.id
         const title = work.title || t('workUntitled')
-        const hasCover = (work.clips ?? []).some((entry) => entry.keyframe?.url || entry.take?.media)
+        const hasCover = (work.clips ?? []).some((entry) => entry.keyframe?.url || entry.lastFrame?.url || entry.take?.media)
         return h('div', {
           key: work.id,
           className: 't2v-workcard',
@@ -1448,7 +1798,10 @@ window.__ModuleLoader__.load({
                 onClick: () => onOpen(work.id),
                 'aria-label': `${t('openWork')} · ${title}`,
               }),
-          h('div', { className: 't2v-workcard-cover', 'data-empty': hasCover ? '0' : '1' },
+          h('div', {
+            className: 't2v-workcard-cover',
+            'data-empty': hasCover ? '0' : '1',
+          },
             h(WorkCover, { work }),
             h('span', { className: 't2v-workcard-count' }, String(stats.clips)),
           ),
@@ -1799,6 +2152,11 @@ window.__ModuleLoader__.load({
       const [keyBusy, setKeyBusy] = useState(false)
       const [keyError, setKeyError] = useState('')
       const [uploadBusy, setUploadBusy] = useState(false)
+      const [framePreview, setFramePreview] = useState(null)
+      const [keyframeDeleting, setKeyframeDeleting] = useState('')
+      const [bulkSelected, setBulkSelected] = useState(null)
+      // null = 图库弹框关着；first / last = 来给当前片段选首帧 / 尾帧；manage = 只管理图库。
+      const [galleryRole, setGalleryRole] = useState(null)
       const [breakdownSegments, setBreakdownSegments] = useState(6)
       const [breakdownAnalyze, setBreakdownAnalyze] = useState(true)
       const [breakdownOverview, setBreakdownOverview] = useState(true)
@@ -1852,7 +2210,7 @@ window.__ModuleLoader__.load({
         }
       }
 
-      const load = useCallback(async () => {
+      const load = useCallback(async (forceWorks = false) => {
         try {
           const response = await fetch(`${API}/state`, { headers: { 'cache-control': 'no-cache' } })
           const data = await readJson(response, t('loadFailed'))
@@ -1866,7 +2224,9 @@ window.__ModuleLoader__.load({
           // 面板和 Host 是一起发布的：Host 还是旧版本（没有 works）时先说清楚，别渲染一个空作品。
           setHostOutdated(!Array.isArray(data.works))
           // 有未落盘的编辑时不要用远端快照盖掉用户正在打的字；下一次轮询会自己追平。
-          if (!saveRef.current.clipId && !titleSaveRef.current.workId && savingRef.current === 0) setWorks(data.works ?? [])
+          if (forceWorks || (!saveRef.current.clipId && !titleSaveRef.current.workId && savingRef.current === 0)) {
+            setWorks(data.works ?? [])
+          }
         } catch (failure) {
           if (mounted.current) setLoadError(String(failure?.message || failure))
         }
@@ -2130,6 +2490,8 @@ window.__ModuleLoader__.load({
             keyframeId: clip.keyframeId,
             firstFrameName: clip.firstFrameName,
             firstFrameFrom: clip.firstFrameFrom,
+            lastFrameId: clip.lastFrameId,
+            lastFrameName: clip.lastFrameName,
           }
           savingRef.current += 1
           try {
@@ -2353,7 +2715,7 @@ window.__ModuleLoader__.load({
       const durations = modelInfo?.durations ?? [6]
       const ratios = modelInfo?.ratios ?? ['16:9']
       const resolutions = modelInfo?.resolutions ?? ['768P']
-      const firstFrame = Boolean(clip?.keyframeId || clip?.firstFrameFrom)
+      const hasFrame = Boolean(clip?.keyframeId || clip?.firstFrameFrom || clip?.lastFrameId)
       const unitPrice = modelInfo?.price?.[clip?.resolution]
       const currency = modelInfo?.currency ?? providerInfo?.currency ?? 'CNY'
       const estimate = Number.isFinite(Number(unitPrice)) && clip
@@ -2402,6 +2764,7 @@ window.__ModuleLoader__.load({
           }
           if (clip.keyframeId) body.keyframeId = clip.keyframeId
           if (clip.firstFrameFrom) body.firstFrameFrom = clip.firstFrameFrom
+          if (clip.lastFrameId) body.lastFrameId = clip.lastFrameId
           const data = await api('/generate', body)
           if (!mounted.current) return
           if (data?.job) {
@@ -2460,11 +2823,15 @@ window.__ModuleLoader__.load({
         if (!clip || !providerList[id] || id === clip.provider) return
         const params = providerList[id].current ?? {}
         const patch = { provider: id, ...params }
-        if (id !== 'minimax' && firstFrame) {
+        if (id !== 'minimax' && hasFrame) {
           patch.keyframeId = ''
           patch.firstFrameName = ''
           patch.firstFrameFrom = ''
-          setNotice(t('firstFrameCleared'))
+          patch.lastFrameId = ''
+          patch.lastFrameName = ''
+          patch.keyframe = null
+          patch.lastFrame = null
+          setNotice(t('framesClearedByProvider'))
         }
         queueClip(patch)
       }
@@ -2484,6 +2851,7 @@ window.__ModuleLoader__.load({
 
       const selectKeyframe = (frame) => {
         if (!clip) return
+        setFramePreview(null)
         if (clip.provider !== 'minimax') {
           const params = providerList.minimax?.current ?? {}
           queueClip({
@@ -2492,20 +2860,62 @@ window.__ModuleLoader__.load({
             keyframeId: frame.id,
             firstFrameName: frame.name,
             firstFrameFrom: '',
+            keyframe: frame,
           })
           setNotice(t('firstFrameSwitched'))
           return
         }
-        queueClip({ keyframeId: frame.id, firstFrameName: frame.name, firstFrameFrom: '' })
+        queueClip({ keyframeId: frame.id, firstFrameName: frame.name, firstFrameFrom: '', keyframe: frame })
       }
 
       const clearFirstFrame = () => {
-        queueClip({ keyframeId: '', firstFrameName: '', firstFrameFrom: '' })
+        setFramePreview(null)
+        queueClip({ keyframeId: '', firstFrameName: '', firstFrameFrom: '', keyframe: null })
+        setNotice(t('firstFrameCleared'))
+      }
+
+      const selectLastFrame = (frame) => {
+        if (!clip) return
+        setFramePreview(null)
+        if (clip.provider !== 'minimax') {
+          const params = providerList.minimax?.current ?? {}
+          queueClip({
+            provider: 'minimax',
+            ...params,
+            lastFrameId: frame.id,
+            lastFrameName: frame.name,
+            lastFrame: frame,
+          })
+          setNotice(t('lastFrameSwitched'))
+          return
+        }
+        queueClip({ lastFrameId: frame.id, lastFrameName: frame.name, lastFrame: frame })
+      }
+
+      const clearLastFrame = () => {
+        setFramePreview(null)
+        queueClip({ lastFrameId: '', lastFrameName: '', lastFrame: null })
+        setNotice(t('lastFrameCleared'))
+      }
+
+      /** 图库弹框：从片段的「首帧 / 尾帧」入口打开就是选图，从顶栏「图库」打开就只做管理。 */
+      const openGallery = (role) => {
+        if (role !== 'manage' && !clip) return
+        setFramePreview(null)
+        setActionError('')
+        setBulkSelected(null)
+        setGalleryRole(role)
+      }
+
+      const closeGallery = () => {
+        setFramePreview(null)
+        setBulkSelected(null)
+        setGalleryRole(null)
       }
 
       const openFileDialog = () => fileInputRef.current?.click()
 
-      const uploadKeyframe = async (event) => {
+      const uploadKeyframe = async (event, role = 'first') => {
         const file = event.target.files?.[0]
         event.target.value = ''
         if (!file) return
@@ -2529,8 +2939,18 @@ window.__ModuleLoader__.load({
           const data = await api('/keyframe', { dataUrl, name: file.name })
           if (!mounted.current) return
           if (data?.keyframe) {
-            selectKeyframe(data.keyframe)
-            setNotice(t('keyframeUploaded'))
+            if (role === 'last') {
+              selectLastFrame(data.keyframe)
+              setNotice(t('lastFrameUploaded'))
+              closeGallery()
+            } else if (role === 'first') {
+              selectKeyframe(data.keyframe)
+              setNotice(t('keyframeUploaded'))
+              closeGallery()
+            } else {
+              // 从顶栏「图库」上传：只入库，不自动改当前片段的首帧 / 尾帧。
+              setNotice(t('galleryUploaded'))
+            }
           }
           void load()
         } catch (failure) {
@@ -2540,6 +2960,62 @@ window.__ModuleLoader__.load({
         }
       }
 
+      const removeKeyframes = async (frames) => {
+        const targets = (Array.isArray(frames) ? frames : []).filter((frame) => frame?.id)
+        if (targets.length === 0 || keyframeDeleting) return { removed: 0, failed: [] }
+        if (!(await flushClip())) return { removed: 0, failed: targets }
+        setKeyframeDeleting(targets.length === 1 ? targets[0].id : '__batch__')
+        setActionError('')
+        let removed = 0
+        const failed = []
+        try {
+          for (const frame of targets) {
+            try {
+              await api(`/keyframe?id=${encodeURIComponent(frame.id)}`, null, 'DELETE')
+              removed += 1
+            } catch (failure) {
+              failed.push(frame)
+              report(failure)
+            }
+          }
+          if (removed > 0) {
+            if (!mounted.current) return { removed, failed }
+            setFramePreview(null)
+            setNotice(failed.length === 0
+              ? (targets.length === 1
+                ? t('keyframeDeleted')
+                : t('keyframesDeleted').replace('{count}', String(removed)))
+              : t('keyframesDeletedPartial').replace('{count}', String(removed)).replace('{failed}', String(failed.length)))
+            // 删除时 Host 会一并清掉片段里对这张图的首帧/尾帧引用：把 works 也从远端重新拿一次。
+            await load(true)
+          }
+        } finally {
+          if (mounted.current) setKeyframeDeleting('')
+        }
+        return { removed, failed }
+      }
+
+      const deleteKeyframe = async (frame) => {
+        if (!frame?.id || keyframeDeleting) return
+        const name = frame.name || t('keyframeLabel')
+        if (!window.confirm(t('deleteKeyframeConfirm').replace('{name}', name))) return
+        await removeKeyframes([frame])
+      }
+
+      const deleteSelectedKeyframes = async () => {
+        if (!Array.isArray(bulkSelected) || bulkSelected.length === 0 || keyframeDeleting) return
+        const wanted = new Set(bulkSelected)
+        const targets = (state?.keyframes ?? []).filter((item) => wanted.has(item.id))
+        if (targets.length === 0) {
+          setBulkSelected(null)
+          return
+        }
+        if (!window.confirm(t('bulkDeleteConfirm').replace('{count}', String(targets.length)))) return
+        const result = await removeKeyframes(targets)
+        if (!mounted.current) return
+        setBulkSelected(result.failed.length === 0 ? null : result.failed.map((item) => item.id))
+      }
+
       const playable = clips
         .map((entry, index) => ({ clip: entry, take: entry.take, index }))
         .filter((entry) => Boolean(entry.take))
@@ -2547,6 +3023,53 @@ window.__ModuleLoader__.load({
       const playItem = playing ? playable[playAt] : null
       const playerTake = playItem ? playItem.take : clip?.take ?? null
       const playerClip = playItem ? playItem.clip : clip
+      const playerAspect = previewAspect(playerClip)
+
+      /** 缩略图只有 38px，鼠标悬停或键盘聚焦时在旁边浮一张大图，先看清再决定选不选。 */
+      const showFramePreview = (item, element) => {
+        if (!item?.url) return
+        const rect = element.getBoundingClientRect()
+        setFramePreview({
+          url: item.url,
+          name: item.name ?? '',
+          width: Number(item.width) || 0,
+          height: Number(item.height) || 0,
+          left: rect.left,
+          right: rect.right,
+          top: rect.top,
+        })
+      }
+      const framePreviewProps = (item) => ({
+        onMouseEnter: (event) => showFramePreview(item, event.currentTarget),
+        onMouseLeave: () => setFramePreview(null),
+        onFocus: (event) => showFramePreview(item, event.currentTarget),
+        onBlur: () => setFramePreview(null),
+      })
+      const keyframeDeleteButton = (item) => h('button', {
+        type: 'button',
+        className: 't2v-gallery-del',
+        title: t('deleteKeyframe'),
+        'aria-label': `${t('deleteKeyframe')} ${item.name || ''}`.trim(),
+        disabled: keyframeDeleting === item.id,
+        onClick: (event) => {
+          event.stopPropagation()
+          void deleteKeyframe(item)
+        },
+      }, '×')
+      const bulkIds = Array.isArray(bulkSelected) ? bulkSelected : []
+      const bulkAllSelected = (state?.keyframes?.length ?? 0) > 0
+        && bulkIds.length === (state?.keyframes?.length ?? 0)
+      const toggleBulkFrame = (id) => {
+        setBulkSelected((current) => {
+          if (!Array.isArray(current)) return current
+          return current.includes(id)
+            ? current.filter((value) => value !== id)
+            : [...current, id]
+        })
+      }
+      const toggleAllBulkFrames = () => {
+        setBulkSelected(bulkAllSelected ? [] : (state?.keyframes ?? []).map((item) => item.id))
+      }
 
       /**
        * 版本号是成片的身份，按出片时间数：最早的一版是 v1，新出的一版往后接。
@@ -2910,10 +3433,30 @@ window.__ModuleLoader__.load({
       const toggleMenu = (name) => setMenu((current) => (current === name ? '' : name))
       const showGroup = providerList && Object.keys(providerList)
 
+      // 工作台的「首帧 / 尾帧」字段只显示一张缩略图和选图入口；图库管理都在弹框里。
+      const firstFrameItem = clip
+        ? clip.keyframe ?? (clip.firstFrameFrom
+            ? { url: `/cutdesk/frame/${clip.firstFrameFrom}`, name: t('continueTake'), width: 0, height: 0 }
+            : null)
+        : null
+      const lastFrameItem = clip?.lastFrame ?? null
+      const galleryItems = state?.keyframes ?? []
+      const galleryPicking = galleryRole === 'first' || galleryRole === 'last'
+      const galleryCurrentId = galleryRole === 'first'
+        ? clip?.keyframeId ?? ''
+        : galleryRole === 'last' ? clip?.lastFrameId ?? '' : ''
+
       const editor = clip
         ? h('div', { className: 't2v-editor' },
-            h('input', {
-              className: 't2v-titlefield',
+            h('section', { className: 't2v-block' },
+              h('div', { className: 't2v-block-head' },
+                h('span', { className: 't2v-block-title' }, t('sectionScript')),
+                h('span', { className: 't2v-block-rule', 'aria-hidden': 'true' }),
+              ),
+              h('div', { className: 't2v-field' },
+                h('label', null, t('titleLabel')),
+                h('input', {
+                  className: 't2v-titlefield',
               value: clip.title,
               maxLength: 60,
               placeholder: t('titleFieldPlaceholder'),
@@ -2921,12 +3464,15 @@ window.__ModuleLoader__.load({
               autoComplete: 'off',
               onChange: (event) => queueClip({ title: event.target.value.slice(0, 60) }),
               onBlur: () => { void flushClip() },
-            }),
-            h('textarea', {
-              className: 't2v-textarea',
+                }),
+              ),
+              h('div', { className: 't2v-field' },
+                h('label', null, t('promptLabel')),
+                h('textarea', {
+                  className: 't2v-textarea',
               ref: scriptRef,
               value: clip.script,
-              placeholder: firstFrame ? t('continuePlaceholder') : t('promptPlaceholder'),
+              placeholder: hasFrame ? t('continuePlaceholder') : t('promptPlaceholder'),
               'aria-label': t('promptLabel'),
               onChange: (event) => queueClip({ script: Array.from(event.target.value).slice(0, 2000).join('') }),
               onBlur: () => { void flushClip() },
@@ -2936,8 +3482,15 @@ window.__ModuleLoader__.load({
                   void flushClip().then(() => { void generate() })
                 }
               },
-            }),
-            h('div', { className: 't2v-fields' },
+                }),
+              ),
+            ),
+            h('section', { className: 't2v-block' },
+              h('div', { className: 't2v-block-head' },
+                h('span', { className: 't2v-block-title' }, t('sectionParams')),
+                h('span', { className: 't2v-block-rule', 'aria-hidden': 'true' }),
+              ),
+              h('div', { className: 't2v-fields' },
               h('div', { className: 't2v-field' },
                 h('label', null, t('durationUnit')),
                 h('select', {
@@ -2949,7 +3502,7 @@ window.__ModuleLoader__.load({
               ),
               h('div', { className: 't2v-field' },
                 h('label', null, t('ratioLabel')),
-                firstFrame
+                hasFrame
                   ? h('div', { className: 't2v-static', title: t('firstFrameAuto') }, t('ratioAuto'))
                   : h('select', {
                       className: 't2v-select',
@@ -2967,62 +3520,86 @@ window.__ModuleLoader__.load({
                   onChange: (event) => queueClip({ resolution: event.target.value }),
                 }, resolutions.map((value) => h('option', { key: value, value }, value))),
               ),
+            ),
+            h('div', { className: 't2v-frames' },
               h('div', { className: 't2v-field' },
                 h('label', null, t('keyframeLabel')),
-                h('button', {
-                  type: 'button',
-                  className: 't2v-btn',
-                  style: { height: '30px', padding: '0 10px' },
-                  disabled: uploadBusy,
-                  onClick: openFileDialog,
-                }, uploadBusy ? t('keyframeUploading') : clip.keyframeId ? t('keyframeChange') : t('keyframeUpload')),
-              ),
-              h('input', {
-                type: 'file',
-                accept: 'image/jpeg,image/png,image/webp',
-                ref: fileInputRef,
-                style: { display: 'none' },
-                onChange: (event) => void uploadKeyframe(event),
-              }),
-            ),
-            clip.keyframe || clip.firstFrameFrom || state?.keyframes?.length
-              ? h('div', { className: 't2v-kf-strip' },
-                  h('span', { className: 't2v-kf-label' }, t('firstFrameLabel')),
-                  clip.keyframe
+                h('div', { className: 't2v-frame-pick' },
+                  h('button', {
+                    type: 'button',
+                    className: 't2v-frame-btn',
+                    'data-on': firstFrameItem ? '1' : '0',
+                    'aria-haspopup': 'dialog',
+                    'aria-label': firstFrameItem
+                      ? `${t('firstFrameTag')} · ${firstFrameItem.name} · ${t('keyframeChange')}`
+                      : t('pickFirstFrame'),
+                    title: firstFrameItem
+                      ? `${firstFrameItem.name}${firstFrameItem.width ? ` · ${firstFrameItem.width}×${firstFrameItem.height}` : ''}`
+                      : t('pickFirstFrame'),
+                    onClick: () => openGallery('first'),
+                    ...(firstFrameItem ? framePreviewProps(firstFrameItem) : {}),
+                  },
+                    firstFrameItem
+                      ? h(FrameImage, { src: firstFrameItem.url, alt: '' })
+                      : h(Icon, { name: 'plus', size: 13 }),
+                    h('span', { className: 't2v-frame-btn-label' },
+                      firstFrameItem ? t('keyframeChange') : t('chooseFrame')),
+                  ),
+                  firstFrameItem
                     ? h('button', {
                         type: 'button',
-                        className: 't2v-kf-thumb',
-                        'data-on': '1',
-                        title: `${clip.keyframe.name} · ${t('keyframeRemove')}`,
-                        'aria-label': t('keyframeRemove'),
+                        className: 't2v-frame-clear',
+                        title: `${t('frameClear')} ${t('firstFrameTag')}`,
+                        'aria-label': `${t('frameClear')} ${t('firstFrameTag')}`,
                         onClick: clearFirstFrame,
-                      }, h(FrameImage, { src: clip.keyframe.url, alt: clip.keyframe.name }))
-                    : clip.firstFrameFrom
-                      ? h('button', {
-                          type: 'button',
-                          className: 't2v-kf-thumb',
-                          'data-on': '1',
-                          title: t('continueTake'),
-                          'aria-label': t('continueTake'),
-                          onClick: clearFirstFrame,
-                        }, h(FrameImage, { src: `/cutdesk/frame/${clip.firstFrameFrom}`, alt: t('continueTake') }))
-                      : null,
-                  (state?.keyframes ?? []).filter((item) => item.id !== clip.keyframeId).slice(0, 10).map((item) => h('button', {
-                    key: item.id,
+                      }, t('frameClear'))
+                    : null,
+                ),
+              ),
+              h('div', { className: 't2v-field' },
+                h('label', null, t('lastFrameLabel')),
+                h('div', { className: 't2v-frame-pick' },
+                  h('button', {
                     type: 'button',
-                    className: 't2v-kf-thumb',
-                    'data-on': clip.keyframeId === item.id ? '1' : '0',
-                    title: `${item.name} · ${item.width}×${item.height}`,
-                    'aria-label': `${t('firstFrameTag')} ${item.name}`,
-                    onClick: () => selectKeyframe(item),
-                  }, h(FrameImage, { src: item.url, alt: item.name }))),
-                )
-              : null,
+                    className: 't2v-frame-btn',
+                    'data-on': lastFrameItem ? '1' : '0',
+                    'aria-haspopup': 'dialog',
+                    'aria-label': lastFrameItem
+                      ? `${t('lastFrameTag')} · ${lastFrameItem.name} · ${t('keyframeChange')}`
+                      : t('pickLastFrame'),
+                    title: lastFrameItem
+                      ? `${lastFrameItem.name}${lastFrameItem.width ? ` · ${lastFrameItem.width}×${lastFrameItem.height}` : ''}`
+                      : t('pickLastFrame'),
+                    onClick: () => openGallery('last'),
+                    ...(lastFrameItem ? framePreviewProps(lastFrameItem) : {}),
+                  },
+                    lastFrameItem
+                      ? h(FrameImage, { src: lastFrameItem.url, alt: '' })
+                      : h(Icon, { name: 'plus', size: 13 }),
+                    h('span', { className: 't2v-frame-btn-label' },
+                      lastFrameItem ? t('keyframeChange') : t('chooseFrame')),
+                  ),
+                  lastFrameItem
+                    ? h('button', {
+                        type: 'button',
+                        className: 't2v-frame-clear',
+                        title: `${t('frameClear')} ${t('lastFrameTag')}`,
+                        'aria-label': `${t('frameClear')} ${t('lastFrameTag')}`,
+                        onClick: clearLastFrame,
+                      }, t('frameClear'))
+                    : null,
+                ),
+              ),
+            ),
+            ),
             modelInfo
-              ? h('details', { className: 't2v-model' },
+              ? h('section', { className: 't2v-block' },
+                  h('div', { className: 't2v-block-head' },
+                    h('span', { className: 't2v-block-title' }, t('sectionModel')),
+                    h('span', { className: 't2v-block-rule', 'aria-hidden': 'true' }),
+                  ),
+                  h('details', { className: 't2v-model' },
                   h('summary', null,
-                    h('span', { className: 't2v-model-k' }, t('modelLabel')),
-                    h('span', { className: 't2v-model-sep' }, ' · '),
                     h('span', { className: 't2v-model-name' },
                       `${providerName(t, clip.provider)} · ${modelName(t, modelInfo)}`),
                     h('i', { className: 't2v-caret', 'aria-hidden': 'true' }),
@@ -3094,7 +3671,8 @@ window.__ModuleLoader__.load({
                       ),
                     ),
                   ),
-                )
+                ),
+              )
               : null,
             !keyConfigured && stateReady
               ? h('div', { className: 't2v-warnbox' },
@@ -3128,11 +3706,11 @@ window.__ModuleLoader__.load({
                 disabled: !canGenerate,
                 onClick: () => void generate(),
               }, submitBusy ? t('submitting') : t('generate')),
-              // 攒批落盘看不见落点：这里给一个显式入口，把标题、脚本和首帧选择立刻写进去。
-              // 和「生成视频」并排，样式保持一致：两颗按钮是同一排的主操作。
+              // 攒批落盘看不见落点：给一个显式入口，把标题、脚本和首帧选择立刻写进去。
+              // 这一颗是安静的次操作，左边「生成视频」才是这一块唯一的主按钮。
               h('button', {
                 type: 'button',
-                className: 't2v-btn t2v-btn-primary',
+                className: 't2v-btn',
                 disabled: clipSaveBusy,
                 title: t('saveClipHint'),
                 onClick: () => void saveClipNow(),
@@ -3145,9 +3723,7 @@ window.__ModuleLoader__.load({
                     : `${t('estimateInline')} ${estimateLabel}${estimateCny ? ` ${estimateCny}` : ''}`),
               dirty
                 ? h('span', { className: 't2v-hint', style: { color: 'var(--t2v-warn)' } }, t('unsaved'))
-                : savedAt
-                  ? h('span', { className: 't2v-hint' }, `${t('saved')} · ${clockOf(savedAt)}`)
-                  : null,
+                : null,
             ),
             actionError
               ? h('div', { className: 't2v-bad', role: 'alert' }, `${t('errorPrefix')}${actionError}`)
@@ -3174,7 +3750,12 @@ window.__ModuleLoader__.load({
                     : null,
               h('span', { className: 't2v-player-time' }, playerClip?.title || ''),
             ),
-            h('div', { className: 't2v-frame', 'data-empty': playerTake ? '0' : '1' },
+            h('div', {
+              className: 't2v-frame',
+              'data-empty': playerTake ? '0' : '1',
+              // 画框按当前片段的画面比例走：竖屏素材/9:16 就是竖画框。
+              style: { aspectRatio: String(playerAspect), maxWidth: `calc(46vh * ${playerAspect})`, marginInline: 'auto' },
+            },
               playerTake
                 ? h('video', {
                     key: `${playerClip?.id}:${playerTake.id}`,
@@ -3280,10 +3861,22 @@ window.__ModuleLoader__.load({
         ),
       )
 
+      let framePreviewStyle = null
+      if (framePreview) {
+        const viewWidth = typeof window === 'undefined' ? 1280 : window.innerWidth
+        const viewHeight = typeof window === 'undefined' ? 800 : window.innerHeight
+        const boxWidth = 260
+        const flip = framePreview.right + 10 + boxWidth > viewWidth - 8
+        framePreviewStyle = {
+          left: `${flip ? Math.max(8, framePreview.left - boxWidth - 10) : framePreview.right + 10}px`,
+          top: `${Math.max(8, Math.min(framePreview.top - 8, viewHeight - 380))}px`,
+        }
+      }
+
       return h('div', {
         className: 't2v-root',
         ref: rootRef,
-        'data-modal': keyOpen || libraryOpen || refOpen || addOpen ? '1' : '0',
+        'data-modal': keyOpen || libraryOpen || refOpen || addOpen || galleryRole !== null ? '1' : '0',
       },
         h('style', null, CSS),
         h('div', { className: 't2v-shell' },
@@ -3306,6 +3899,21 @@ window.__ModuleLoader__.load({
                     h(Icon, { name: 'grid', size: 14 }),
                     t('worksTitle'),
                     h('span', { className: 't2v-navcount' }, String(works.length)),
+                  )
+                : null,
+              stateReady && !hostOutdated
+                ? h('button', {
+                    type: 'button',
+                    className: 't2v-chip t2v-navbtn',
+                    'data-on': galleryRole !== null ? '1' : '0',
+                    'aria-label': `${t('galleryTitle')} · ${galleryItems.length}`,
+                    title: t('galleryTitle'),
+                    'aria-haspopup': 'dialog',
+                    onClick: () => openGallery('manage'),
+                  },
+                    h(Icon, { name: 'image', size: 14 }),
+                    t('galleryTitle'),
+                    h('span', { className: 't2v-navcount' }, String(galleryItems.length)),
                   )
                 : null,
               h('button', {
@@ -3507,9 +4115,18 @@ window.__ModuleLoader__.load({
                         ),
                       )
                     : h('div', null,
-                        strip,
+                        h('section', { className: 't2v-rail', 'aria-label': t('stripLabel') },
+                          h('div', { className: 't2v-section-head' },
+                            h('h2', { className: 't2v-section-title' }, t('stripLabel')),
+                            h('span', { className: 't2v-section-count' },
+                              `${clips.length} ${t('clipCount')}`),
+                            h('span', { className: 't2v-section-rule', 'aria-hidden': 'true' }),
+                          ),
+                          strip,
+                        ),
                         h('section', { className: 't2v-inspector', 'aria-label': t('inspectorLabel') },
                           h('div', { className: 't2v-inspector-head' },
+                            h('h2', { className: 't2v-section-title' }, t('inspectorLabel')),
                             h('span', { className: 't2v-kicker' },
                               `${t('clipN').replace('{index}', String(clipIndex + 1))} / ${clips.length}`),
                             clips.length > 1
@@ -3791,6 +4408,124 @@ window.__ModuleLoader__.load({
                   }, keyBusy ? t('saving') : t('save')),
                 ),
               ),
+            )
+          : null,
+        galleryRole !== null
+          ? h(Dialog, {
+              title: galleryRole === 'first'
+                ? t('pickFirstFrame')
+                : galleryRole === 'last' ? t('pickLastFrame') : t('galleryManageTitle'),
+              subtitle: galleryRole === 'first'
+                ? t('galleryPickFirstHint')
+                : galleryRole === 'last' ? t('galleryPickLastHint') : t('galleryManageHint'),
+              wide: true,
+              closeLabel: t('closeDialog'),
+              onClose: closeGallery,
+            },
+              h('div', { className: 't2v-dialog-body', style: { gap: '10px' } },
+                h('div', { className: 't2v-gallery-bar' },
+                  h('button', {
+                    type: 'button', className: 't2v-btn t2v-btn-primary',
+                    disabled: uploadBusy,
+                    onClick: openFileDialog,
+                  }, h(Icon, { name: 'plus', size: 14 }), uploadBusy ? t('keyframeUploading') : t('galleryUpload')),
+                  h('input', {
+                    type: 'file',
+                    accept: 'image/jpeg,image/png,image/webp',
+                    ref: fileInputRef,
+                    style: { display: 'none' },
+                    onChange: (event) => void uploadKeyframe(event, galleryRole),
+                  }),
+                  h('span', { className: 't2v-gallery-total' },
+                    t('galleryTotal').replace('{count}', String(galleryItems.length))),
+                  bulkSelected === null
+                    ? galleryItems.length > 0
+                      ? h('button', {
+                          type: 'button', className: 't2v-btn t2v-btn-danger',
+                          style: { marginLeft: 'auto', height: '30px', padding: '0 11px', fontSize: '12px' },
+                          onClick: () => setBulkSelected([]),
+                        }, t('bulkDeleteKeyframes').replace('{count}', String(galleryItems.length)))
+                      : null
+                    : h('div', { className: 't2v-kf-bulkbar', style: { marginLeft: 'auto' } },
+                        h('span', { className: 't2v-kf-bulkcount', role: 'status' },
+                          t('bulkSelectedCount').replace('{count}', String(bulkIds.length))),
+                        h('button', {
+                          type: 'button', className: 't2v-btn',
+                          style: { height: '28px', padding: '0 10px', fontSize: '11.5px' },
+                          onClick: toggleAllBulkFrames,
+                        }, bulkAllSelected ? t('bulkClearSelection') : t('bulkSelectAll')),
+                        h('button', {
+                          type: 'button', className: 't2v-btn t2v-btn-danger',
+                          style: { height: '28px', padding: '0 10px', fontSize: '11.5px' },
+                          disabled: bulkIds.length === 0 || Boolean(keyframeDeleting),
+                          onClick: () => void deleteSelectedKeyframes(),
+                        }, t('bulkDeleteSelected').replace('{count}', String(bulkIds.length))),
+                        h('button', {
+                          type: 'button', className: 't2v-btn',
+                          style: { height: '28px', padding: '0 10px', fontSize: '11.5px' },
+                          disabled: Boolean(keyframeDeleting),
+                          onClick: () => setBulkSelected(null),
+                        }, t('bulkExitMode')),
+                      ),
+                ),
+                galleryItems.length === 0
+                  ? h('div', { className: 't2v-gallery-empty' }, t('galleryEmpty'))
+                  : h('div', { className: 't2v-gallery-grid' },
+                      galleryItems.map((item) => {
+                        const inBulk = bulkSelected !== null
+                        const picked = inBulk ? bulkIds.includes(item.id) : galleryCurrentId === item.id
+                        const tile = {
+                          className: 't2v-gallery-thumb',
+                          'data-on': picked ? '1' : '0',
+                          title: `${item.name} · ${item.width}×${item.height}`,
+                          ...framePreviewProps(item),
+                        }
+                        const pick = () => {
+                          if (inBulk) {
+                            toggleBulkFrame(item.id)
+                            return
+                          }
+                          if (galleryRole === 'first') selectKeyframe(item)
+                          else if (galleryRole === 'last') selectLastFrame(item)
+                          closeGallery()
+                        }
+                        return h('div', { key: item.id, className: 't2v-gallery-card' },
+                          galleryPicking || inBulk
+                            ? h('button', {
+                                ...tile,
+                                type: 'button',
+                                'aria-pressed': inBulk ? (picked ? 'true' : 'false') : undefined,
+                                'aria-label': inBulk
+                                  ? `${t('bulkSelectKeyframe')} ${item.name}`
+                                  : `${galleryRole === 'first' ? t('firstFrameTag') : t('lastFrameTag')} ${item.name}`,
+                                onClick: pick,
+                              }, h(FrameImage, { src: item.url, alt: '' }))
+                            : h('div', {
+                                ...tile,
+                                role: 'img',
+                                tabIndex: 0,
+                                'aria-label': `${item.name} · ${item.width}×${item.height}`,
+                              }, h(FrameImage, { src: item.url, alt: '' })),
+                          h('span', { className: 't2v-gallery-name', title: item.name }, item.name),
+                          h('span', { className: 't2v-gallery-dims' }, `${item.width}×${item.height}`),
+                          inBulk ? null : keyframeDeleteButton(item),
+                        )
+                      }),
+                    ),
+              ),
+              h('div', { className: 't2v-dialog-foot' },
+                h('div', { className: 't2v-dialog-actions' },
+                  h('button', { type: 'button', className: 't2v-btn', onClick: closeGallery }, t('closeDialog')),
+                ),
+              ),
+            )
+          : null,
+        framePreview
+          ? h('div', { className: 't2v-kf-preview', role: 'tooltip', style: framePreviewStyle },
+              h('img', { src: framePreview.url, alt: framePreview.name }),
+              h('div', { className: 't2v-kf-preview-meta' },
+                [framePreview.name, framePreview.width > 0 ? `${framePreview.width}×${framePreview.height}` : '']
+                  .filter(Boolean).join(' · ')),
             )
           : null,
       )

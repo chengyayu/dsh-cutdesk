@@ -5,9 +5,10 @@
 
 [中文](README.md) | **English**
 
-One line in, a short video out. A **work** is an ordered list of **clips**; each clip has its own title, script, first frame and parameters, plus one or more AI takes. The sidebar panel opens straight into the workbench — works play back in sequence and export as a single file.
+One line in, a short video out. A **work** is an ordered list of **clips**; each clip has its own title, script, first frame (and optional last frame) and parameters, plus one or more AI takes. The sidebar panel opens straight into the workbench — works play back in sequence and export as a single file.
 
 - Two providers, seven models: MiniMax (H3 / Highspeed / Lite / Max) and Alibaba Cloud Bailian · Wanxiang (3.0 / 3.0 Prime / 2.7), switched in the panel and priced per second
+- First frame + last frame pin the opening and ending shots (MiniMax H3 family); portrait images / 9:16 get a portrait preview frame and clip thumbnail, while works-list covers always sit in a 16:9 frame (portrait sources are shown whole in the middle, with a blurred copy of the same image filling the sides)
 - A reference video imports together with a separate audio track and subtitles, splits into 2–12 shots, and each shot carries a keyframe, a title, a reusable shot script and its dialogue; cuts avoid speech
 - Agent tools for generating, checking, concatenating and breaking down — sharing one set of logic with the panel
 
@@ -86,6 +87,7 @@ Since 0.18 the package was renamed from `text2video` to `dsh-cutdesk` and the da
 | 「添加片段」 | Three sources: blank clip / breakdown of a reference video / the take library |
 | 「参考视频 → 片段」 | Imports video parts + audio track + subtitles, splits into 2–12 shots, adds them one by one or all at once |
 | 「作品列表」 · 「保存作品」 | Card view of every work; ⌘S / Ctrl+S saves immediately (it also autosaves) |
+| 「图库」 · Library | The one place to manage first/last-frame images: upload, delete one, or delete in bulk from the dialog. The workbench keeps only the frame picker |
 | 「成片库」 | Every version of every take, ready to add to a work or download |
 
 ## Agent tools

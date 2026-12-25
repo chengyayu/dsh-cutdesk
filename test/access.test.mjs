@@ -1,8 +1,10 @@
 /**
- * 路由访问检查：每条 /cutdesk/* 都要先过 DSH connection 的 Host/Origin 栅栏与浏览器凭据校验。
+ * 路由准入：每条 /cutdesk/* 都显式声明 DSH WebServer 的 required 准入。
  *
- * 这里不重测 DSH 自己的判断逻辑（那是 dsh-client-connection 的用例），而是确认本插件
- * 把每一类注册方式（handler / resource、exact / prefix）都接上了这道检查，且拒绝发生在业务之前。
+ * DSH 0.3 起，具名路由的 `auth: 'required'` 由 WebServer 在进入 handler / resource 前统一执行
+ * Host/Origin 栅栏与浏览器凭据校验。这里不重测 DSH 自己的判断逻辑（那是
+ * dsh-host-webserver / dsh-client-connection 的用例），只确认本插件没有把任何路由
+ * 注册成匿名，也没有再碰已被移除的 connection.requestRejection。
  */
 import assert from 'node:assert/strict'
 import { mkdtemp, rm } from 'node:fs/promises'
@@ -12,29 +14,22 @@ import test from 'node:test'
 
 import { apply } from '../index.js'
 
-const COOKIE = 'dsh_session=ok'
 const ORIGIN = 'http://localhost'
-
-/** 模拟 DSH 的 requestRejection：坏来源 403，没登录 cookie 401，正常放行（undefined）。 */
-function requestRejection({ headers }) {
-  const read = (name) => (typeof headers.get === 'function' ? headers.get(name) : headers[name] ?? null)
-  const origin = read('origin')
-  if (origin === 'null') return 403
-  if (origin !== null && origin !== ORIGIN) return 403
-  return read('cookie') === null ? 401 : undefined
-}
 
 function boot(dir) {
   const routes = new Map()
   const disposers = []
   apply({
-    get: (name) => (name === 'connection' ? { requestRejection } : undefined),
+    get: (name) => {
+      if (name === 'connection') throw new Error('DSH 0.3 已移除 connection.requestRejection；路由准入应交给 WebServer')
+      return undefined
+    },
     effect(fn) {
       const dispose = fn()
       if (typeof dispose === 'function') disposers.push(dispose)
       return () => {}
     },
-    webServer: { register: (entry) => { routes.set(entry.path, entry) } },
+    webServer: { register: (entry) => { routes.set(entry.path, entry); return () => {} } },
     tools: { register: () => () => {} },
   }, { dataDir: dir, provider: 'minimax' })
   return {
@@ -47,37 +42,15 @@ function boot(dir) {
   }
 }
 
-/** node:http 形态的假响应，只记状态码和正文。 */
-function fakeResponse() {
-  return {
-    statusCode: 200,
-    headers: {},
-    body: '',
-    setHeader(key, value) { this.headers[key] = value },
-    end(text) { this.body = text ?? '' },
-  }
-}
-
-function routeUrl(routePath, kind) {
-  return `http://localhost${routePath}${kind === 'prefix' ? '/probe' : ''}`
-}
-
-test('every route rejects a cross-site browser request before its business code', async () => {
+test('every route explicitly asks DSH for required admission before handler or resource', async () => {
   const dir = await mkdtemp(path.join(tmpdir(), 'cutdesk-access-'))
   const { routes, dispose } = boot(dir)
   try {
     assert.ok(routes.size >= 10, `expected every route to be registered, got ${routes.size}`)
 
     for (const [routePath, entry] of routes) {
-      const headers = { origin: 'https://evil.example', cookie: COOKIE }
-      if (entry.resource !== undefined) {
-        const response = await entry.resource(new Request(routeUrl(routePath, entry.kind), { headers }))
-        assert.equal(response.status, 403, `${routePath} resource should reject cross-site`)
-      } else {
-        const response = fakeResponse()
-        await entry.handler({ url: routeUrl(routePath, entry.kind), method: 'GET', headers }, response)
-        assert.equal(response.statusCode, 403, `${routePath} handler should reject cross-site`)
-      }
+      assert.equal(entry.auth, 'required', `${routePath} should use DSH required admission`)
+      assert.ok(entry.handler !== undefined || entry.resource !== undefined, `${routePath} has a responder`)
     }
   } finally {
     dispose()
@@ -85,55 +58,35 @@ test('every route rejects a cross-site browser request before its business code'
   }
 })
 
-test('a same-origin request still needs the DSH browser cookie', async () => {
+test('the state resource returns the panel snapshot after WebServer admission', async () => {
   const dir = await mkdtemp(path.join(tmpdir(), 'cutdesk-access-'))
   const { routes, dispose } = boot(dir)
   try {
     const state = routes.get('/cutdesk/api/state')
+    assert.equal(state.auth, 'required')
 
-    const anonymous = await state.resource(new Request(`${ORIGIN}/cutdesk/api/state`, {
-      headers: { origin: ORIGIN },
-    }))
-    assert.equal(anonymous.status, 401)
-    assert.equal((await anonymous.json()).ok, false)
-
-    const signedIn = await state.resource(new Request(`${ORIGIN}/cutdesk/api/state`, {
-      headers: { origin: ORIGIN, cookie: COOKIE },
-    }))
-    assert.equal(signedIn.status, 200)
-    assert.ok(Array.isArray((await signedIn.json()).history))
+    // WebServer 只有在准入通过后才会调用 resource；resource 本身不应再重复认证，
+    // 也不应依赖已被移除的 connection.requestRejection。
+    const response = await state.resource(new Request(`${ORIGIN}/cutdesk/api/state`))
+    assert.equal(response.status, 200)
+    const data = await response.json()
+    assert.equal(data.ok, true)
+    assert.ok(Array.isArray(data.history))
+    assert.ok(Array.isArray(data.works))
   } finally {
     dispose()
     await rm(dir, { recursive: true, force: true })
   }
 })
 
-test('an opaque Origin is refused even with a cookie', async () => {
+test('handler routes such as the media stream are not registered as anonymous', async () => {
   const dir = await mkdtemp(path.join(tmpdir(), 'cutdesk-access-'))
   const { routes, dispose } = boot(dir)
   try {
-    const response = await routes.get('/cutdesk/api/state').resource(new Request(`${ORIGIN}/cutdesk/api/state`, {
-      headers: { origin: 'null', cookie: COOKIE },
-    }))
-    assert.equal(response.status, 403)
-  } finally {
-    dispose()
-    await rm(dir, { recursive: true, force: true })
-  }
-})
-
-test('the media stream refuses cross-site callers instead of serving a file', async () => {
-  const dir = await mkdtemp(path.join(tmpdir(), 'cutdesk-access-'))
-  const { routes, dispose } = boot(dir)
-  try {
-    const response = fakeResponse()
-    await routes.get('/cutdesk/media').handler({
-      url: '/cutdesk/media/whatever.mp4',
-      method: 'GET',
-      headers: { origin: 'https://evil.example', cookie: COOKIE },
-    }, response)
-    assert.equal(response.statusCode, 403)
-    assert.equal(JSON.parse(response.body).ok, false)
+    const media = routes.get('/cutdesk/media')
+    assert.equal(media.kind, 'prefix')
+    assert.equal(media.auth, 'required')
+    assert.equal(typeof media.handler, 'function')
   } finally {
     dispose()
     await rm(dir, { recursive: true, force: true })

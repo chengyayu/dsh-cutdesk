@@ -65,7 +65,7 @@ test('panel state exposes models, unit prices, and picks up the saved model', as
   const tools = new Map()
   const disposers = []
   const ctx = {
-    get: (name) => (name === 'connection' ? { requestRejection: () => undefined } : undefined),
+    get: () => undefined,
     effect(fn) {
       const dispose = fn()
       if (typeof dispose === 'function') disposers.push(dispose)
@@ -90,6 +90,13 @@ test('panel state exposes models, unit prices, and picks up the saved model', as
     assert.equal(state.providers.dashscope.models.length, 3)
     const h3 = state.providers.minimax.models.find((item) => item.id === 'MiniMax-H3')
     assert.deepEqual(h3.price, { '768P': 0.5, '2K': 0.8 })
+    assert.ok(!h3.durations.includes(20), 'MiniMax H3 不支持 20 秒')
+    for (const id of ['wan3.0-video', 'wan3.0-video-prime']) {
+      const model = state.providers.dashscope.models.find((item) => item.id === id)
+      assert.ok(model.durations.includes(20), `${id} 应该有 20 秒档`)
+    }
+    const wan27 = state.providers.dashscope.models.find((item) => item.id === 'wan2.7-t2v')
+    assert.ok(!wan27.durations.includes(20), 'wan2.7 最长 15 秒')
     assert.equal(state.providers.dashscope.currency, 'USD')
 
     const settingsRoute = routes.get('/cutdesk/api/settings')
