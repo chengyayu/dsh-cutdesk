@@ -3,7 +3,7 @@ window.__ModuleLoader__.load({
   factory(require) {
     const React = require('react')
     const h = React.createElement
-    const { useCallback, useEffect, useMemo, useRef, useState } = React
+    const { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } = React
 
     const API = '/cutdesk/api'
     const NS = 'cutdesk'
@@ -20,6 +20,12 @@ window.__ModuleLoader__.load({
       sectionScript: '标题与脚本',
       sectionParams: '画面与参数',
       sectionModel: '模型与费用',
+      editorTabsLabel: '片段编辑分段',
+      tabScript: '正文',
+      tabParams: '画面',
+      tabModel: '模型',
+      tabRatioAuto: '自适应',
+      noModelInfo: '这个服务商暂时没有模型信息',
       titleFieldPlaceholder: '标题，例如：镜头1 · 雨夜出场',
       retry: '重试',
       promptPlaceholder: '例如：雨夜霓虹街头，侦探快步走过水洼，低机位跟拍，电影感；或「第1个镜头 大远景草原追逐，第2个镜头 贴地跟拍马蹄」',
@@ -292,6 +298,12 @@ window.__ModuleLoader__.load({
       sectionScript: 'Title & script',
       sectionParams: 'Frame & settings',
       sectionModel: 'Model & cost',
+      editorTabsLabel: 'Clip editor sections',
+      tabScript: 'Script',
+      tabParams: 'Frame',
+      tabModel: 'Model',
+      tabRatioAuto: 'auto',
+      noModelInfo: 'No model info for this provider',
       titleFieldPlaceholder: 'Title, e.g. Shot 1 — rainy night',
       retry: 'Retry',
       promptPlaceholder: 'e.g. A detective walks through rain-soaked neon streets in low-angle tracking shot, cinematic. Multi-shot: "Shot 1 wide chase across the grassland, shot 2 ground-level tracking of hooves"',
@@ -1224,6 +1236,61 @@ button.t2v-gallery-thumb:hover,.t2v-gallery-card:hover .t2v-gallery-thumb{border
   .t2v-add-cell{flex-basis:108px}
   .t2v-work-actions{width:100%;margin-left:0}
 }
+
+/* ══════════════════════════════════════════════════════════════════
+   04 · 胶片卷 Film Reel — 选中的片段排序手感
+   齿孔片基 + 被拎起时带速度侧倾的胶片帧 + FLIP 换位 + 落槽回弹。
+   ══════════════════════════════════════════════════════════════════ */
+.t2v-reel{margin-top:6px;border:1px solid #233b32;border-radius:14px;overflow:hidden;background:#07100d}
+.t2v-reel-edge{height:22px;pointer-events:none;background-color:#1c322a;background-image:radial-gradient(circle at 12px 11px,#07100d 0 4px,transparent 4.4px);background-size:24px 22px;border-top:1px solid #2d463b;border-bottom:1px solid #193028}
+.t2v-reel .t2v-strip{padding:12px 10px 8px;gap:9px;scrollbar-color:#304b3f transparent}
+.t2v-reel .t2v-clip{flex-basis:152px;padding:6px;gap:5px;border:1px solid #263d33;border-radius:7px;background:#0e1914;transition:opacity .12s ease,border-color .16s ease,background .16s ease}
+.t2v-reel .t2v-clip:hover{border-color:#3b5a4b;background:#101e18}
+.t2v-reel .t2v-clip[data-on="1"]{border-color:#486557;background:#101e18;box-shadow:0 18px 34px -26px rgba(0,0,0,.85)}
+.t2v-reel .t2v-clip[data-on="1"]::after{left:18px;right:18px;top:0;height:2px}
+.t2v-reel .t2v-clip-thumb{border-radius:4px;border-color:#2a4338}
+.t2v-reel .t2v-clip[data-on="1"] .t2v-clip-thumb{border-color:#4a6657}
+.t2v-reel .t2v-clip-index{border-radius:2px;background:rgba(3,8,7,.86);border-color:rgba(255,255,255,.11)}
+.t2v-reel .t2v-clip[data-on="1"] .t2v-clip-index{border-color:transparent;background:var(--t2v-accent);color:var(--t2v-accent-ink)}
+.t2v-reel .t2v-add-cell{border-radius:7px;border-color:#304b3f;background:transparent}
+
+/* 拖动时：其余胶片保持原亮度；被拿起的卡只留一格细虚线槽，实体交给浮在指针下的克隆. */
+.t2v-reel .t2v-strip[data-drag="1"] .t2v-clip:not([data-drag="1"]){opacity:1}
+.t2v-reel .t2v-clip[data-drag="1"]{z-index:1;border-color:transparent;background:transparent;box-shadow:none;pointer-events:none}
+.t2v-reel .t2v-clip[data-drag="1"] > *{opacity:0!important}
+.t2v-reel .t2v-clip[data-drag="1"]::after{display:none}
+.t2v-reel .t2v-clip[data-drag="1"]::before{content:'';position:absolute;inset:0;z-index:0;border-radius:7px;border:1px dashed rgba(242,180,75,.42);background:repeating-linear-gradient(180deg,rgba(242,180,75,.10) 0 2px,transparent 2px 8px),rgba(242,180,75,.025)}
+.t2v-clip.t2v-clip-ghost{position:fixed;left:0;top:0;z-index:1200;margin:0;display:flex;flex-direction:column;gap:5px;padding:6px;border:1px solid #3e5d4e;border-radius:7px;background:#101f19;box-shadow:0 30px 56px -16px rgba(0,0,0,.9),0 8px 24px rgba(0,0,0,.35),0 0 0 1px rgba(242,180,75,.08);overflow:hidden;pointer-events:none;cursor:grabbing;will-change:transform;transform-origin:50% 50%;transition:none!important}
+.t2v-clip.t2v-clip-ghost .t2v-clip-thumb{border-radius:4px;border-color:#3a5748}
+.t2v-clip.t2v-clip-ghost .t2v-clip-index{border-radius:2px;background:rgba(3,8,7,.86);border-color:rgba(255,255,255,.1);color:var(--t2v-text)}
+@media (max-width:640px){.t2v-reel .t2v-clip{flex-basis:128px}}
+
+/* ══════════════════════════════════════════════════════════════════
+   06 · 页签 Tabs — 选中的主页面版式
+   编辑区只面对一段：正文 / 画面 / 模型。同时把 12 条分区横线收干净，
+   分区交给页签、留白和字号的层级；胶片带与拖动排序照旧。
+   ══════════════════════════════════════════════════════════════════ */
+.t2v-work{border-bottom:0!important;padding-bottom:22px}
+.t2v-rail{border-bottom:0!important;padding:20px 0 16px}
+.t2v-inspector{padding-top:22px}
+.t2v-section-rule,.t2v-block-rule{display:none!important}
+.t2v-actions{border-top:0!important;margin-top:26px!important;padding-top:0!important}
+.t2v-takes{border-top:0!important;margin-top:18px!important;padding-top:0!important}
+.t2v-path{border-top:0!important;margin-top:12px!important;padding-top:0!important}
+.t2v-foot{border-top:0!important;margin-top:30px!important;padding-top:0!important}
+
+.t2v-tabs{display:flex;gap:4px;width:max-content;max-width:100%;margin-bottom:14px;padding:4px;border-radius:11px;background:var(--t2v-surface);overflow-x:auto;scrollbar-width:none}
+.t2v-tabs::-webkit-scrollbar{display:none}
+.t2v-tab{flex:0 0 auto;display:flex;align-items:center;gap:6px;height:28px;padding:0 12px;border:0;border-radius:8px;background:transparent;color:var(--t2v-muted);font-family:inherit;font-size:11.5px;line-height:1;cursor:pointer;white-space:nowrap;transition:background .16s ease,color .16s ease}
+.t2v-tab:hover{color:var(--t2v-text)}
+.t2v-tab small{max-width:270px;overflow:hidden;text-overflow:ellipsis;font-family:var(--t2v-mono);font-size:9px;font-weight:400;letter-spacing:.01em;color:var(--t2v-faint)}
+.t2v-tab[aria-selected="true"]{background:var(--t2v-surface-2);color:var(--t2v-text);font-weight:600}
+.t2v-tab[aria-selected="true"] small{color:var(--t2v-muted)}
+.t2v-tab:focus-visible{outline:2px solid color-mix(in srgb,var(--t2v-accent) 62%,transparent);outline-offset:1px}
+.t2v-block[hidden]{display:none!important}
+.t2v-editor > .t2v-block + .t2v-block{margin-top:0!important;padding-top:0!important;border-top:0!important}
+.t2v-tab-empty{margin:0;padding:6px 0;font-size:12px;line-height:1.8;color:var(--t2v-muted)}
+@media (max-width:840px){.t2v-editor{border-bottom:0!important}}
 `
 
     const providerName = (t, id) => (id === 'local' ? t('providerLocal') : id === 'dashscope' ? t('providerDashscope') : t('providerMinimax'))
@@ -1947,6 +2014,56 @@ button.t2v-gallery-thumb:hover,.t2v-gallery-card:hover .t2v-gallery-thumb{border
         return next
       }, [clips, draft])
 
+      // 换位后的 FLIP：位置量取发生在 setDraft 之前（见 queueDraft），
+      // React 把 DOM 排成新顺序后，在绘制前把卡片从旧位置平滑移到新位置。
+      useLayoutEffect(() => {
+        const gesture = gestureRef.current
+        if (!gesture || !gesture.flipPrev) return
+        const before = gesture.flipPrev
+        gesture.flipPrev = null
+        const reduce = typeof window !== 'undefined' && window.matchMedia
+          && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        if (reduce) return
+        for (const node of gesture.strip.querySelectorAll('.t2v-clip')) {
+          const old = before.get(node.getAttribute('data-clip'))
+          if (!old) continue
+          const now = node.getBoundingClientRect()
+          const dx = old.left - now.left
+          const dy = old.top - now.top
+          if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) continue
+          node.animate([
+            { transform: `translate3d(${dx}px,${dy}px,0)` },
+            { transform: 'translate3d(0,0,0)' },
+          ], { duration: 360, easing: 'cubic-bezier(.3,.9,.3,1)' })
+        }
+      }, [order])
+
+      /** 先把旧位置量下来，再更新预览顺序；渲染提交后由 useLayoutEffect 完成 FLIP。 */
+      const queueDraft = (gesture, index) => {
+        const strip = gesture.strip
+        for (const node of strip.querySelectorAll('.t2v-clip')) {
+          for (const animation of node.getAnimations ? node.getAnimations() : []) {
+            try { animation.finish() } catch { /* finish 可能对某些动画抛错，忽略 */ }
+          }
+        }
+        const before = new Map()
+        for (const node of strip.querySelectorAll('.t2v-clip')) {
+          before.set(node.getAttribute('data-clip'), node.getBoundingClientRect())
+        }
+        gesture.flipPrev = before
+        setDraft({ clipId: gesture.clipId, index, active: true })
+      }
+
+      /** 胶片被拎起来以后跟着指针：轻微放大 + 随速度轻轻侧倾。 */
+      const paintClipGhost = (gesture) => {
+        const ghost = gesture.ghost
+        if (!ghost) return
+        const x = gesture.lastX - gesture.grabDx
+        const y = gesture.lastY - gesture.grabDy
+        const tilt = gesture.vx ? Math.max(-5, Math.min(5, gesture.vx * 3)) : 0
+        ghost.style.transform = `translate3d(${x}px,${y}px,0) rotate(${tilt.toFixed(2)}deg) scale(1.045)`
+      }
+
       const moveTo = (clipId, index, from) => {
         if (index === from) {
           setDraft(null)
@@ -1982,26 +2099,69 @@ button.t2v-gallery-thumb:hover,.t2v-gallery-card:hover .t2v-gallery-thumb{border
         const index = indexAt(gesture, gesture.lastX)
         if (index !== gesture.index) {
           gesture.index = index
-          setDraft({ clipId: gesture.clipId, index, active: true })
+          queueDraft(gesture, index)
         }
         gesture.raf = requestAnimationFrame(() => autoScroll(gesture))
       }
 
+      /** 松手（或 Esc 取消）时，让那张被拿起来的胶片落到槽里再收掉。 */
+      const settleGhost = (gesture, rect) => new Promise((resolve) => {
+        const ghost = gesture.ghost
+        if (!ghost) { resolve(); return }
+        const reduce = typeof window !== 'undefined' && window.matchMedia
+          && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        if (reduce) {
+          ghost.remove()
+          gesture.ghost = null
+          resolve()
+          return
+        }
+        const from = ghost.style.transform || getComputedStyle(ghost).transform
+        const to = `translate3d(${rect.left}px,${rect.top}px,0) rotate(0deg) scale(1)`
+        const animation = ghost.animate([{ transform: from }, { transform: to }], {
+          duration: 260, easing: 'cubic-bezier(.2,.9,.25,1)', fill: 'both',
+        })
+        Promise.resolve(animation.finished).catch(() => {}).then(() => {
+          ghost.remove()
+          gesture.ghost = null
+          resolve()
+        })
+      })
+
       const finish = (gesture, drop) => {
         if (gestureRef.current !== gesture) return
-        gestureRef.current = null
         stopClipGesture(gesture)
         if (!gesture.active) {
+          gestureRef.current = null
           setDraft(null) // 还没进入拖动，什么也没发生
           return
         }
-        if (!drop || gesture.index === gesture.from) {
-          setDraft(null) // 松手取消，或原地松手：顺序没变，click 照常选中
+        for (const item of gesture.strip.querySelectorAll('.t2v-clip')) {
+          for (const animation of item.getAnimations ? item.getAnimations() : []) {
+            try { animation.finish() } catch { /* ignore */ }
+          }
+        }
+        const landed = drop && gesture.index !== gesture.from
+        if (landed) {
+          // 松手后浏览器还会补一个 click：刚拖的那个片段这时不算点选，别的片段照常点。
+          ignoreClickRef.current = { clipId: gesture.clipId, until: Date.now() + 400 }
+        }
+        if (!drop) {
+          // 取消：先把顺序还回去，再把胶片送回它原来的位置。
+          gesture.flipPrev = null
+          setDraft(null)
+          void settleGhost(gesture, gesture.startRect).then(() => { gestureRef.current = null })
           return
         }
-        // 松手后浏览器还会补一个 click：刚拖的那个片段这时不算点选，别的片段照常点。
-        ignoreClickRef.current = { clipId: gesture.clipId, until: Date.now() + 400 }
-        void moveTo(gesture.clipId, gesture.index, gesture.from)
+        const node = gesture.node
+          || [...gesture.strip.querySelectorAll('.t2v-clip')]
+            .find((item) => item.getAttribute('data-clip') === gesture.clipId)
+        const rect = node ? node.getBoundingClientRect() : gesture.startRect
+        void settleGhost(gesture, rect).then(() => {
+          gestureRef.current = null
+          if (landed) void moveTo(gesture.clipId, gesture.index, gesture.from)
+          else setDraft(null) // 原地松手：顺序没变，click 照常选中
+        })
       }
 
       /**
@@ -2019,8 +2179,32 @@ button.t2v-gallery-thumb:hover,.t2v-gallery-card:hover .t2v-gallery-thumb{border
             const box = node.getBoundingClientRect()
             return box.left - rect.left + strip.scrollLeft + box.width / 2
           })
+        const node = [...strip.querySelectorAll('.t2v-clip')]
+          .find((item) => item.getAttribute('data-clip') === gesture.clipId)
+        if (node) {
+          const box = node.getBoundingClientRect()
+          gesture.node = node
+          gesture.startRect = box
+          gesture.grabDx = gesture.lastX - box.left
+          gesture.grabDy = gesture.lastY - box.top
+          const ghost = node.cloneNode(true)
+          ghost.removeAttribute('data-clip')
+          ghost.removeAttribute('data-drag')
+          ghost.removeAttribute('data-on')
+          ghost.removeAttribute('aria-current')
+          ghost.setAttribute('aria-hidden', 'true')
+          ghost.setAttribute('tabindex', '-1')
+          ghost.classList.add('t2v-clip-ghost')
+          ghost.style.width = `${box.width}px`
+          ghost.style.height = `${box.height}px`
+          ;(strip.closest('.t2v-root') || document.body).appendChild(ghost)
+          gesture.ghost = ghost
+        }
+        gesture.vx = 0
+        gesture.lastT = performance.now()
         gesture.active = true
         setDraft({ clipId: gesture.clipId, index: gesture.index, active: true })
+        paintClipGhost(gesture)
       }
 
       const start = (event, clipId) => {
@@ -2043,6 +2227,15 @@ button.t2v-gallery-thumb:hover,.t2v-gallery-card:hover .t2v-gallery-thumb{border
           centers: [],
           strip,
           lastX: event.clientX,
+          lastY: event.clientY,
+          lastT: performance.now(),
+          vx: 0,
+          ghost: null,
+          node: null,
+          startRect: null,
+          grabDx: 0,
+          grabDy: 0,
+          flipPrev: null,
           scrollDir: 0,
           raf: 0,
         }
@@ -2057,10 +2250,21 @@ button.t2v-gallery-thumb:hover,.t2v-gallery-card:hover .t2v-gallery-thumb{border
             }
             // 鼠标/触控笔没有「拖动滚轨道」这个手势：挪过阈值就是排序，立刻进入拖动。
             if (moved <= CLIP_DRAG_START_PX) return
+            gesture.lastX = move.clientX
+            gesture.lastY = move.clientY
+            gesture.lastT = performance.now()
+            gesture.vx = 0
             activate(gesture)
+          } else {
+            const now = performance.now()
+            const dt = Math.max(1, now - gesture.lastT)
+            gesture.vx = gesture.vx * 0.55 + ((move.clientX - gesture.lastX) / dt) * 0.45
+            gesture.lastT = now
+            gesture.lastX = move.clientX
+            gesture.lastY = move.clientY
+            paintClipGhost(gesture)
           }
           move.preventDefault()
-          gesture.lastX = move.clientX
           const rect = strip.getBoundingClientRect()
           // 指针进了两侧边缘带就持续滚；之后每帧自己滚，不用每动一下才滚一点。
           gesture.scrollDir = move.clientX < rect.left + CLIP_EDGE_PX ? -1
@@ -2068,7 +2272,7 @@ button.t2v-gallery-thumb:hover,.t2v-gallery-card:hover .t2v-gallery-thumb{border
           const index = indexAt(gesture, move.clientX)
           if (index !== gesture.index) {
             gesture.index = index
-            setDraft({ clipId, index, active: true })
+            queueDraft(gesture, index)
           }
           if (gesture.scrollDir && !gesture.raf) gesture.raf = requestAnimationFrame(() => autoScroll(gesture))
         }
@@ -2100,7 +2304,10 @@ button.t2v-gallery-thumb:hover,.t2v-gallery-card:hover .t2v-gallery-thumb{border
 
       useEffect(() => () => {
         const gesture = gestureRef.current
-        if (gesture) stopClipGesture(gesture)
+        if (gesture) {
+          stopClipGesture(gesture)
+          if (gesture.ghost) gesture.ghost.remove()
+        }
       }, [])
 
       return {
@@ -2142,6 +2349,7 @@ button.t2v-gallery-thumb:hover,.t2v-gallery-card:hover .t2v-gallery-thumb{border
       const [mergeBusy, setMergeBusy] = useState(false)
       const [pending, setPending] = useState({})
       const [menu, setMenu] = useState('')
+      const [editorTab, setEditorTab] = useState('script')
       const [addOpen, setAddOpen] = useState(false)
       const [libraryOpen, setLibraryOpen] = useState(false)
       const [refOpen, setRefOpen] = useState(false)
@@ -3446,13 +3654,58 @@ button.t2v-gallery-thumb:hover,.t2v-gallery-card:hover .t2v-gallery-thumb{border
         ? clip?.keyframeId ?? ''
         : galleryRole === 'last' ? clip?.lastFrameId ?? '' : ''
 
+      // 06 · 页签：编辑区一次只展开一段。页签上的小字是当前片段的真实参数。
+      const editorTabs = [
+        { id: 'script', label: t('tabScript'), title: t('sectionScript'), summary: '' },
+        { id: 'params', label: t('tabParams'), title: t('sectionParams'), summary: clip ? [
+            `${clip.duration} ${t('seconds')}`,
+            hasFrame ? t('tabRatioAuto') : clip.ratio,
+            clip.resolution,
+          ].join(' · ') : '' },
+        { id: 'model', label: t('tabModel'), title: t('sectionModel'), summary: clip ? (modelInfo ? modelName(t, modelInfo) : clip.model) : '' },
+      ]
+      const onTabKeyDown = (event) => {
+        const order = ['script', 'params', 'model']
+        const from = order.indexOf(event.currentTarget.dataset.tab)
+        if (from < 0) return
+        let next = from
+        if (event.key === 'ArrowLeft') next = (from + order.length - 1) % order.length
+        else if (event.key === 'ArrowRight') next = (from + 1) % order.length
+        else if (event.key === 'Home') next = 0
+        else if (event.key === 'End') next = order.length - 1
+        else return
+        event.preventDefault()
+        const id = order[next]
+        setEditorTab(id)
+        const sibling = event.currentTarget.parentElement?.querySelector(`[data-tab="${id}"]`)
+        if (sibling) sibling.focus()
+      }
+
       const editor = clip
         ? h('div', { className: 't2v-editor' },
-            h('section', { className: 't2v-block' },
-              h('div', { className: 't2v-block-head' },
-                h('span', { className: 't2v-block-title' }, t('sectionScript')),
-                h('span', { className: 't2v-block-rule', 'aria-hidden': 'true' }),
-              ),
+            h('div', { className: 't2v-tabs', role: 'tablist', 'aria-label': t('editorTabsLabel') },
+              editorTabs.map((tab) => h('button', {
+                key: tab.id,
+                id: `t2v-tab-${tab.id}`,
+                type: 'button',
+                role: 'tab',
+                className: 't2v-tab',
+                'data-tab': tab.id,
+                title: tab.title,
+                'aria-selected': editorTab === tab.id ? 'true' : 'false',
+                'aria-controls': `t2v-panel-${tab.id}`,
+                tabIndex: editorTab === tab.id ? 0 : -1,
+                onClick: () => setEditorTab(tab.id),
+                onKeyDown: onTabKeyDown,
+              },
+                h('span', null, tab.label),
+                tab.summary ? h('small', null, tab.summary) : null,
+              )),
+            ),
+            h('section', {
+              className: 't2v-block', id: 't2v-panel-script', role: 'tabpanel',
+              'aria-labelledby': 't2v-tab-script', hidden: editorTab !== 'script',
+            },
               h('div', { className: 't2v-field' },
                 h('label', null, t('titleLabel')),
                 h('input', {
@@ -3485,11 +3738,10 @@ button.t2v-gallery-thumb:hover,.t2v-gallery-card:hover .t2v-gallery-thumb{border
                 }),
               ),
             ),
-            h('section', { className: 't2v-block' },
-              h('div', { className: 't2v-block-head' },
-                h('span', { className: 't2v-block-title' }, t('sectionParams')),
-                h('span', { className: 't2v-block-rule', 'aria-hidden': 'true' }),
-              ),
+            h('section', {
+              className: 't2v-block', id: 't2v-panel-params', role: 'tabpanel',
+              'aria-labelledby': 't2v-tab-params', hidden: editorTab !== 'params',
+            },
               h('div', { className: 't2v-fields' },
               h('div', { className: 't2v-field' },
                 h('label', null, t('durationUnit')),
@@ -3593,12 +3845,11 @@ button.t2v-gallery-thumb:hover,.t2v-gallery-card:hover .t2v-gallery-thumb{border
             ),
             ),
             modelInfo
-              ? h('section', { className: 't2v-block' },
-                  h('div', { className: 't2v-block-head' },
-                    h('span', { className: 't2v-block-title' }, t('sectionModel')),
-                    h('span', { className: 't2v-block-rule', 'aria-hidden': 'true' }),
-                  ),
-                  h('details', { className: 't2v-model' },
+              ? h('section', {
+                  className: 't2v-block', id: 't2v-panel-model', role: 'tabpanel',
+                  'aria-labelledby': 't2v-tab-model', hidden: editorTab !== 'model',
+                },
+                  h('details', { className: 't2v-model', open: editorTab === 'model' },
                   h('summary', null,
                     h('span', { className: 't2v-model-name' },
                       `${providerName(t, clip.provider)} · ${modelName(t, modelInfo)}`),
@@ -3673,7 +3924,10 @@ button.t2v-gallery-thumb:hover,.t2v-gallery-card:hover .t2v-gallery-thumb{border
                   ),
                 ),
               )
-              : null,
+              : h('section', {
+                  className: 't2v-block', id: 't2v-panel-model', role: 'tabpanel',
+                  'aria-labelledby': 't2v-tab-model', hidden: editorTab !== 'model',
+                }, h('p', { className: 't2v-tab-empty' }, t('noModelInfo'))),
             !keyConfigured && stateReady
               ? h('div', { className: 't2v-warnbox' },
                   h('b', null, `${t('needKeyTitle')} · ${providerName(t, clip.provider)}`),
@@ -4122,7 +4376,11 @@ button.t2v-gallery-thumb:hover,.t2v-gallery-card:hover .t2v-gallery-thumb{border
                               `${clips.length} ${t('clipCount')}`),
                             h('span', { className: 't2v-section-rule', 'aria-hidden': 'true' }),
                           ),
-                          strip,
+                          h('div', { className: 't2v-reel' },
+                            h('div', { className: 't2v-reel-edge', 'aria-hidden': 'true' }),
+                            strip,
+                            h('div', { className: 't2v-reel-edge', 'aria-hidden': 'true' }),
+                          ),
                         ),
                         h('section', { className: 't2v-inspector', 'aria-label': t('inspectorLabel') },
                           h('div', { className: 't2v-inspector-head' },

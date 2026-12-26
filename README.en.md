@@ -12,7 +12,7 @@ One line in, a short video out. A **work** is an ordered list of **clips**; each
 - A reference video imports together with a separate audio track and subtitles, splits into 2–12 shots, and each shot carries a keyframe, a title, a reusable shot script and its dialogue; cuts avoid speech
 - Agent tools for generating, checking, concatenating and breaking down — sharing one set of logic with the panel
 
-![The Cutdesk panel: the work title with play and export on top, the clip strip in the middle, and the selected clip below](docs/preview.svg)
+![The Cutdesk panel: the work title with play and export on top, the clip strip in the middle, and the selected clip below with Script / Frame / Model tabs on the left and takes on the right](docs/preview.webp)
 
 ## Install
 
@@ -74,8 +74,8 @@ Since 0.18 the package was renamed from `text2video` to `dsh-cutdesk` and the da
 ## Quick start
 
 1. Open the workbench from 「成片工坊」 in the sidebar — one work already exists, no need to create one
-2. On the clip strip, 「添加片段」 → blank clip, then write a title and a script
-3. Set ratio, duration and resolution; expand the muted 「模型」 row to switch provider and model — the estimated cost sits to the right of the button
+2. On the clip strip, 「添加片段」 → blank clip, then write a title and a script on the 「正文」 (Script) tab
+3. Switch to the 「画面」 (Frame) tab to set ratio, duration and resolution; the 「模型」 (Model) tab switches provider and model — the estimated cost sits to the right of the button
 4. Click 「生成视频」 to submit; the finished take becomes this clip's latest version. Repeat step 2 for further clips
 5. 「播放作品」 plays the clips in order; 「导出成片」 joins them with local ffmpeg (no cost)
 
@@ -83,7 +83,7 @@ Since 0.18 the package was renamed from `text2video` to `dsh-cutdesk` and the da
 
 | Entry | What it does |
 |---|---|
-| 「成片工坊」 | The workbench: work header (title, total duration, play, export), the clip strip, and the clip editor (script on the left, takes and versions on the right) |
+| 「成片工坊」 | The workbench: work header (title, total duration, play, export), the clip strip, and the clip editor (three tabs on the left — Script / Frame / Model — with takes and versions on the right) |
 | 「添加片段」 | Three sources: blank clip / breakdown of a reference video / the take library |
 | 「参考视频 → 片段」 | Imports video parts + audio track + subtitles, splits into 2–12 shots, adds them one by one or all at once |
 | 「作品列表」 · 「保存作品」 | Card view of every work; ⌘S / Ctrl+S saves immediately (it also autosaves) |
