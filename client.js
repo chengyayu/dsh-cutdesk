@@ -1408,6 +1408,20 @@ button.t2v-gallery-thumb:hover,.t2v-gallery-card:hover .t2v-gallery-thumb{border
       return width > 0 && height > 0 ? width / height : null
     }
 
+    const aspectText = (width, height) => {
+      const w = Math.round(Number(width))
+      const h = Math.round(Number(height))
+      if (!(w > 0 && h > 0)) return ''
+      let a = w
+      let b = h
+      while (b) {
+        const next = a % b
+        a = b
+        b = next
+      }
+      return `${Math.round(w / a)}:${Math.round(h / a)}`
+    }
+
     const frameNumber = (frame) => {
       const width = Number(frame?.width)
       const height = Number(frame?.height)
@@ -1572,14 +1586,19 @@ button.t2v-gallery-thumb:hover,.t2v-gallery-card:hover .t2v-gallery-thumb{border
       return h('img', { src, alt: alt || '', loading: 'lazy', onError: () => setFailed(true) })
     }
 
-    /** 成片的参数胶囊：谁做的、多长、什么画幅、多大。 */
-    function MetaRow({ t, take }) {
+    /** 成片的参数胶囊：谁做的、多长、什么画幅、多大。adaptive 成片用实际视频的宽高出画幅。 */
+    function MetaRow({ t, take, dims }) {
       if (!take) return null
+      const pxW = Math.round(Number(dims?.width ?? take.width ?? take.videoWidth ?? 0))
+      const pxH = Math.round(Number(dims?.height ?? take.height ?? take.videoHeight ?? 0))
+      const dimsText = pxW > 0 && pxH > 0 ? `${pxW}×${pxH}` : ''
+      const ratio = take.ratio && take.ratio !== 'adaptive' ? take.ratio : aspectText(pxW, pxH)
       const parts = [{ text: providerName(t, take.provider) }]
       if (take.model) parts.push({ text: modelLabel(t, take.model), title: take.model })
       if (take.duration) parts.push({ text: `${fmtSeconds(take.duration)}${t('seconds')}` })
-      if (take.ratio && take.ratio !== 'adaptive') parts.push({ text: take.ratio })
+      if (ratio) parts.push({ text: ratio })
       if (take.resolution) parts.push({ text: take.resolution })
+      if (dimsText) parts.push({ text: dimsText })
       if (take.bytes) parts.push({ text: fmtSize(take.bytes) })
       return h('div', { className: 't2v-metas' },
         parts.map((part, index) => h('span', { key: index, className: 't2v-meta', title: part.title }, part.text)))
@@ -2402,6 +2421,7 @@ button.t2v-gallery-thumb:hover,.t2v-gallery-card:hover .t2v-gallery-thumb{border
       const [libraryOpen, setLibraryOpen] = useState(false)
       const [refOpen, setRefOpen] = useState(false)
       const [playAt, setPlayAt] = useState(-1)
+      const [playerDims, setPlayerDims] = useState(null)
       const [takeBusy, setTakeBusy] = useState('')
       const [keyOpen, setKeyOpen] = useState(false)
       const [keyValue, setKeyValue] = useState('')
@@ -4091,6 +4111,10 @@ button.t2v-gallery-thumb:hover,.t2v-gallery-card:hover .t2v-gallery-thumb{border
                     autoPlay: playing,
                     preload: 'metadata',
                     onEnded: onPlayerEnded,
+                    onLoadedMetadata: (event) => {
+                      const node = event.currentTarget
+                      setPlayerDims({ id: playerTake.id, width: node.videoWidth || 0, height: node.videoHeight || 0 })
+                    },
                   })
                 : isRunning
                   ? h('div', { className: 't2v-frame-empty', 'data-busy': '1' },
@@ -4104,7 +4128,7 @@ button.t2v-gallery-thumb:hover,.t2v-gallery-card:hover .t2v-gallery-thumb{border
                       h('span', null, t('frameEmptyHint')),
                     ),
             ),
-            h(MetaRow, { t, take: playerTake }),
+            h(MetaRow, { t, take: playerTake, dims: playerDims && playerTake && playerDims.id === playerTake.id ? playerDims : null }),
             takeList.length > 0
               ? h('div', { className: 't2v-takes' },
                   h('span', { className: 't2v-takes-label' }, t('takesLabel')),
