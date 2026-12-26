@@ -1311,19 +1311,15 @@ button.t2v-gallery-thumb:hover,.t2v-gallery-card:hover .t2v-gallery-thumb{border
 .t2v-inspector-head{flex-wrap:wrap;row-gap:9px}
 .t2v-head-actions{margin:0 0 0 auto!important;padding:0!important;border:0!important;display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}
 .t2v-head-actions .t2v-btn{height:34px}
+.t2v-head-actions .t2v-btn-danger{padding:0 12px 0 10px}
 .t2v-head-actions .t2v-btn-primary{height:38px;padding:0 20px;border-radius:10px;font-size:13px}
 .t2v-head-actions .t2v-hint{white-space:nowrap}
 
-/* 删除片段：安静的字段末尾次操作，不抢主按钮的位置 */
-.t2v-editor-foot{display:flex;justify-content:flex-end;margin-top:22px}
-.t2v-remove-clip{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 8px;border:1px solid transparent;border-radius:7px;background:transparent;color:var(--t2v-faint);font-family:inherit;font-size:10px;letter-spacing:.02em;cursor:pointer;transition:color .16s ease,border-color .16s ease,background .16s ease}
-.t2v-remove-clip:hover{color:var(--t2v-hot);border-color:color-mix(in srgb,var(--t2v-hot) 32%,var(--t2v-line));background:color-mix(in srgb,var(--t2v-hot) 6%,transparent)}
-.t2v-remove-clip:focus-visible{outline:2px solid color-mix(in srgb,var(--t2v-hot) 55%,transparent);outline-offset:2px}
-
-/* 脚本标签行：放大编辑 */
-.t2v-field-head{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:23px}
-.t2v-expand{display:inline-flex;align-items:center;gap:4px;height:23px;padding:0 9px;border:1px solid var(--t2v-line);border-radius:999px;background:transparent;color:var(--t2v-muted);font-family:inherit;font-size:10px;line-height:1;letter-spacing:.01em;cursor:pointer;white-space:nowrap;transition:color .16s ease,border-color .16s ease,background .16s ease}
-.t2v-expand:hover{color:var(--t2v-text);border-color:var(--t2v-line-3);background:var(--t2v-surface)}
+/* 脚本输入框：只有聚焦时才在右上角浮出「放大编辑」，不占额外的行 */
+.t2v-script-wrap{position:relative;display:flex;flex-direction:column}
+.t2v-expand{position:absolute;top:-11px;right:9px;z-index:2;display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 9px;border:1px solid var(--t2v-line);border-radius:999px;background:var(--t2v-surface);color:var(--t2v-muted);font-family:inherit;font-size:10px;line-height:1;letter-spacing:.01em;cursor:pointer;white-space:nowrap;opacity:0;visibility:hidden;pointer-events:none;transform:translateY(2px);transition:opacity .16s ease,transform .16s ease,visibility .16s ease,color .16s ease,border-color .16s ease}
+.t2v-script-wrap:focus-within .t2v-expand{opacity:1;visibility:visible;pointer-events:auto;transform:none}
+.t2v-expand:hover{color:var(--t2v-text);border-color:var(--t2v-line-3)}
 .t2v-expand:focus-visible{outline:2px solid color-mix(in srgb,var(--t2v-accent) 62%,transparent);outline-offset:2px}
 
 /* 放大脚本：整屏高的大字框，仍是同一份 clip.script */
@@ -1335,7 +1331,6 @@ button.t2v-gallery-thumb:hover,.t2v-gallery-card:hover .t2v-gallery-thumb{border
 .t2v-script-count{font-family:var(--t2v-mono);font-size:10px;letter-spacing:.01em;color:var(--t2v-faint);white-space:nowrap;margin-right:2px}
 @media (max-width:640px){
   .t2v-head-actions{width:100%;justify-content:flex-start;margin-left:0!important}
-  .t2v-editor-foot{margin-top:18px}
   .t2v-dialog.t2v-dialog-script{height:min(900px,calc(100dvh - 20px));max-height:calc(100dvh - 20px)}
 }
 `
@@ -3717,7 +3712,10 @@ button.t2v-gallery-thumb:hover,.t2v-gallery-card:hover .t2v-gallery-thumb{border
             hasFrame ? t('tabRatioAuto') : clip.ratio,
             clip.resolution,
           ].join(' · ') : '' },
-        { id: 'model', label: t('tabModel'), title: t('sectionModel'), summary: clip ? (modelInfo ? modelName(t, modelInfo) : clip.model) : '' },
+        { id: 'model', label: t('tabModel'), title: t('sectionModel'), summary: clip ? [
+            ...String(modelInfo ? modelName(t, modelInfo) : clip.model).split(' ').filter(Boolean),
+            estimate === null ? t('priceUnavailable') : `${t('estimateInline')} ${estimateLabel}`,
+          ].join(' · ') : '' },
       ]
       const onTabKeyDown = (event) => {
         const order = ['script', 'params', 'model']
@@ -3736,18 +3734,23 @@ button.t2v-gallery-thumb:hover,.t2v-gallery-card:hover .t2v-gallery-thumb{border
         if (sibling) sibling.focus()
       }
 
-      // 保存 / 生成放进片段编辑版头的右端：和这一片段的主操作在同一眼。删除退到字段末尾当安静的次操作。
+      // 删除 / 保存 / 生成并排放在片段编辑版头右端：同一个片段的三件事，在同一处。
       const clipHeaderActions = clip
         ? h('div', { className: 't2v-actions t2v-head-actions' },
-            h('span', { className: 't2v-hint', 'aria-live': 'polite' },
-              isRunning
-                ? `${t('statusRunning')} · ${fmtElapsed(runningJob.elapsedMs ?? 0)}`
-                : estimate === null
-                  ? t('priceUnavailable')
-                  : `${t('estimateInline')} ${estimateLabel}${estimateCny ? ` ${estimateCny}` : ''}`),
+            isRunning
+              ? h('span', { className: 't2v-hint', 'aria-live': 'polite' },
+                  `${t('statusRunning')} · ${fmtElapsed(runningJob.elapsedMs ?? 0)}`)
+              : null,
             dirty
               ? h('span', { className: 't2v-hint', style: { color: 'var(--t2v-warn)' } }, t('unsaved'))
               : null,
+            h('button', {
+              type: 'button',
+              className: 't2v-btn t2v-btn-danger',
+              title: t('removeClip'),
+              'aria-label': t('removeClip'),
+              onClick: () => void removeClip(),
+            }, h(Icon, { name: 'trash', size: 13 }), t('removeClip')),
             h('button', {
               type: 'button',
               className: 't2v-btn',
@@ -3803,32 +3806,34 @@ button.t2v-gallery-thumb:hover,.t2v-gallery-card:hover .t2v-gallery-thumb{border
                 }),
               ),
               h('div', { className: 't2v-field' },
-                h('div', { className: 't2v-field-head' },
-                  h('label', null, t('promptLabel')),
+                h('label', null, t('promptLabel')),
+                h('div', { className: 't2v-script-wrap' },
+                  h('textarea', {
+                    className: 't2v-textarea',
+                    ref: scriptRef,
+                    value: clip.script,
+                    placeholder: hasFrame ? t('continuePlaceholder') : t('promptPlaceholder'),
+                    'aria-label': t('promptLabel'),
+                    onChange: (event) => queueClip({ script: Array.from(event.target.value).slice(0, 2000).join('') }),
+                    onBlur: () => { void flushClip() },
+                    onKeyDown: (event) => {
+                      if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) {
+                        event.preventDefault()
+                        void flushClip().then(() => { void generate() })
+                      }
+                    },
+                  }),
                   h('button', {
                     type: 'button',
                     className: 't2v-expand',
                     'aria-haspopup': 'dialog',
                     title: t('scriptExpandHint'),
                     'aria-label': t('scriptExpandHint'),
-                    onClick: () => setScriptOpen(true),
+                    // 先把焦点交给输入框：关掉大窗时 Dialog 会把焦点还回这里，
+                    // 输入框重新成为 :focus-within，右上角的「放大编辑」也跟着回来。
+                    onClick: () => { scriptRef.current?.focus(); setScriptOpen(true) },
                   }, h(Icon, { name: 'expand', size: 12 }), t('scriptExpand')),
                 ),
-                h('textarea', {
-                  className: 't2v-textarea',
-              ref: scriptRef,
-              value: clip.script,
-              placeholder: hasFrame ? t('continuePlaceholder') : t('promptPlaceholder'),
-              'aria-label': t('promptLabel'),
-              onChange: (event) => queueClip({ script: Array.from(event.target.value).slice(0, 2000).join('') }),
-              onBlur: () => { void flushClip() },
-              onKeyDown: (event) => {
-                if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) {
-                  event.preventDefault()
-                  void flushClip().then(() => { void generate() })
-                }
-              },
-                }),
               ),
             ),
             h('section', {
@@ -4046,15 +4051,6 @@ button.t2v-gallery-thumb:hover,.t2v-gallery-card:hover .t2v-gallery-thumb{border
               ? h('div', { className: 't2v-bad', role: 'alert' },
                   `${t('errorPrefix')}${runningJob.error || t('unknownReason')}${runningJob.hint ? `\n${runningJob.hint}` : ''}`)
               : null,
-            h('div', { className: 't2v-editor-foot' },
-              h('button', {
-                type: 'button',
-                className: 't2v-remove-clip',
-                title: t('removeClip'),
-                'aria-label': t('removeClip'),
-                onClick: () => void removeClip(),
-              }, h(Icon, { name: 'trash', size: 13 }), t('removeClip')),
-            ),
             actionError
               ? h('div', { className: 't2v-bad', role: 'alert' }, `${t('errorPrefix')}${actionError}`)
               : null,
