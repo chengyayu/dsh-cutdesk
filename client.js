@@ -1319,7 +1319,8 @@ button.t2v-gallery-thumb:hover,.t2v-gallery-card:hover .t2v-gallery-thumb{border
 
 /* 脚本输入框：只有聚焦时才在右上角浮出「放大编辑」，不占额外的行 */
 .t2v-script-wrap{position:relative;display:flex;flex-direction:column}
-.t2v-expand{position:absolute;top:-11px;right:9px;z-index:2;display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 9px;border:1px solid var(--t2v-line);border-radius:999px;background:var(--t2v-surface);color:var(--t2v-muted);font-family:inherit;font-size:10px;line-height:1;letter-spacing:.01em;cursor:pointer;white-space:nowrap;opacity:0;visibility:hidden;pointer-events:none;transform:translateY(2px);transition:opacity .16s ease,transform .16s ease,visibility .16s ease,color .16s ease,border-color .16s ease}
+.t2v-script-wrap .t2v-textarea{padding-right:92px}
+.t2v-expand{position:absolute;top:8px;right:8px;z-index:2;display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 9px;border:1px solid var(--t2v-line);border-radius:999px;background:var(--t2v-surface);color:var(--t2v-muted);font-family:inherit;font-size:10px;line-height:1;letter-spacing:.01em;cursor:pointer;white-space:nowrap;opacity:0;visibility:hidden;pointer-events:none;transform:translateY(2px);transition:opacity .16s ease,transform .16s ease,visibility .16s ease,color .16s ease,border-color .16s ease}
 .t2v-script-wrap:focus-within .t2v-expand{opacity:1;visibility:visible;pointer-events:auto;transform:none}
 .t2v-expand:hover{color:var(--t2v-text);border-color:var(--t2v-line-3)}
 .t2v-expand:focus-visible{outline:2px solid color-mix(in srgb,var(--t2v-accent) 62%,transparent);outline-offset:2px}
