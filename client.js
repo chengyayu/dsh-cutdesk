@@ -917,7 +917,7 @@ button.t2v-gallery-thumb:hover,.t2v-gallery-card:hover .t2v-gallery-thumb{border
 .t2v-x:focus-visible{outline:2px solid color-mix(in srgb,var(--t2v-accent) 60%,transparent);outline-offset:1px}
 .t2v-dialog-body{display:flex;flex-direction:column;gap:10px;padding:14px 18px 16px;overflow:auto}
 .t2v-dialog-foot{display:flex;align-items:center;gap:8px;padding:12px 18px 15px;border-top:1px solid var(--t2v-line)}
-.t2v-dialog-actions{display:flex;gap:8px;margin-left:auto}
+.t2v-dialog-actions{display:flex;align-items:center;gap:8px;margin-left:auto}
 .t2v-keyinput{width:100%;height:34px;padding:0 11px;border:1px solid var(--t2v-line);border-radius:9px;background:var(--t2v-surface-2);color:var(--t2v-text);font:inherit;font-size:12.5px;outline:none}
 .t2v-keyinput:focus{border-color:color-mix(in srgb,var(--t2v-accent) 55%,var(--t2v-line));box-shadow:0 0 0 3px color-mix(in srgb,var(--t2v-accent) 13%,transparent)}
 .t2v-dialog-hint{margin:0;font-size:10.5px;line-height:1.6;color:var(--t2v-muted)}
@@ -1300,6 +1300,7 @@ button.t2v-gallery-thumb:hover,.t2v-gallery-card:hover .t2v-gallery-thumb{border
 .t2v-block[hidden]{display:none!important}
 .t2v-editor > .t2v-block + .t2v-block{margin-top:0!important;padding-top:0!important;border-top:0!important}
 .t2v-tab-empty{margin:0;padding:6px 0;font-size:12px;line-height:1.8;color:var(--t2v-muted)}
+#t2v-panel-model .t2v-model-body{margin-top:0}
 @media (max-width:840px){.t2v-editor{border-bottom:0!important}}
 
 /* ══════════════════════════════════════════════════════════════════
@@ -1309,11 +1310,12 @@ button.t2v-gallery-thumb:hover,.t2v-gallery-card:hover .t2v-gallery-thumb{border
 
 /* 片段编辑版头：左标题 / 计数 / 拖动提示，右主操作 */
 .t2v-inspector-head{flex-wrap:wrap;row-gap:9px}
-.t2v-head-actions{margin:0 0 0 auto!important;padding:0!important;border:0!important;display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}
-.t2v-head-actions .t2v-btn{height:34px}
-.t2v-head-actions .t2v-btn-danger{padding:0 12px 0 10px}
-.t2v-head-actions .t2v-btn-primary{height:38px;padding:0 20px;border-radius:10px;font-size:13px}
-.t2v-head-actions .t2v-hint{white-space:nowrap}
+.t2v-head-actions{margin:0 0 0 auto!important;padding:0!important;border:0!important;display:flex;align-items:center;justify-content:flex-end;gap:4px;flex-wrap:wrap}
+.t2v-head-actions .t2v-iconbtn{width:30px;height:30px;border-radius:8px}
+.t2v-head-actions .t2v-iconbtn-go{color:color-mix(in srgb,var(--t2v-accent) 82%,var(--t2v-muted))}
+.t2v-head-actions .t2v-iconbtn-go:hover:not(:disabled){color:var(--t2v-accent);border-color:color-mix(in srgb,var(--t2v-accent) 28%,var(--t2v-line));background:color-mix(in srgb,var(--t2v-accent) 9%,transparent)}
+.t2v-head-actions .t2v-iconbtn:disabled{opacity:.38;cursor:default}
+.t2v-head-actions .t2v-hint{white-space:nowrap;margin-right:3px}
 
 /* 脚本输入框：只有聚焦时才在右上角浮出「放大编辑」，不占额外的行 */
 .t2v-script-wrap{position:relative;display:flex;flex-direction:column}
@@ -3746,24 +3748,27 @@ button.t2v-gallery-thumb:hover,.t2v-gallery-card:hover .t2v-gallery-thumb{border
               : null,
             h('button', {
               type: 'button',
-              className: 't2v-btn t2v-btn-danger',
+              className: 't2v-iconbtn',
               title: t('removeClip'),
               'aria-label': t('removeClip'),
               onClick: () => void removeClip(),
-            }, h(Icon, { name: 'trash', size: 13 }), t('removeClip')),
+            }, h(Icon, { name: 'trash', size: 15 })),
             h('button', {
               type: 'button',
-              className: 't2v-btn',
+              className: 't2v-iconbtn',
               disabled: clipSaveBusy,
-              title: t('saveClipHint'),
+              title: clipSaveBusy ? t('savingClip') : `${t('saveClip')} · ${t('saveClipHint')}`,
+              'aria-label': clipSaveBusy ? t('savingClip') : t('saveClip'),
               onClick: () => void saveClipNow(),
-            }, clipSaveBusy ? t('savingClip') : t('saveClip')),
+            }, h(Icon, { name: 'save', size: 15 })),
             h('button', {
               type: 'button',
-              className: 't2v-btn t2v-btn-primary',
+              className: 't2v-iconbtn t2v-iconbtn-go',
               disabled: !canGenerate,
+              title: submitBusy ? t('submitting') : t('generate'),
+              'aria-label': submitBusy ? t('submitting') : t('generate'),
               onClick: () => void generate(),
-            }, submitBusy ? t('submitting') : t('generate')),
+            }, h(Icon, { name: 'spark', size: 15 })),
           )
         : null
 
@@ -3947,12 +3952,6 @@ button.t2v-gallery-thumb:hover,.t2v-gallery-card:hover .t2v-gallery-thumb{border
                   className: 't2v-block', id: 't2v-panel-model', role: 'tabpanel',
                   'aria-labelledby': 't2v-tab-model', hidden: editorTab !== 'model',
                 },
-                  h('details', { className: 't2v-model', open: editorTab === 'model' },
-                  h('summary', null,
-                    h('span', { className: 't2v-model-name' },
-                      `${providerName(t, clip.provider)} · ${modelName(t, modelInfo)}`),
-                    h('i', { className: 't2v-caret', 'aria-hidden': 'true' }),
-                  ),
                   h('div', { className: 't2v-model-body' },
                     h('div', { className: 't2v-model-row' },
                       h('div', { className: 't2v-seg', role: 'group', 'aria-label': t('providerLabel') },
@@ -4020,7 +4019,6 @@ button.t2v-gallery-thumb:hover,.t2v-gallery-card:hover .t2v-gallery-thumb{border
                       ),
                     ),
                   ),
-                ),
               )
               : h('section', {
                   className: 't2v-block', id: 't2v-panel-model', role: 'tabpanel',

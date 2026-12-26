@@ -76,7 +76,7 @@ Since 0.18 the package was renamed from `text2video` to `dsh-cutdesk` and the da
 1. Open the workbench from 「成片工坊」 in the sidebar — one work already exists, no need to create one
 2. On the clip strip, 「添加片段」 → blank clip, then write a title and a script on the 「正文」 (Script) tab; focus the script field and 「放大编辑」 (Expand) appears in its top-right corner to open a large editor
 3. Switch to the 「画面」 (Frame) tab to set ratio, duration and resolution; the 「模型」 (Model) tab switches provider and model
-4. Click 「生成视频」 at the right end of the 「片段编辑」 (Clip editor) header, next to 「删除片段」 (Delete clip) and 「保存片段」 (Save clip); the estimated cost lives in the 「模型」 (Model) tab summary. The finished take becomes this clip's latest version; repeat step 2 for further clips
+4. Click the generate icon at the right end of the 「片段编辑」 (Clip editor) header (hover says 「生成视频」; the delete / save icons sit next to it, and the estimated cost lives in the 「模型」 (Model) tab summary). The finished take becomes this clip's latest version; repeat step 2 for further clips
 5. 「播放作品」 plays the clips in order; 「导出成片」 joins them with local ffmpeg (no cost)
 
 ## What the panel gives you
@@ -108,7 +108,7 @@ Details live in the [guide](docs/GUIDE.md), which is in Chinese.
 
 ## Cost
 
-Estimate = unit price × duration, shown next to the 「生成视频」 button; Bailian prices in USD with a converted CNY reference alongside. The price table sits under 「模型 → 价目表」 in the panel, and the `priceOverrides` setting overrides it when prices change. **Actual billing is whatever the provider charges.**
+Estimate = unit price × duration, shown in the 「模型」 (Model) tab summary (e.g. `模型 H3 · 轻量 · 预计 ¥3.90`); Bailian prices in USD with a converted CNY reference alongside. The price table sits under 「模型 → 价目表」 in the panel, and the `priceOverrides` setting overrides it when prices change. **Actual billing is whatever the provider charges.**
 
 ## More
 
