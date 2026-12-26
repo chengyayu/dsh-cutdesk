@@ -26,6 +26,11 @@ window.__ModuleLoader__.load({
       tabModel: '模型',
       tabRatioAuto: '自适应',
       noModelInfo: '这个服务商暂时没有模型信息',
+      scriptExpand: '放大编辑',
+      scriptExpandHint: '打开大窗口写长脚本',
+      scriptZoomTitle: '脚本 · 放大编辑',
+      scriptZoomDone: '完成',
+      scriptZoomHint: '只写脚本。改动会跟着片段一起保存。',
       titleFieldPlaceholder: '标题，例如：镜头1 · 雨夜出场',
       retry: '重试',
       promptPlaceholder: '例如：雨夜霓虹街头，侦探快步走过水洼，低机位跟拍，电影感；或「第1个镜头 大远景草原追逐，第2个镜头 贴地跟拍马蹄」',
@@ -304,6 +309,11 @@ window.__ModuleLoader__.load({
       tabModel: 'Model',
       tabRatioAuto: 'auto',
       noModelInfo: 'No model info for this provider',
+      scriptExpand: 'Expand',
+      scriptExpandHint: 'Open the script in a large editor',
+      scriptZoomTitle: 'Script · Large editor',
+      scriptZoomDone: 'Done',
+      scriptZoomHint: 'Just the script here — changes save with the clip.',
       titleFieldPlaceholder: 'Title, e.g. Shot 1 — rainy night',
       retry: 'Retry',
       promptPlaceholder: 'e.g. A detective walks through rain-soaked neon streets in low-angle tracking shot, cinematic. Multi-shot: "Shot 1 wide chase across the grassland, shot 2 ground-level tracking of hooves"',
@@ -1291,6 +1301,43 @@ button.t2v-gallery-thumb:hover,.t2v-gallery-card:hover .t2v-gallery-thumb{border
 .t2v-editor > .t2v-block + .t2v-block{margin-top:0!important;padding-top:0!important;border-top:0!important}
 .t2v-tab-empty{margin:0;padding:6px 0;font-size:12px;line-height:1.8;color:var(--t2v-muted)}
 @media (max-width:840px){.t2v-editor{border-bottom:0!important}}
+
+/* ══════════════════════════════════════════════════════════════════
+   0.19.2 · 页签细节
+   保存 / 生成回到片段编辑版头右端，删除退到字段末尾；脚本可放大编写。
+   ══════════════════════════════════════════════════════════════════ */
+
+/* 片段编辑版头：左标题 / 计数 / 拖动提示，右主操作 */
+.t2v-inspector-head{flex-wrap:wrap;row-gap:9px}
+.t2v-head-actions{margin:0 0 0 auto!important;padding:0!important;border:0!important;display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.t2v-head-actions .t2v-btn{height:34px}
+.t2v-head-actions .t2v-btn-primary{height:38px;padding:0 20px;border-radius:10px;font-size:13px}
+.t2v-head-actions .t2v-hint{white-space:nowrap}
+
+/* 删除片段：安静的字段末尾次操作，不抢主按钮的位置 */
+.t2v-editor-foot{display:flex;justify-content:flex-end;margin-top:22px}
+.t2v-remove-clip{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 8px;border:1px solid transparent;border-radius:7px;background:transparent;color:var(--t2v-faint);font-family:inherit;font-size:10px;letter-spacing:.02em;cursor:pointer;transition:color .16s ease,border-color .16s ease,background .16s ease}
+.t2v-remove-clip:hover{color:var(--t2v-hot);border-color:color-mix(in srgb,var(--t2v-hot) 32%,var(--t2v-line));background:color-mix(in srgb,var(--t2v-hot) 6%,transparent)}
+.t2v-remove-clip:focus-visible{outline:2px solid color-mix(in srgb,var(--t2v-hot) 55%,transparent);outline-offset:2px}
+
+/* 脚本标签行：放大编辑 */
+.t2v-field-head{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:23px}
+.t2v-expand{display:inline-flex;align-items:center;gap:4px;height:23px;padding:0 9px;border:1px solid var(--t2v-line);border-radius:999px;background:transparent;color:var(--t2v-muted);font-family:inherit;font-size:10px;line-height:1;letter-spacing:.01em;cursor:pointer;white-space:nowrap;transition:color .16s ease,border-color .16s ease,background .16s ease}
+.t2v-expand:hover{color:var(--t2v-text);border-color:var(--t2v-line-3);background:var(--t2v-surface)}
+.t2v-expand:focus-visible{outline:2px solid color-mix(in srgb,var(--t2v-accent) 62%,transparent);outline-offset:2px}
+
+/* 放大脚本：整屏高的大字框，仍是同一份 clip.script */
+.t2v-dialog.t2v-dialog-script{width:min(1060px,100%);height:min(900px,92vh);max-height:92vh}
+.t2v-script-zoom-body{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:10px;overflow:hidden!important;padding:14px 18px 10px!important}
+.t2v-textarea.t2v-script-zoom{flex:1 1 auto;width:100%;height:auto;min-height:0!important;resize:none;padding:16px 18px;font-size:14.5px!important;line-height:1.95!important;letter-spacing:.005em;background:rgba(255,255,255,.022)!important;scrollbar-color:#2e453c transparent}
+.t2v-textarea.t2v-script-zoom:focus{background:var(--t2v-surface)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--t2v-accent) 10%,transparent)}
+.t2v-script-zoom-foot{flex-wrap:wrap;padding:12px 18px 14px}
+.t2v-script-count{font-family:var(--t2v-mono);font-size:10px;letter-spacing:.01em;color:var(--t2v-faint);white-space:nowrap;margin-right:2px}
+@media (max-width:640px){
+  .t2v-head-actions{width:100%;justify-content:flex-start;margin-left:0!important}
+  .t2v-editor-foot{margin-top:18px}
+  .t2v-dialog.t2v-dialog-script{height:min(900px,calc(100dvh - 20px));max-height:calc(100dvh - 20px)}
+}
 `
 
     const providerName = (t, id) => (id === 'local' ? t('providerLocal') : id === 'dashscope' ? t('providerDashscope') : t('providerMinimax'))
@@ -1418,6 +1465,7 @@ button.t2v-gallery-thumb:hover,.t2v-gallery-card:hover .t2v-gallery-thumb{border
       image: 'M4 5h16v14H4zM8.5 9.5a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0-3.6 0M4.6 16.8l4.4-4.3 3.1 3 2.6-2.4 4.7 4.4',
       save: 'M5 4.5h9.4L19 9.1v10.4H5zM8.6 4.5v5h5.8v-5M8.6 19.5v-5.4h6.8v5.4',
       pencil: 'M5 19h3l9.5-9.5-3-3L5 16zM13.5 6.5l3 3',
+      expand: 'M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5',
       spark: 'M12 4.5l1.7 5.3L19 11.5l-5.3 1.7L12 18.5l-1.7-5.3L5 11.5l5.3-1.7z',
     }
 
@@ -1440,7 +1488,7 @@ button.t2v-gallery-thumb:hover,.t2v-gallery-card:hover .t2v-gallery-thumb{border
     }
 
     /** 面板里的弹框：Esc 关闭、Tab 圈在框内、关闭后焦点回到触发点。 */
-    function Dialog({ title, subtitle, wide, closeLabel, onClose, children }) {
+    function Dialog({ title, subtitle, wide, closeLabel, onClose, children, dialogClass }) {
       const ref = useRef(null)
       const backFocus = useRef(null)
       // onClose 每次父组件渲染都会换一个新函数；如果把它放进依赖，
@@ -1450,7 +1498,8 @@ button.t2v-gallery-thumb:hover,.t2v-gallery-card:hover .t2v-gallery-thumb{border
       useEffect(() => {
         backFocus.current = document.activeElement
         const timer = setTimeout(() => {
-          const node = ref.current?.querySelector('button, input, textarea, select, a[href]')
+          const node = ref.current?.querySelector('[data-autofocus]')
+            || ref.current?.querySelector('button, input, textarea, select, a[href]')
           if (node && typeof node.focus === 'function') node.focus()
         }, 40)
         const onKeyDown = (event) => {
@@ -1491,7 +1540,7 @@ button.t2v-gallery-thumb:hover,.t2v-gallery-card:hover .t2v-gallery-thumb{border
         onMouseDown: (event) => { if (event.target === event.currentTarget) onClose() },
       },
         h('div', {
-          className: wide ? 't2v-dialog t2v-dialog-wide' : 't2v-dialog',
+          className: ['t2v-dialog', wide ? 't2v-dialog-wide' : '', dialogClass || ''].filter(Boolean).join(' '),
           role: 'dialog',
           'aria-modal': 'true',
           'aria-label': title,
@@ -2350,6 +2399,7 @@ button.t2v-gallery-thumb:hover,.t2v-gallery-card:hover .t2v-gallery-thumb{border
       const [pending, setPending] = useState({})
       const [menu, setMenu] = useState('')
       const [editorTab, setEditorTab] = useState('script')
+      const [scriptOpen, setScriptOpen] = useState(false)
       const [addOpen, setAddOpen] = useState(false)
       const [libraryOpen, setLibraryOpen] = useState(false)
       const [refOpen, setRefOpen] = useState(false)
@@ -3374,6 +3424,11 @@ button.t2v-gallery-thumb:hover,.t2v-gallery-card:hover .t2v-gallery-thumb{border
         setKeyError('')
       }, [])
 
+      const closeScriptEditor = () => {
+        void flushClip()
+        setScriptOpen(false)
+      }
+
       useEffect(() => {
         if (!keyOpen) return undefined
         keyReturnFocus.current = document.activeElement
@@ -3681,6 +3736,34 @@ button.t2v-gallery-thumb:hover,.t2v-gallery-card:hover .t2v-gallery-thumb{border
         if (sibling) sibling.focus()
       }
 
+      // 保存 / 生成放进片段编辑版头的右端：和这一片段的主操作在同一眼。删除退到字段末尾当安静的次操作。
+      const clipHeaderActions = clip
+        ? h('div', { className: 't2v-actions t2v-head-actions' },
+            h('span', { className: 't2v-hint', 'aria-live': 'polite' },
+              isRunning
+                ? `${t('statusRunning')} · ${fmtElapsed(runningJob.elapsedMs ?? 0)}`
+                : estimate === null
+                  ? t('priceUnavailable')
+                  : `${t('estimateInline')} ${estimateLabel}${estimateCny ? ` ${estimateCny}` : ''}`),
+            dirty
+              ? h('span', { className: 't2v-hint', style: { color: 'var(--t2v-warn)' } }, t('unsaved'))
+              : null,
+            h('button', {
+              type: 'button',
+              className: 't2v-btn',
+              disabled: clipSaveBusy,
+              title: t('saveClipHint'),
+              onClick: () => void saveClipNow(),
+            }, clipSaveBusy ? t('savingClip') : t('saveClip')),
+            h('button', {
+              type: 'button',
+              className: 't2v-btn t2v-btn-primary',
+              disabled: !canGenerate,
+              onClick: () => void generate(),
+            }, submitBusy ? t('submitting') : t('generate')),
+          )
+        : null
+
       const editor = clip
         ? h('div', { className: 't2v-editor' },
             h('div', { className: 't2v-tabs', role: 'tablist', 'aria-label': t('editorTabsLabel') },
@@ -3720,7 +3803,17 @@ button.t2v-gallery-thumb:hover,.t2v-gallery-card:hover .t2v-gallery-thumb{border
                 }),
               ),
               h('div', { className: 't2v-field' },
-                h('label', null, t('promptLabel')),
+                h('div', { className: 't2v-field-head' },
+                  h('label', null, t('promptLabel')),
+                  h('button', {
+                    type: 'button',
+                    className: 't2v-expand',
+                    'aria-haspopup': 'dialog',
+                    title: t('scriptExpandHint'),
+                    'aria-label': t('scriptExpandHint'),
+                    onClick: () => setScriptOpen(true),
+                  }, h(Icon, { name: 'expand', size: 12 }), t('scriptExpand')),
+                ),
                 h('textarea', {
                   className: 't2v-textarea',
               ref: scriptRef,
@@ -3953,31 +4046,14 @@ button.t2v-gallery-thumb:hover,.t2v-gallery-card:hover .t2v-gallery-thumb{border
               ? h('div', { className: 't2v-bad', role: 'alert' },
                   `${t('errorPrefix')}${runningJob.error || t('unknownReason')}${runningJob.hint ? `\n${runningJob.hint}` : ''}`)
               : null,
-            h('div', { className: 't2v-actions' },
+            h('div', { className: 't2v-editor-foot' },
               h('button', {
                 type: 'button',
-                className: 't2v-btn t2v-btn-primary',
-                disabled: !canGenerate,
-                onClick: () => void generate(),
-              }, submitBusy ? t('submitting') : t('generate')),
-              // 攒批落盘看不见落点：给一个显式入口，把标题、脚本和首帧选择立刻写进去。
-              // 这一颗是安静的次操作，左边「生成视频」才是这一块唯一的主按钮。
-              h('button', {
-                type: 'button',
-                className: 't2v-btn',
-                disabled: clipSaveBusy,
-                title: t('saveClipHint'),
-                onClick: () => void saveClipNow(),
-              }, clipSaveBusy ? t('savingClip') : t('saveClip')),
-              h('span', { className: 't2v-hint', 'aria-live': 'polite' },
-                isRunning
-                  ? `${t('statusRunning')} · ${fmtElapsed(runningJob.elapsedMs ?? 0)}`
-                  : estimate === null
-                    ? t('priceUnavailable')
-                    : `${t('estimateInline')} ${estimateLabel}${estimateCny ? ` ${estimateCny}` : ''}`),
-              dirty
-                ? h('span', { className: 't2v-hint', style: { color: 'var(--t2v-warn)' } }, t('unsaved'))
-                : null,
+                className: 't2v-remove-clip',
+                title: t('removeClip'),
+                'aria-label': t('removeClip'),
+                onClick: () => void removeClip(),
+              }, h(Icon, { name: 'trash', size: 13 }), t('removeClip')),
             ),
             actionError
               ? h('div', { className: 't2v-bad', role: 'alert' }, `${t('errorPrefix')}${actionError}`)
@@ -4130,7 +4206,7 @@ button.t2v-gallery-thumb:hover,.t2v-gallery-card:hover .t2v-gallery-thumb{border
       return h('div', {
         className: 't2v-root',
         ref: rootRef,
-        'data-modal': keyOpen || libraryOpen || refOpen || addOpen || galleryRole !== null ? '1' : '0',
+        'data-modal': keyOpen || scriptOpen || libraryOpen || refOpen || addOpen || galleryRole !== null ? '1' : '0',
       },
         h('style', null, CSS),
         h('div', { className: 't2v-shell' },
@@ -4396,13 +4472,7 @@ button.t2v-gallery-thumb:hover,.t2v-gallery-card:hover .t2v-gallery-thumb{border
                                   t('dragHint'),
                                   h('span', { className: 't2v-drag-keys' }, '· ', t('dragKeys')))
                               : null,
-                            h('div', { className: 't2v-inspector-tools' },
-                              h('button', {
-                                type: 'button', className: 't2v-iconbtn',
-                                title: t('removeClip'), 'aria-label': t('removeClip'),
-                                onClick: () => void removeClip(),
-                              }, h(Icon, { name: 'trash', size: 15 })),
-                            ),
+                            clipHeaderActions,
                           ),
                           h('div', { className: 't2v-inspector-grid' }, editor, player),
                         ),
@@ -4619,6 +4689,46 @@ button.t2v-gallery-thumb:hover,.t2v-gallery-card:hover .t2v-gallery-thumb{border
                         })),
                       ),
                     ),
+              ),
+            )
+          : null,
+
+        scriptOpen && clip
+          ? h(Dialog, {
+              title: t('scriptZoomTitle'),
+              subtitle: clip.title || t('clipUntitled'),
+              closeLabel: t('closeDialog'),
+              wide: true,
+              dialogClass: 't2v-dialog-script',
+              onClose: closeScriptEditor,
+            },
+              h('div', { className: 't2v-script-zoom-body' },
+                h('textarea', {
+                  className: 't2v-textarea t2v-script-zoom',
+                  value: clip.script,
+                  placeholder: hasFrame ? t('continuePlaceholder') : t('promptPlaceholder'),
+                  'aria-label': t('promptLabel'),
+                  'data-autofocus': '1',
+                  onChange: (event) => queueClip({ script: Array.from(event.target.value).slice(0, 2000).join('') }),
+                  onBlur: () => { void flushClip() },
+                  onKeyDown: (event) => {
+                    if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) {
+                      event.preventDefault()
+                      setScriptOpen(false)
+                      void flushClip().then(() => { void generate() })
+                    }
+                  },
+                }),
+              ),
+              h('div', { className: 't2v-dialog-foot t2v-script-zoom-foot' },
+                h('span', { className: 't2v-dialog-hint' }, t('scriptZoomHint')),
+                h('div', { className: 't2v-dialog-actions' },
+                  h('span', { className: 't2v-script-count' }, `${Array.from(clip.script || '').length} / 2000`),
+                  h('button', {
+                    type: 'button', className: 't2v-btn t2v-btn-primary',
+                    onClick: closeScriptEditor,
+                  }, t('scriptZoomDone')),
+                ),
               ),
             )
           : null,

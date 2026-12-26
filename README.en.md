@@ -74,9 +74,9 @@ Since 0.18 the package was renamed from `text2video` to `dsh-cutdesk` and the da
 ## Quick start
 
 1. Open the workbench from 「成片工坊」 in the sidebar — one work already exists, no need to create one
-2. On the clip strip, 「添加片段」 → blank clip, then write a title and a script on the 「正文」 (Script) tab
-3. Switch to the 「画面」 (Frame) tab to set ratio, duration and resolution; the 「模型」 (Model) tab switches provider and model — the estimated cost sits to the right of the button
-4. Click 「生成视频」 to submit; the finished take becomes this clip's latest version. Repeat step 2 for further clips
+2. On the clip strip, 「添加片段」 → blank clip, then write a title and a script on the 「正文」 (Script) tab; for long scripts, use 「放大编辑」 (Expand) to open a large editor
+3. Switch to the 「画面」 (Frame) tab to set ratio, duration and resolution; the 「模型」 (Model) tab switches provider and model
+4. Click 「生成视频」 at the right end of the 「片段编辑」 (Clip editor) header — 「保存片段」 (Save clip) and the estimated cost sit next to it. The finished take becomes this clip's latest version; repeat step 2 for further clips
 5. 「播放作品」 plays the clips in order; 「导出成片」 joins them with local ffmpeg (no cost)
 
 ## What the panel gives you
