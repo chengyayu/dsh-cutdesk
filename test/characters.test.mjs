@@ -322,6 +322,7 @@ test('MiniMax reference mode sends reference_image, while frame mode stays expli
     assert.equal(referenceBody.content[0].type, 'text')
     assert.match(referenceBody.content[0].text, /角色设定（全片统一，请保持长相一致）/)
     assert.match(referenceBody.content[0].text, /「小李」/)
+    assert.match(referenceBody.content[0].text, /参考图1、参考图2 是「小李」/)
     assert.match(referenceBody.content[0].text, /本段脚本：\n雨夜霓虹街头，小李快步走过水洼，低机位跟拍，电影感。/)
     assert.equal(referenceImages.length, 2)
     for (const image of referenceImages) {

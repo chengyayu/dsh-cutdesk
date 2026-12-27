@@ -1,6 +1,6 @@
 {
   "name": "dsh-cutroom",
-  "version": "0.21.0",
+  "version": "0.21.1",
   "type": "module",
   "description": "成片间 Cutroom：DeepSeek Harness 里的 AI 视频创作工作台。把作品拆成可编辑镜头，支持全片角色参考、参考视频分镜、脚本、首尾帧、多版生成、按秒估价、连播与本地导出；集成 MiniMax、阿里云百炼·万相和智能体工具。 Cutroom: an AI video workbench for DeepSeek Harness with work-wide character references, editable shots, reference breakdown, first/last frames, multiple takes and local export.",
   "exports": {

@@ -1951,16 +1951,14 @@ export function apply(ctx, config = {}) {
       const count = character.refs?.length ?? 0
       const label = provider === 'dashscope'
         ? Array.from({ length: count }, () => `图${imageNo++}`).join('、')
-        : '参考图'
+        : Array.from({ length: count }, () => `参考图${imageNo++}`).join('、')
       const description = String(character.description ?? '').trim()
         || '保持参考图中人物的面部、发型、体型与固定服饰'
-      lines.push(provider === 'dashscope'
-        ? `- ${label} 是「${character.name}」：${description}`
-        : `- 「${character.name}」（${label}）：${description}`)
+      lines.push(`- ${label} 是「${character.name}」：${description}`)
     }
     const tail = provider === 'dashscope'
       ? '生成时始终使用对应参考图中人物的面部、发型、体型与固定服饰，不要改变角色身份。'
-      : '生成时保持参考图中对应人物的面部、发型、体型与固定服饰，不要改变角色身份。'
+      : '生成时请以对应参考图中人物的面部、发型、体型与固定服饰为准，不要改变角色身份。'
     return [
       '角色设定（全片统一，请保持长相一致）：',
       ...lines,
