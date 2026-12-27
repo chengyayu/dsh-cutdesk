@@ -1,8 +1,8 @@
 {
   "name": "dsh-cutdesk",
-  "version": "0.19.6",
+  "version": "0.19.7",
   "type": "module",
-  "description": "成片工坊：作品由有序片段组成，片段是标题、脚本、首帧与多版 AI 成片；参考视频可与独立音轨、字幕一起导入，拆成多份片段元数据（标题、脚本、关键帧、台词）并直接加入作品；支持多服务商/多视频模型、按秒价格预估、末帧续拍、作品连播与本地导出；侧边栏面板 + 智能体工具",
+  "description": "成片工坊 Cutdesk：DeepSeek Harness 里的 AI 视频创作工作台。把作品拆成可编辑镜头，支持参考视频分镜、脚本、首尾帧、多版生成、按秒估价、连播与本地导出；集成 MiniMax、阿里云百炼·万相和智能体工具。 Cutdesk: an AI video workbench for DeepSeek Harness with editable shots, reference breakdown, first/last frames, multiple takes and local export.",
   "exports": {
     ".": "./index.js",
     "./client": "./client.js",
@@ -40,13 +40,21 @@
     "type": "git",
     "url": "https://github.com/chengyayu/dsh-cutdesk.git"
   },
+  "homepage": "https://chengyayu.github.io/dsh-cutdesk/",
   "keywords": [
     "dsh-plugin",
+    "deepseek-harness",
+    "cutdesk",
     "video",
+    "ai-video",
+    "video-generation",
+    "video-workflow",
     "short-video",
     "storyboard",
     "text-to-video",
     "minimax",
-    "dashscope"
+    "dashscope",
+    "ffmpeg",
+    "ai-agent"
   ]
 }

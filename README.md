@@ -2,10 +2,13 @@
 
 [![test](https://github.com/chengyayu/dsh-cutdesk/actions/workflows/test.yml/badge.svg)](https://github.com/chengyayu/dsh-cutdesk/actions/workflows/test.yml)
 [![license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![网站](https://img.shields.io/badge/介绍页-cutdesk-green.svg)](https://chengyayu.github.io/dsh-cutdesk/)
 
 > **中文** | [English](README.en.md)
 
 一句话 → 短视频。**作品**由有序的**片段**组成，每个片段有自己的标题、脚本、首帧（可选尾帧）和参数，以及一版或多版 AI 成片；侧边栏「成片工坊」打开就是作品工作台，作品可连播、可导出成一条。
+
+**[打开成片工坊介绍页](https://chengyayu.github.io/dsh-cutdesk/)** · [直接安装](#方式一从-npm-安装推荐) · [交流与求助](https://github.com/chengyayu/dsh-cutdesk/discussions)
 
 - 两家服务商、七个模型：MiniMax（H3 / 极速 / 轻量 / Max）、阿里云百炼·万相（3.0 / 3.0 Prime / 2.7），面板里切换，按秒估价
 - 首帧 + 尾帧锁定开场与结束画面（MiniMax H3 系列）；竖屏图 / 9:16 的预览框和缩略图按竖画框显示，作品列表的封面统一为 16:9 画框（竖屏素材居中完整显示，两侧用同一张图的模糊衬底垫满）
@@ -18,7 +21,7 @@
 
 **前提**
 
-- DSH 桌面版或 `dsh web`（开发与验证用 0.2.2-rc.5）
+- 当前版 DSH 桌面版或 `dsh web`
 - 本机有 `ffmpeg` / `ffprobe`：拆解、拼接、导出成片、抽末帧要用（macOS：`brew install ffmpeg`）
 - MiniMax 或阿里云百炼的 API Key
 - 插件没有 npm 依赖，也不需要构建
@@ -26,10 +29,10 @@
 ### 方式一：从 npm 安装（推荐）
 
 ```bash
-dsh plugin --profile web add dsh-cutdesk
+dsh plugin --profile desktop add dsh-cutdesk
 ```
 
-也可以在侧边栏 **插件 → 添加插件 → 安装第三方插件** 里粘贴包名 `dsh-cutdesk`。
+如果安装到 Web profile，把 `desktop` 换成 `web`。也可以在侧边栏 **插件 → 添加插件 → 安装第三方插件** 里粘贴包名 `dsh-cutdesk`。
 
 npm 上是预构建包，不走源码构建、不用等构建授权，装得最快；升级就是装新版本。装好后插件行默认启用：侧边栏出现「成片工坊」、新会话的工具里有 `generate_video`，就是装好了。没生效就重启 DSH。
 

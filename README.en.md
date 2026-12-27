@@ -2,10 +2,13 @@
 
 [![test](https://github.com/chengyayu/dsh-cutdesk/actions/workflows/test.yml/badge.svg)](https://github.com/chengyayu/dsh-cutdesk/actions/workflows/test.yml)
 [![license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Website](https://img.shields.io/badge/website-Cutdesk-green.svg)](https://chengyayu.github.io/dsh-cutdesk/)
 
 [中文](README.md) | **English**
 
 One line in, a short video out. A **work** is an ordered list of **clips**; each clip has its own title, script, first frame (and optional last frame) and parameters, plus one or more AI takes. The sidebar panel opens straight into the workbench — works play back in sequence and export as a single file.
+
+**[Open the Cutdesk page](https://chengyayu.github.io/dsh-cutdesk/)** · [Install now](#option-1-install-from-npm-recommended) · [Discussions and help](https://github.com/chengyayu/dsh-cutdesk/discussions)
 
 - Two providers, seven models: MiniMax (H3 / Highspeed / Lite / Max) and Alibaba Cloud Bailian · Wanxiang (3.0 / 3.0 Prime / 2.7), switched in the panel and priced per second
 - First frame + last frame pin the opening and ending shots (MiniMax H3 family); portrait images / 9:16 get a portrait preview frame and clip thumbnail, while works-list covers always sit in a 16:9 frame (portrait sources are shown whole in the middle, with a blurred copy of the same image filling the sides)
@@ -18,7 +21,7 @@ One line in, a short video out. A **work** is an ordered list of **clips**; each
 
 **Requirements**
 
-- DSH desktop or `dsh web` (developed and verified on 0.2.2-rc.5)
+- A current DSH Desktop release or `dsh web`
 - `ffmpeg` / `ffprobe` on the machine — breakdown, concatenation, export and last-frame extraction all use them (macOS: `brew install ffmpeg`)
 - A MiniMax or Alibaba Cloud Bailian API key
 - The plugin has no npm dependencies and no build step
@@ -26,10 +29,10 @@ One line in, a short video out. A **work** is an ordered list of **clips**; each
 ### Option 1: install from npm (recommended)
 
 ```bash
-dsh plugin --profile web add dsh-cutdesk
+dsh plugin --profile desktop add dsh-cutdesk
 ```
 
-You can also paste the package name `dsh-cutdesk` into **Plugins → Add plugin → Install third-party plugin** in the sidebar.
+For a Web profile, replace `desktop` with `web`. You can also paste `dsh-cutdesk` into **Plugins → Add plugin → Install third-party plugin** in the sidebar.
 
 npm serves a prebuilt package, so there is no source build and no build-approval wait; upgrading means installing the new version. The plugin row is enabled by default — the 「成片工坊」 entry appears in the sidebar and `generate_video` shows up among a new session's tools. Restart DSH if it does not take effect.
 

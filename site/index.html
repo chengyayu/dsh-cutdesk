@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#08110f">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <meta name="description" content="成片工坊（Cutdesk）：在 DeepSeek Harness 里把视频生成拆成可编排片段。写脚本、锁首尾帧、生成多版、连播与本地导出。">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="成片工坊 · 把短视频做成一条顺手的流程">
+  <meta property="og:description" content="一个作品，多段镜头，多版成片。在 DeepSeek Harness 里写脚本、拆参考视频、生成、排序、连播和本地导出。">
+  <link rel="canonical" href="https://chengyayu.github.io/dsh-cutdesk/">
+  <meta property="og:image" content="https://chengyayu.github.io/dsh-cutdesk/assets/social-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <title>成片工坊 · DeepSeek Harness 视频创作工作台</title>
+  <style>
+    :root{color-scheme:dark;--bg:#08110f;--panel:#0d1815;--panel2:#101d18;--ink:#f3eddf;--sub:#b0beb3;--dim:#809187;--line:#20332c;--line2:#304b3f;--amber:#f2b44b;--amber2:#ffd781;--green:#8bd6a8;--serif:"Songti SC","STSong","Noto Serif CJK SC","Source Han Serif SC",serif;--sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue","Microsoft YaHei",sans-serif;--mono:"SF Mono","SFMono-Regular",ui-monospace,Menlo,Consolas,monospace}
+    *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:80px}body{margin:0;background:radial-gradient(900px 560px at 84% -10%,rgba(242,180,75,.09),transparent 68%),radial-gradient(820px 560px at 0% 82%,rgba(105,200,180,.05),transparent 68%),var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.7;-webkit-font-smoothing:antialiased}a{color:inherit}button{font:inherit;color:inherit}::selection{background:rgba(242,180,75,.3)}:focus-visible{outline:2px solid var(--amber);outline-offset:4px}.wrap{width:min(1160px,calc(100% - 64px));margin-inline:auto}.top{height:64px;display:flex;align-items:center;gap:24px;border-bottom:1px solid rgba(32,51,44,.7)}.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--serif);font-size:14px;font-weight:650;letter-spacing:.12em}.mark{position:relative;width:13px;height:13px;border:1px solid var(--amber);border-radius:50%}.mark:after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--amber)}.topnav{margin-left:auto;display:flex;align-items:center;gap:20px}.topnav a{text-decoration:none;color:var(--dim);font-size:12px}.topnav a:hover{color:var(--ink)}.lang{height:29px;padding:0 10px;border:1px solid var(--line2);border-radius:999px;background:transparent;color:var(--sub);font-size:10px;cursor:pointer}.hero{display:grid;grid-template-columns:minmax(0,.9fr) minmax(440px,1.1fr);gap:42px;align-items:center;padding:74px 0 62px}.hero-copy{max-width:480px}.eyebrow{margin:0 0 16px;color:var(--amber);font-family:var(--mono);font-size:10px;letter-spacing:.09em}.hero h1{margin:0;font-family:var(--serif);font-size:clamp(43px,5.3vw,70px);font-weight:600;line-height:1.14;letter-spacing:-.015em}.lead{max-width:450px;margin:20px 0 0;color:var(--sub);font-size:15px;line-height:1.95}.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}.btn{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 16px;border:1px solid var(--line2);border-radius:9px;background:transparent;text-decoration:none;color:var(--sub);font-size:12px;font-weight:550;transition:background .16s,border-color .16s,color .16s}.btn:hover{border-color:#52715f;color:var(--ink);background:rgba(255,255,255,.025)}.btn.primary{border-color:transparent;background:var(--amber);color:#231803;font-weight:700}.btn.primary:hover{background:var(--amber2)}.quick{margin-top:18px;color:var(--dim);font-size:11px}.hero-shot{position:relative}.hero-shot img{display:block;width:100%;height:auto;border:1px solid var(--line2);border-radius:13px;background:var(--panel);box-shadow:0 32px 90px -54px rgba(0,0,0,.95)}.shotcap{margin:9px 2px 0;color:var(--dim);font-size:10px}.signal{display:flex;flex-wrap:wrap;gap:9px;margin-top:22px}.pill{height:24px;display:inline-flex;align-items:center;padding:0 9px;border:1px solid var(--line);border-radius:999px;color:var(--dim);font-family:var(--mono);font-size:9px}.pill strong{color:var(--sub);font-weight:500}.section{padding:46px 0 52px}.section-head{display:flex;align-items:end;justify-content:space-between;gap:22px;margin-bottom:22px}.section h2{margin:0;font-family:var(--serif);font-size:clamp(30px,3vw,42px);font-weight:600;line-height:1.25}.section-intro{max-width:450px;margin:0;color:var(--dim);font-size:12px;line-height:1.85}.features{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.feature{min-height:178px;padding:19px 18px 20px;border-top:1px solid var(--line2);background:linear-gradient(180deg,rgba(16,29,24,.48),rgba(13,24,21,.17))}.feature-symbol{display:flex;align-items:center;gap:9px;color:var(--amber);font-size:11px}.feature-symbol svg{width:19px;height:19px}.feature h3{margin:14px 0 7px;font-family:var(--serif);font-size:20px;font-weight:600}.feature p{margin:0;color:var(--sub);font-size:12px;line-height:1.85}.flow{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-top:1px solid var(--line)}.step{padding:18px 18px 18px 0}.step+ .step{padding-left:20px;border-left:1px solid var(--line)}.step b{display:block;margin-bottom:7px;color:var(--amber);font-family:var(--mono);font-size:10px;font-weight:500}.step h3{margin:0 0 6px;font-family:var(--serif);font-size:18px;font-weight:600}.step p{margin:0;color:var(--dim);font-size:12px;line-height:1.8}.install{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:26px;align-items:start;padding:28px;border:1px solid var(--line2);border-radius:14px;background:linear-gradient(140deg,#101d18,#0b1512)}.install h2{font-size:32px}.install-profile{display:flex;gap:5px;margin:0 0 8px}.profile-choice{height:26px;padding:0 9px;border:1px solid var(--line);border-radius:6px;background:transparent;color:var(--dim);font-size:9px;cursor:pointer}.profile-choice:hover{color:var(--sub);border-color:var(--line2)}.profile-choice.is-on{border-color:color-mix(in srgb,var(--amber) 35%,var(--line));background:rgba(242,180,75,.08);color:var(--amber2)}.install-copy p{margin:11px 0 0;color:var(--sub);font-size:12px;line-height:1.9}.install-main{min-width:0}.command{display:flex;align-items:center;gap:12px;padding:12px 12px 12px 15px;border:1px solid #2a4035;border-radius:9px;background:#07100d}.command code{flex:1;min-width:0;overflow:auto;color:#e9e2d3;font-family:var(--mono);font-size:11px;white-space:nowrap}.copy{height:29px;padding:0 10px;border:1px solid var(--line2);border-radius:6px;background:var(--panel2);color:var(--sub);font-size:10px;cursor:pointer}.copy:hover{color:var(--ink);border-color:#52715f}.install-note{margin:9px 0 0;color:var(--dim);font-size:10px}.install-alt{display:flex;flex-wrap:wrap;gap:12px 20px;margin-top:17px}.install-alt a{color:var(--sub);font-size:11px;text-underline-offset:3px}.install-alt a:hover{color:var(--amber2)}.requirements{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}.req{padding:15px 16px;border:1px solid var(--line);border-radius:9px;background:rgba(13,24,21,.55)}.req b{display:block;margin-bottom:5px;color:var(--ink);font-size:11px}.req span{display:block;color:var(--dim);font-size:10.5px;line-height:1.7}.models{display:flex;flex-wrap:wrap;gap:7px;margin-top:16px}.model{padding:4px 8px;border:1px solid var(--line);border-radius:5px;color:var(--sub);font-size:10px}.foot{display:flex;justify-content:space-between;gap:20px;padding:22px 0 28px;border-top:1px solid var(--line);color:var(--dim);font-size:10px}.footlinks{display:flex;gap:15px}.foot a{color:var(--dim);text-decoration:none}.foot a:hover{color:var(--ink)}[hidden]{display:none!important}
+    @media(max-width:880px){.hero{grid-template-columns:1fr;gap:30px;padding-top:50px}.hero-copy{max-width:650px}.hero-shot{max-width:760px}.topnav{gap:13px}.install{grid-template-columns:1fr}.section-head{align-items:start;flex-direction:column}.section-intro{max-width:620px}}
+    @media(max-width:620px){.wrap{width:calc(100% - 36px)}.top{height:58px}.topnav a:not(:last-child){display:none}.topnav{gap:12px}.hero{padding:40px 0 40px;gap:24px}.hero h1{font-size:44px}.lead{font-size:13.5px}.actions{gap:8px}.btn{min-height:40px}.features{grid-template-columns:1fr}.feature{min-height:0;padding:15px 14px}.feature h3{margin-top:9px}.flow{grid-template-columns:1fr}.step,.step+.step{padding:14px 0;border-left:0;border-bottom:1px solid var(--line)}.step:last-child{border-bottom:0}.section{padding:35px 0}.install{padding:19px 15px}.install h2{font-size:29px}.requirements{grid-template-columns:1fr}.foot{flex-direction:column}.command{align-items:flex-start}.copy{flex:0 0 auto}}
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important}}
+  </style>
+</head>
+<body>
+  <header class="top wrap">
+    <a class="brand" href="#top" aria-label="成片工坊首页"><span class="mark" aria-hidden="true"></span>成片工坊</a>
+    <nav class="topnav" aria-label="主导航">
+      <a href="#features" data-zh="能做什么" data-en="What it does">能做什么</a>
+      <a href="#install" data-zh="安装" data-en="Install">安装</a>
+      <a href="https://github.com/chengyayu/dsh-cutdesk/discussions" data-zh="交流与求助" data-en="Help & discussions">交流与求助</a>
+      <button class="lang" id="lang" type="button" aria-label="Switch to English">EN</button>
+    </nav>
+  </header>
+
+  <main id="top" class="wrap">
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow" data-zh="深度集成在 DEEPSEEK HARNESS 里的视频工作台" data-en="A video workbench inside DeepSeek Harness">深度集成在 DEEPSEEK HARNESS 里的视频工作台</p>
+        <h1 data-zh="从一句脚本，\n到一条成片。" data-en="From one script\nto a finished cut.">从一句脚本，<br>到一条成片。</h1>
+        <p class="lead" data-zh="把视频生成拆成可编排的镜头。写脚本、设首尾帧、生成多版、拖动排序、连播，再在本机导出。一个作品从草稿到交付，都留在同一条工作流里。" data-en="Turn video generation into an editable sequence of shots. Write scripts, set first and last frames, generate versions, reorder, play through, and export locally — all in one work.">把视频生成拆成可编排的镜头。写脚本、设首尾帧、生成多版、拖动排序、连播，再在本机导出。一个作品从草稿到交付，都留在同一条工作流里。</p>
+        <div class="actions">
+          <a class="btn primary" href="#install" data-zh="安装成片工坊" data-en="Install Cutdesk">安装成片工坊</a>
+          <a class="btn" href="https://github.com/chengyayu/dsh-cutdesk" data-zh="查看源代码" data-en="View source">查看源代码</a>
+        </div>
+        <p class="quick" data-zh="开源 · MIT · 无 npm 依赖 · 不需要构建" data-en="Open source · MIT · No npm dependencies · No build step">开源 · MIT · 无 npm 依赖 · 不需要构建</p>
+        <div class="signal" aria-label="能力摘要">
+          <span class="pill"><strong>2</strong>&nbsp;家服务商</span><span class="pill"><strong>7</strong>&nbsp;个视频模型</span><span class="pill"><strong>2–12</strong>&nbsp;段参考拆解</span><span class="pill">本机 ffmpeg 导出</span>
+        </div>
+      </div>
+      <figure class="hero-shot">
+        <img src="assets/workbench.webp" alt="成片工坊工作台：上方片段轨道、左侧脚本与参数页签、右侧成片预览" width="1452" height="1084" fetchpriority="high">
+        <figcaption class="shotcap" data-zh="真实工作台截图 · v0.19.6 · 片段轨道、页签编辑与实际成片信息" data-en="Real workbench · v0.19.6 · Clip strip, editor tabs and take metadata">真实工作台截图 · v0.19.6 · 片段轨道、页签编辑与实际成片信息</figcaption>
+      </figure>
+    </section>
+
+    <section class="section" id="features">
+      <div class="section-head">
+        <h2 data-zh="一条完整的创作流程。" data-en="One continuous creative workflow.">一条完整的创作流程。</h2>
+        <p class="section-intro" data-zh="不是在聊天框里等一个视频文件。每个镜头都是作品中的一个可编辑片段，脚本、画幅、首尾帧和生成版本都能单独调整。" data-en="Not a chat box waiting for one video file. Every shot stays editable inside a work: its script, framing, first and last frames, and generated versions can all change independently.">不是在聊天框里等一个视频文件。每个镜头都是作品中的一个可编辑片段，脚本、画幅、首尾帧和生成版本都能单独调整。</p>
+      </div>
+      <div class="features">
+        <article class="feature">
+          <div class="feature-symbol"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="3" stroke="currentColor" stroke-width="1.5"/><path d="M7 6v12m10-12v12M3 10h4m10 0h4M3 14h4m10 0h4" stroke="currentColor" stroke-width="1.5"/></svg><span data-zh="片段工作流" data-en="Shot workflow">片段工作流</span></div>
+          <h3 data-zh="每个镜头都能继续改" data-en="Every shot stays editable">每个镜头都能继续改</h3>
+          <p data-zh="作品由有序片段组成。单独写脚本、调整画面、生成多版；拖动镜头排序后，一键连播或导出。" data-en="A work is an ordered set of clips. Edit each script and frame, generate versions, reorder shots, then play or export the cut.">作品由有序片段组成。单独写脚本、调整画面、生成多版；拖动镜头排序后，一键连播或导出。</p>
+        </article>
+        <article class="feature">
+          <div class="feature-symbol"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 5.5h16v13H4zM8 5.5v13m8-13v13M4 9h4m8 0h4M4 15h4m8 0h4" stroke="currentColor" stroke-width="1.5"/><path d="m10 10 5 2-5 2z" fill="currentColor"/></svg><span data-zh="参考视频拆解" data-en="Reference breakdown">参考视频拆解</span></div>
+          <h3 data-zh="从素材长出分镜" data-en="Turn references into shots">从素材长出分镜</h3>
+          <p data-zh="导入参考视频、独立音轨和字幕，切成 2–12 段。镜头带关键帧、可复用脚本和对白，切点避开对白。" data-en="Import a reference, separate audio and subtitles, then split it into 2–12 shots with keyframes, reusable prompts and dialogue. Cuts avoid speech.">导入参考视频、独立音轨和字幕，切成 2–12 段。镜头带关键帧、可复用脚本和对白，切点避开对白。</p>
+        </article>
+        <article class="feature">
+          <div class="feature-symbol"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 4.5h14v15H5zM8 8h8m-8 4h5m-5 4h8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="m15.5 11.5 3 3m0-3-3 3" stroke="currentColor" stroke-width="1.5"/></svg><span data-zh="多模型与本机交付" data-en="Models and local delivery">多模型与本机交付</span></div>
+          <h3 data-zh="生成、管理、导出" data-en="Generate, manage, export">生成、管理、导出</h3>
+          <p data-zh="MiniMax 与阿里云百炼·万相可切换，按秒预估费用；版本留在本机，ffmpeg 负责连播后的本地拼接导出。" data-en="Switch between MiniMax and Bailian Wanxiang with per-second cost estimates. Keep takes locally and use ffmpeg to export the final sequence.">MiniMax 与阿里云百炼·万相可切换，按秒预估费用；版本留在本机，ffmpeg 负责连播后的本地拼接导出。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="flowTitle">
+      <div class="section-head"><h2 id="flowTitle" data-zh="三步，走完一条片。" data-en="Three steps to a finished cut.">三步，走完一条片。</h2></div>
+      <div class="flow">
+        <article class="step"><b>01</b><h3 data-zh="搭片段" data-en="Build the sequence">搭片段</h3><p data-zh="新建空白镜头，或从参考视频拆解后把镜头加入作品。" data-en="Create a blank shot or break down a reference and add its shots to a work.">新建空白镜头，或从参考视频拆解后把镜头加入作品。</p></article>
+        <article class="step"><b>02</b><h3 data-zh="写脚本并生成" data-en="Write and generate">写脚本并生成</h3><p data-zh="逐段设置脚本、画幅、首尾帧与模型；需要时反复生成不同版本。" data-en="Set each script, frame, first/last image and model; create alternate takes when needed.">逐段设置脚本、画幅、首尾帧与模型；需要时反复生成不同版本。</p></article>
+        <article class="step"><b>03</b><h3 data-zh="排序与交付" data-en="Order and deliver">排序与交付</h3><p data-zh="拖动排序、连播检查，再用本机 ffmpeg 导出一条成片。" data-en="Reorder, play the sequence, then export one finished video with local ffmpeg.">拖动排序、连播检查，再用本机 ffmpeg 导出一条成片。</p></article>
+      </div>
+    </section>
+
+    <section class="section" id="install">
+      <div class="install">
+        <div class="install-copy">
+          <p class="eyebrow" data-zh="几分钟开始" data-en="Ready in minutes">几分钟开始</p>
+          <h2 data-zh="装进 DSH，\n马上开工。" data-en="Install in DSH.\nStart creating.">装进 DSH，<br>马上开工。</h2>
+          <p data-zh="npm 包是预构建的，无依赖、无需构建。安装后重启 DSH；从侧边栏打开「成片工坊」，在右上角配置 API Key。" data-en="The npm package is prebuilt, dependency-free and needs no build. Restart DSH after installation, open Cutdesk from the sidebar, then add an API key in the panel.">npm 包是预构建的，无依赖、无需构建。安装后重启 DSH；从侧边栏打开「成片工坊」，在右上角配置 API Key。</p>
+          <div class="install-alt"><a href="https://github.com/chengyayu/dsh-cutdesk/blob/main/README.md#安装" data-zh="完整安装步骤" data-en="Full install guide">完整安装步骤</a><a href="https://github.com/chengyayu/dsh-cutdesk/releases/latest" data-zh="查看最新版本" data-en="Latest release">查看最新版本</a></div>
+        </div>
+        <div class="install-main">
+          <div class="install-profile" aria-label="选择 DSH profile"><button type="button" class="profile-choice is-on" data-profile="desktop" aria-pressed="true">Desktop</button><button type="button" class="profile-choice" data-profile="web" aria-pressed="false">Web</button></div>
+          <div class="command"><code id="command">dsh plugin --profile desktop add dsh-cutdesk</code><button class="copy" id="copy" type="button" data-zh="复制命令" data-en="Copy">复制命令</button></div>
+          <p class="install-note" data-zh="按你的 DSH profile 选择 Desktop 或 Web；也可在侧边栏「插件 → 添加插件 → 安装第三方插件」粘贴 dsh-cutdesk。" data-en="Choose the Desktop or Web profile you use. Or open Plugins → Add plugin → Install third-party plugin and enter dsh-cutdesk.">按你的 DSH profile 选择 Desktop 或 Web；也可在侧边栏「插件 → 添加插件 → 安装第三方插件」粘贴 dsh-cutdesk。</p>
+          <div class="requirements">
+            <div class="req"><b data-zh="运行环境" data-en="Runtime">运行环境</b><span data-zh="DeepSeek Harness 桌面版或 dsh web。" data-en="DeepSeek Harness Desktop or dsh web.">DeepSeek Harness 桌面版或 dsh web。</span></div>
+            <div class="req"><b data-zh="模型 API Key" data-en="Model API key">模型 API Key</b><span data-zh="MiniMax 或阿里云百炼·万相，任选一家。" data-en="MiniMax or Alibaba Cloud Bailian Wanxiang.">MiniMax 或阿里云百炼·万相，任选一家。</span></div>
+            <div class="req"><b data-zh="本机工具" data-en="Local tools">本机工具</b><span data-zh="ffmpeg / ffprobe 用于拆解、拼接和导出。" data-en="ffmpeg / ffprobe for breakdown, concatenation and export.">ffmpeg / ffprobe 用于拆解、拼接和导出。</span></div>
+          </div>
+          <div class="models" aria-label="支持的模型"><span class="model">MiniMax H3</span><span class="model">H3 Highspeed</span><span class="model">H3 Lite</span><span class="model">H3 Max</span><span class="model">万相 3.0</span><span class="model">3.0 Prime</span><span class="model">2.7</span></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot wrap">
+    <span data-zh="成片工坊 · 开源视频工作流 · MIT 许可" data-en="Cutdesk · Open video workflow · MIT licensed">成片工坊 · 开源视频工作流 · MIT 许可</span>
+    <div class="footlinks"><a href="https://github.com/chengyayu/dsh-cutdesk">GitHub</a><a href="https://github.com/chengyayu/dsh-cutdesk/discussions" data-zh="讨论与求助" data-en="Discussions">讨论与求助</a><a href="https://www.npmjs.com/package/dsh-cutdesk">npm</a></div>
+  </footer>
+  <script>
+    const langButton=document.getElementById('lang');
+    const command=document.getElementById('command');
+    let profile='desktop';
+    let lang='zh';
+    function setLang(next){lang=next;document.documentElement.lang=lang==='zh'?'zh-CN':'en';document.querySelectorAll('[data-zh][data-en]').forEach(node=>{node.innerHTML=node.dataset[lang].split(String.fromCharCode(92)+'n').join('<br>')});langButton.textContent=lang==='zh'?'EN':'中文';langButton.setAttribute('aria-label',lang==='zh'?'Switch to English':'切换到中文')}
+    langButton.addEventListener('click',()=>setLang(lang==='zh'?'en':'zh'));
+    document.querySelectorAll('.profile-choice').forEach(button=>button.addEventListener('click',()=>{profile=button.dataset.profile;command.textContent=`dsh plugin --profile ${profile} add dsh-cutdesk`;document.querySelectorAll('.profile-choice').forEach(item=>{const active=item===button;item.classList.toggle('is-on',active);item.setAttribute('aria-pressed',String(active))})}));
+    document.getElementById('copy').addEventListener('click',async()=>{const b=document.getElementById('copy');try{await navigator.clipboard.writeText(document.getElementById('command').textContent);b.textContent=lang==='zh'?'已复制':'Copied';setTimeout(()=>{b.textContent=lang==='zh'?'复制命令':'Copy'},1600)}catch{b.textContent=lang==='zh'?'请手动复制':'Copy manually'}});
+  </script>
+</body>
+</html>
