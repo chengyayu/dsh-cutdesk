@@ -5,15 +5,15 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#08110f">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-  <meta name="description" content="成片工坊（Cutdesk）：在 DeepSeek Harness 里把视频生成拆成可编排片段。写脚本、锁首尾帧、生成多版、连播与本地导出。">
+  <meta name="description" content="成片间（Cutroom）：在 DeepSeek Harness 里把视频生成拆成可编排片段。写脚本、锁首尾帧、生成多版、连播与本地导出。">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="成片工坊 · 把短视频做成一条顺手的流程">
+  <meta property="og:title" content="成片间 · 把短视频做成一条顺手的流程">
   <meta property="og:description" content="一个作品，多段镜头，多版成片。在 DeepSeek Harness 里写脚本、拆参考视频、生成、排序、连播和本地导出。">
-  <link rel="canonical" href="https://chengyayu.github.io/dsh-cutdesk/">
-  <meta property="og:image" content="https://chengyayu.github.io/dsh-cutdesk/assets/social-card.png">
+  <link rel="canonical" href="https://chengyayu.github.io/dsh-cutroom/">
+  <meta property="og:image" content="https://chengyayu.github.io/dsh-cutroom/assets/social-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <title>成片工坊 · DeepSeek Harness 视频创作工作台</title>
+  <title>成片间 · DeepSeek Harness 视频创作工作台</title>
   <style>
     :root{color-scheme:dark;--bg:#08110f;--panel:#0d1815;--panel2:#101d18;--ink:#f3eddf;--sub:#b0beb3;--dim:#809187;--line:#20332c;--line2:#304b3f;--amber:#f2b44b;--amber2:#ffd781;--green:#8bd6a8;--serif:"Songti SC","STSong","Noto Serif CJK SC","Source Han Serif SC",serif;--sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue","Microsoft YaHei",sans-serif;--mono:"SF Mono","SFMono-Regular",ui-monospace,Menlo,Consolas,monospace}
     *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:80px}body{margin:0;background:radial-gradient(900px 560px at 84% -10%,rgba(242,180,75,.09),transparent 68%),radial-gradient(820px 560px at 0% 82%,rgba(105,200,180,.05),transparent 68%),var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.7;-webkit-font-smoothing:antialiased}a{color:inherit}button{font:inherit;color:inherit}::selection{background:rgba(242,180,75,.3)}:focus-visible{outline:2px solid var(--amber);outline-offset:4px}.wrap{width:min(1160px,calc(100% - 64px));margin-inline:auto}.top{height:64px;display:flex;align-items:center;gap:24px;border-bottom:1px solid rgba(32,51,44,.7)}.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--serif);font-size:14px;font-weight:650;letter-spacing:.12em}.mark{position:relative;width:13px;height:13px;border:1px solid var(--amber);border-radius:50%}.mark:after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--amber)}.topnav{margin-left:auto;display:flex;align-items:center;gap:20px}.topnav a{text-decoration:none;color:var(--dim);font-size:12px}.topnav a:hover{color:var(--ink)}.lang{height:29px;padding:0 10px;border:1px solid var(--line2);border-radius:999px;background:transparent;color:var(--sub);font-size:10px;cursor:pointer}.hero{display:grid;grid-template-columns:minmax(0,.9fr) minmax(440px,1.1fr);gap:42px;align-items:center;padding:74px 0 62px}.hero-copy{max-width:480px}.eyebrow{margin:0 0 16px;color:var(--amber);font-family:var(--mono);font-size:10px;letter-spacing:.09em}.hero h1{margin:0;font-family:var(--serif);font-size:clamp(43px,5.3vw,70px);font-weight:600;line-height:1.14;letter-spacing:-.015em}.lead{max-width:450px;margin:20px 0 0;color:var(--sub);font-size:15px;line-height:1.95}.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}.btn{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 16px;border:1px solid var(--line2);border-radius:9px;background:transparent;text-decoration:none;color:var(--sub);font-size:12px;font-weight:550;transition:background .16s,border-color .16s,color .16s}.btn:hover{border-color:#52715f;color:var(--ink);background:rgba(255,255,255,.025)}.btn.primary{border-color:transparent;background:var(--amber);color:#231803;font-weight:700}.btn.primary:hover{background:var(--amber2)}.quick{margin-top:18px;color:var(--dim);font-size:11px}.hero-shot{position:relative}.hero-shot img{display:block;width:100%;height:auto;border:1px solid var(--line2);border-radius:13px;background:var(--panel);box-shadow:0 32px 90px -54px rgba(0,0,0,.95)}.shotcap{margin:9px 2px 0;color:var(--dim);font-size:10px}.signal{display:flex;flex-wrap:wrap;gap:9px;margin-top:22px}.pill{height:24px;display:inline-flex;align-items:center;padding:0 9px;border:1px solid var(--line);border-radius:999px;color:var(--dim);font-family:var(--mono);font-size:9px}.pill strong{color:var(--sub);font-weight:500}.section{padding:46px 0 52px}.section-head{display:flex;align-items:end;justify-content:space-between;gap:22px;margin-bottom:22px}.section h2{margin:0;font-family:var(--serif);font-size:clamp(30px,3vw,42px);font-weight:600;line-height:1.25}.section-intro{max-width:450px;margin:0;color:var(--dim);font-size:12px;line-height:1.85}.features{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.feature{min-height:178px;padding:19px 18px 20px;border-top:1px solid var(--line2);background:linear-gradient(180deg,rgba(16,29,24,.48),rgba(13,24,21,.17))}.feature-symbol{display:flex;align-items:center;gap:9px;color:var(--amber);font-size:11px}.feature-symbol svg{width:19px;height:19px}.feature h3{margin:14px 0 7px;font-family:var(--serif);font-size:20px;font-weight:600}.feature p{margin:0;color:var(--sub);font-size:12px;line-height:1.85}.flow{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-top:1px solid var(--line)}.step{padding:18px 18px 18px 0}.step+ .step{padding-left:20px;border-left:1px solid var(--line)}.step b{display:block;margin-bottom:7px;color:var(--amber);font-family:var(--mono);font-size:10px;font-weight:500}.step h3{margin:0 0 6px;font-family:var(--serif);font-size:18px;font-weight:600}.step p{margin:0;color:var(--dim);font-size:12px;line-height:1.8}.install{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:26px;align-items:start;padding:28px;border:1px solid var(--line2);border-radius:14px;background:linear-gradient(140deg,#101d18,#0b1512)}.install h2{font-size:32px}.install-profile{display:flex;gap:5px;margin:0 0 8px}.profile-choice{height:26px;padding:0 9px;border:1px solid var(--line);border-radius:6px;background:transparent;color:var(--dim);font-size:9px;cursor:pointer}.profile-choice:hover{color:var(--sub);border-color:var(--line2)}.profile-choice.is-on{border-color:color-mix(in srgb,var(--amber) 35%,var(--line));background:rgba(242,180,75,.08);color:var(--amber2)}.install-copy p{margin:11px 0 0;color:var(--sub);font-size:12px;line-height:1.9}.install-main{min-width:0}.command{display:flex;align-items:center;gap:12px;padding:12px 12px 12px 15px;border:1px solid #2a4035;border-radius:9px;background:#07100d}.command code{flex:1;min-width:0;overflow:auto;color:#e9e2d3;font-family:var(--mono);font-size:11px;white-space:nowrap}.copy{height:29px;padding:0 10px;border:1px solid var(--line2);border-radius:6px;background:var(--panel2);color:var(--sub);font-size:10px;cursor:pointer}.copy:hover{color:var(--ink);border-color:#52715f}.install-note{margin:9px 0 0;color:var(--dim);font-size:10px}.install-alt{display:flex;flex-wrap:wrap;gap:12px 20px;margin-top:17px}.install-alt a{color:var(--sub);font-size:11px;text-underline-offset:3px}.install-alt a:hover{color:var(--amber2)}.requirements{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}.req{padding:15px 16px;border:1px solid var(--line);border-radius:9px;background:rgba(13,24,21,.55)}.req b{display:block;margin-bottom:5px;color:var(--ink);font-size:11px}.req span{display:block;color:var(--dim);font-size:10.5px;line-height:1.7}.models{display:flex;flex-wrap:wrap;gap:7px;margin-top:16px}.model{padding:4px 8px;border:1px solid var(--line);border-radius:5px;color:var(--sub);font-size:10px}.foot{display:flex;justify-content:space-between;gap:20px;padding:22px 0 28px;border-top:1px solid var(--line);color:var(--dim);font-size:10px}.footlinks{display:flex;gap:15px}.foot a{color:var(--dim);text-decoration:none}.foot a:hover{color:var(--ink)}[hidden]{display:none!important}
@@ -24,11 +24,11 @@
 </head>
 <body>
   <header class="top wrap">
-    <a class="brand" href="#top" aria-label="成片工坊首页"><span class="mark" aria-hidden="true"></span>成片工坊</a>
+    <a class="brand" href="#top" aria-label="成片间首页"><span class="mark" aria-hidden="true"></span>成片间</a>
     <nav class="topnav" aria-label="主导航">
       <a href="#features" data-zh="能做什么" data-en="What it does">能做什么</a>
       <a href="#install" data-zh="安装" data-en="Install">安装</a>
-      <a href="https://github.com/chengyayu/dsh-cutdesk/discussions" data-zh="交流与求助" data-en="Help & discussions">交流与求助</a>
+      <a href="https://github.com/chengyayu/dsh-cutroom/discussions" data-zh="交流与求助" data-en="Help & discussions">交流与求助</a>
       <button class="lang" id="lang" type="button" aria-label="Switch to English">EN</button>
     </nav>
   </header>
@@ -40,8 +40,8 @@
         <h1 data-zh="从一句脚本，\n到一条成片。" data-en="From one script\nto a finished cut.">从一句脚本，<br>到一条成片。</h1>
         <p class="lead" data-zh="把视频生成拆成可编排的镜头。写脚本、设首尾帧、生成多版、拖动排序、连播，再在本机导出。一个作品从草稿到交付，都留在同一条工作流里。" data-en="Turn video generation into an editable sequence of shots. Write scripts, set first and last frames, generate versions, reorder, play through, and export locally — all in one work.">把视频生成拆成可编排的镜头。写脚本、设首尾帧、生成多版、拖动排序、连播，再在本机导出。一个作品从草稿到交付，都留在同一条工作流里。</p>
         <div class="actions">
-          <a class="btn primary" href="#install" data-zh="安装成片工坊" data-en="Install Cutdesk">安装成片工坊</a>
-          <a class="btn" href="https://github.com/chengyayu/dsh-cutdesk" data-zh="查看源代码" data-en="View source">查看源代码</a>
+          <a class="btn primary" href="#install" data-zh="安装成片间" data-en="Install Cutroom">安装成片间</a>
+          <a class="btn" href="https://github.com/chengyayu/dsh-cutroom" data-zh="查看源代码" data-en="View source">查看源代码</a>
         </div>
         <p class="quick" data-zh="开源 · MIT · 无 npm 依赖 · 不需要构建" data-en="Open source · MIT · No npm dependencies · No build step">开源 · MIT · 无 npm 依赖 · 不需要构建</p>
         <div class="signal" aria-label="能力摘要">
@@ -49,8 +49,8 @@
         </div>
       </div>
       <figure class="hero-shot">
-        <img src="assets/workbench.webp" alt="成片工坊工作台：上方片段轨道、左侧脚本与参数页签、右侧成片预览" width="1452" height="1084" fetchpriority="high">
-        <figcaption class="shotcap" data-zh="真实工作台截图 · v0.19.6 · 片段轨道、页签编辑与实际成片信息" data-en="Real workbench · v0.19.6 · Clip strip, editor tabs and take metadata">真实工作台截图 · v0.19.6 · 片段轨道、页签编辑与实际成片信息</figcaption>
+        <img src="assets/workbench.webp" alt="成片间工作台：上方片段轨道、左侧脚本与参数页签、右侧成片预览" width="1452" height="1084" fetchpriority="high">
+        <figcaption class="shotcap" data-zh="真实工作台截图 · v0.20.0 · 片段轨道、页签编辑与实际成片信息" data-en="Real workbench · v0.20.0 · Clip strip, editor tabs and take metadata">真实工作台截图 · v0.20.0 · 片段轨道、页签编辑与实际成片信息</figcaption>
       </figure>
     </section>
 
@@ -92,13 +92,13 @@
         <div class="install-copy">
           <p class="eyebrow" data-zh="几分钟开始" data-en="Ready in minutes">几分钟开始</p>
           <h2 data-zh="装进 DSH，\n马上开工。" data-en="Install in DSH.\nStart creating.">装进 DSH，<br>马上开工。</h2>
-          <p data-zh="npm 包是预构建的，无依赖、无需构建。安装后重启 DSH；从侧边栏打开「成片工坊」，在右上角配置 API Key。" data-en="The npm package is prebuilt, dependency-free and needs no build. Restart DSH after installation, open Cutdesk from the sidebar, then add an API key in the panel.">npm 包是预构建的，无依赖、无需构建。安装后重启 DSH；从侧边栏打开「成片工坊」，在右上角配置 API Key。</p>
-          <div class="install-alt"><a href="https://github.com/chengyayu/dsh-cutdesk/blob/main/README.md#安装" data-zh="完整安装步骤" data-en="Full install guide">完整安装步骤</a><a href="https://github.com/chengyayu/dsh-cutdesk/releases/latest" data-zh="查看最新版本" data-en="Latest release">查看最新版本</a></div>
+          <p data-zh="npm 包是预构建的，无依赖、无需构建。安装后重启 DSH；从侧边栏打开「成片间」，在右上角配置 API Key。" data-en="The npm package is prebuilt, dependency-free and needs no build. Restart DSH after installation, open Cutroom from the sidebar, then add an API key in the panel.">npm 包是预构建的，无依赖、无需构建。安装后重启 DSH；从侧边栏打开「成片间」，在右上角配置 API Key。</p>
+          <div class="install-alt"><a href="https://github.com/chengyayu/dsh-cutroom/blob/main/README.md#安装" data-zh="完整安装步骤" data-en="Full install guide">完整安装步骤</a><a href="https://github.com/chengyayu/dsh-cutroom/releases/latest" data-zh="查看最新版本" data-en="Latest release">查看最新版本</a></div>
         </div>
         <div class="install-main">
           <div class="install-profile" aria-label="选择 DSH profile"><button type="button" class="profile-choice is-on" data-profile="desktop" aria-pressed="true">Desktop</button><button type="button" class="profile-choice" data-profile="web" aria-pressed="false">Web</button></div>
-          <div class="command"><code id="command">dsh plugin --profile desktop add dsh-cutdesk</code><button class="copy" id="copy" type="button" data-zh="复制命令" data-en="Copy">复制命令</button></div>
-          <p class="install-note" data-zh="按你的 DSH profile 选择 Desktop 或 Web；也可在侧边栏「插件 → 添加插件 → 安装第三方插件」粘贴 dsh-cutdesk。" data-en="Choose the Desktop or Web profile you use. Or open Plugins → Add plugin → Install third-party plugin and enter dsh-cutdesk.">按你的 DSH profile 选择 Desktop 或 Web；也可在侧边栏「插件 → 添加插件 → 安装第三方插件」粘贴 dsh-cutdesk。</p>
+          <div class="command"><code id="command">dsh plugin --profile desktop add dsh-cutroom</code><button class="copy" id="copy" type="button" data-zh="复制命令" data-en="Copy">复制命令</button></div>
+          <p class="install-note" data-zh="按你的 DSH profile 选择 Desktop 或 Web；也可在侧边栏「插件 → 添加插件 → 安装第三方插件」粘贴 dsh-cutroom。" data-en="Choose the Desktop or Web profile you use. Or open Plugins → Add plugin → Install third-party plugin and enter dsh-cutroom.">按你的 DSH profile 选择 Desktop 或 Web；也可在侧边栏「插件 → 添加插件 → 安装第三方插件」粘贴 dsh-cutroom。</p>
           <div class="requirements">
             <div class="req"><b data-zh="运行环境" data-en="Runtime">运行环境</b><span data-zh="DeepSeek Harness 桌面版或 dsh web。" data-en="DeepSeek Harness Desktop or dsh web.">DeepSeek Harness 桌面版或 dsh web。</span></div>
             <div class="req"><b data-zh="模型 API Key" data-en="Model API key">模型 API Key</b><span data-zh="MiniMax 或阿里云百炼·万相，任选一家。" data-en="MiniMax or Alibaba Cloud Bailian Wanxiang.">MiniMax 或阿里云百炼·万相，任选一家。</span></div>
@@ -111,8 +111,8 @@
   </main>
 
   <footer class="foot wrap">
-    <span data-zh="成片工坊 · 开源视频工作流 · MIT 许可" data-en="Cutdesk · Open video workflow · MIT licensed">成片工坊 · 开源视频工作流 · MIT 许可</span>
-    <div class="footlinks"><a href="https://github.com/chengyayu/dsh-cutdesk">GitHub</a><a href="https://github.com/chengyayu/dsh-cutdesk/discussions" data-zh="讨论与求助" data-en="Discussions">讨论与求助</a><a href="https://www.npmjs.com/package/dsh-cutdesk">npm</a></div>
+    <span data-zh="成片间 · 开源视频工作流 · MIT 许可" data-en="Cutroom · Open video workflow · MIT licensed">成片间 · 开源视频工作流 · MIT 许可</span>
+    <div class="footlinks"><a href="https://github.com/chengyayu/dsh-cutroom">GitHub</a><a href="https://github.com/chengyayu/dsh-cutroom/discussions" data-zh="讨论与求助" data-en="Discussions">讨论与求助</a><a href="https://www.npmjs.com/package/dsh-cutroom">npm</a></div>
   </footer>
   <script>
     const langButton=document.getElementById('lang');
@@ -121,7 +121,7 @@
     let lang='zh';
     function setLang(next){lang=next;document.documentElement.lang=lang==='zh'?'zh-CN':'en';document.querySelectorAll('[data-zh][data-en]').forEach(node=>{node.innerHTML=node.dataset[lang].split(String.fromCharCode(92)+'n').join('<br>')});langButton.textContent=lang==='zh'?'EN':'中文';langButton.setAttribute('aria-label',lang==='zh'?'Switch to English':'切换到中文')}
     langButton.addEventListener('click',()=>setLang(lang==='zh'?'en':'zh'));
-    document.querySelectorAll('.profile-choice').forEach(button=>button.addEventListener('click',()=>{profile=button.dataset.profile;command.textContent=`dsh plugin --profile ${profile} add dsh-cutdesk`;document.querySelectorAll('.profile-choice').forEach(item=>{const active=item===button;item.classList.toggle('is-on',active);item.setAttribute('aria-pressed',String(active))})}));
+    document.querySelectorAll('.profile-choice').forEach(button=>button.addEventListener('click',()=>{profile=button.dataset.profile;command.textContent=`dsh plugin --profile ${profile} add dsh-cutroom`;document.querySelectorAll('.profile-choice').forEach(item=>{const active=item===button;item.classList.toggle('is-on',active);item.setAttribute('aria-pressed',String(active))})}));
     document.getElementById('copy').addEventListener('click',async()=>{const b=document.getElementById('copy');try{await navigator.clipboard.writeText(document.getElementById('command').textContent);b.textContent=lang==='zh'?'已复制':'Copied';setTimeout(()=>{b.textContent=lang==='zh'?'复制命令':'Copy'},1600)}catch{b.textContent=lang==='zh'?'请手动复制':'Copy manually'}});
   </script>
 </body>

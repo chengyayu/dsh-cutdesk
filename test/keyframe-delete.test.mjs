@@ -63,14 +63,14 @@ test('deleting a library keyframe removes its file and clears first/last-frame r
     }, { dataDir: dir })
 
     // 等 runtime.ready 读完 state：调用一次 state 路由即可。
-    const snapshot = await routes.get('/cutdesk/api/state').resource(
-      new Request('http://localhost/cutdesk/api/state'),
+    const snapshot = await routes.get('/cutroom/api/state').resource(
+      new Request('http://localhost/cutroom/api/state'),
     )
     const before = await snapshot.json()
     assert.equal(before.keyframes.length, 1)
     assert.equal(before.works[0].clips[0].lastFrameId, 'k1')
 
-    const removed = await deleteRequest(routes.get('/cutdesk/api/keyframe'), 'k1')
+    const removed = await deleteRequest(routes.get('/cutroom/api/keyframe'), 'k1')
     assert.equal(removed.status, 200)
     assert.equal(removed.ok, true)
 
@@ -82,7 +82,7 @@ test('deleting a library keyframe removes its file and clears first/last-frame r
     assert.equal(state.works[0].clips[0].lastFrameId, '')
     assert.equal(state.works[0].clips[0].lastFrameName, '')
 
-    const missing = await deleteRequest(routes.get('/cutdesk/api/keyframe'), 'k1')
+    const missing = await deleteRequest(routes.get('/cutroom/api/keyframe'), 'k1')
     assert.equal(missing.status, 404)
   } finally {
     for (const dispose of disposers.reverse()) {

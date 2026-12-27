@@ -1,5 +1,5 @@
 /**
- * 路由准入：每条 /cutdesk/* 都显式声明 DSH WebServer 的 required 准入。
+ * 路由准入：每条 /cutroom/* 都显式声明 DSH WebServer 的 required 准入。
  *
  * DSH 0.3 起，具名路由的 `auth: 'required'` 由 WebServer 在进入 handler / resource 前统一执行
  * Host/Origin 栅栏与浏览器凭据校验。这里不重测 DSH 自己的判断逻辑（那是
@@ -43,7 +43,7 @@ function boot(dir) {
 }
 
 test('every route explicitly asks DSH for required admission before handler or resource', async () => {
-  const dir = await mkdtemp(path.join(tmpdir(), 'cutdesk-access-'))
+  const dir = await mkdtemp(path.join(tmpdir(), 'cutroom-access-'))
   const { routes, dispose } = boot(dir)
   try {
     assert.ok(routes.size >= 10, `expected every route to be registered, got ${routes.size}`)
@@ -59,15 +59,15 @@ test('every route explicitly asks DSH for required admission before handler or r
 })
 
 test('the state resource returns the panel snapshot after WebServer admission', async () => {
-  const dir = await mkdtemp(path.join(tmpdir(), 'cutdesk-access-'))
+  const dir = await mkdtemp(path.join(tmpdir(), 'cutroom-access-'))
   const { routes, dispose } = boot(dir)
   try {
-    const state = routes.get('/cutdesk/api/state')
+    const state = routes.get('/cutroom/api/state')
     assert.equal(state.auth, 'required')
 
     // WebServer 只有在准入通过后才会调用 resource；resource 本身不应再重复认证，
     // 也不应依赖已被移除的 connection.requestRejection。
-    const response = await state.resource(new Request(`${ORIGIN}/cutdesk/api/state`))
+    const response = await state.resource(new Request(`${ORIGIN}/cutroom/api/state`))
     assert.equal(response.status, 200)
     const data = await response.json()
     assert.equal(data.ok, true)
@@ -80,10 +80,10 @@ test('the state resource returns the panel snapshot after WebServer admission', 
 })
 
 test('handler routes such as the media stream are not registered as anonymous', async () => {
-  const dir = await mkdtemp(path.join(tmpdir(), 'cutdesk-access-'))
+  const dir = await mkdtemp(path.join(tmpdir(), 'cutroom-access-'))
   const { routes, dispose } = boot(dir)
   try {
-    const media = routes.get('/cutdesk/media')
+    const media = routes.get('/cutroom/media')
     assert.equal(media.kind, 'prefix')
     assert.equal(media.auth, 'required')
     assert.equal(typeof media.handler, 'function')

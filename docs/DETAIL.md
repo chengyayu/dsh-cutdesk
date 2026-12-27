@@ -1,1 +1,1 @@
-![The Cutdesk panel: the work title with play and export on top, the clip strip in the middle, and the selected clip below — Script / Frame / Model tabs on the left, take and its versions on the right](preview.webp)
+![The Cutroom panel: the work title with play and export on top, the clip strip in the middle, and the selected clip below — Script / Frame / Model tabs on the left, take and its versions on the right](preview.webp)

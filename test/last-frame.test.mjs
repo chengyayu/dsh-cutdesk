@@ -155,8 +155,8 @@ test('last frame is sent as last_frame, saved on the clip, and reused for the ne
     assert.equal(finished.lastFrameId, submitted.lastFrameId)
 
     const readState = async () => {
-      const response = await routes.get('/cutdesk/api/state').resource(
-        new Request('http://localhost/cutdesk/api/state'),
+      const response = await routes.get('/cutroom/api/state').resource(
+        new Request('http://localhost/cutroom/api/state'),
       )
       return response.json()
     }
@@ -165,7 +165,7 @@ test('last frame is sent as last_frame, saved on the clip, and reused for the ne
     assert.equal(state.works.length, 1)
 
     // 片段选择尾帧 → 回落现将片段标成「这张首帧 + 这张尾帧」
-    const clipRoute = routes.get('/cutdesk/api/work/clip')
+    const clipRoute = routes.get('/cutroom/api/work/clip')
     const workId = state.works[0].id
     const added = await post(clipRoute, { workId, op: 'add', from: 'blank' })
     const clipId = added.clip.id
@@ -180,7 +180,7 @@ test('last frame is sent as last_frame, saved on the clip, and reused for the ne
     assert.equal(updated.clip.lastFrame.id, submitted.lastFrameId)
     assert.equal(updated.clip.lastFrameName, 'last.png')
 
-    const regenerated = await post(routes.get('/cutdesk/api/generate'), {
+    const regenerated = await post(routes.get('/cutroom/api/generate'), {
       prompt: '再生成一版，仍以这张图收尾',
       provider: 'minimax',
       model: 'MiniMax-H3',
@@ -212,7 +212,7 @@ test('last frame is sent as last_frame, saved on the clip, and reused for the ne
     )
     assert.equal(submits.length, before, '校验失败不能落到服务商请求')
 
-    const dashscope = await post(routes.get('/cutdesk/api/generate'), {
+    const dashscope = await post(routes.get('/cutroom/api/generate'), {
       prompt: '百炼不支持尾帧',
       provider: 'dashscope',
       model: 'wan3.0-video',

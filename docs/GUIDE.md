@@ -1,4 +1,4 @@
-# 成片工坊 · 使用手册
+# 成片间 · 使用手册
 
 README 只讲安装与快速上手；这里是完整细节：面板的交互、参考视频拆解、单价表、全部配置项、数据目录、HTTP 路由与已知限制。安装见 [README](../README.md)。
 
@@ -20,7 +20,7 @@ README 只讲安装与快速上手；这里是完整细节：面板的交互、�
 | 顶栏「作品列表」 | 卡片网格看全部作品（封面 / 片段数 / 成片进度 / 上次改动），点卡片回工作台，卡片上可重命名、删除 |
 | 顶栏「图库」 | 图库管理弹框：上传图片、单张删除、批量删除都在这一个入口里；数字是图库张数 |
 | 顶栏「保存作品」 | 立刻落盘作品标题与片段改动，⌘S / Ctrl+S 同效；左侧常驻「未保存 / 已保存 · 时间」 |
-| 左侧栏「成片工坊」 | 作品工作台：作品标题与播放/导出；片段轨道（增删、排序）；片段编辑（标题、脚本、时长、比例、清晰度、首帧、尾帧、模型折叠行）；成片预览、版本切换、复制路径与下载；片段编辑区有「生成视频 / 保存片段」 |
+| 左侧栏「成片间」 | 作品工作台：作品标题与播放/导出；片段轨道（增删、排序）；片段编辑（标题、脚本、时长、比例、清晰度、首帧、尾帧、模型折叠行）；成片预览、版本切换、复制路径与下载；片段编辑区有「生成视频 / 保存片段」 |
 | 片段轨道「添加片段」 | 三条来路：空白片段 / 从参考视频拆解 / 从成片库挑一条 |
 | 面板「参考视频 → 片段」 | 可一次导入视频分段 + 独立音轨 + 字幕，合成后按镜头切成 2–12 段：每段有关键帧、可复用的拍摄脚本和台词（来自字幕/转写），并可做一次整体分析；一段「加入作品」或「全部加入」就成为作品里的片段 |
 | 面板「成片库」 | 每一版成片都在这里：可以加入作品成为片段，也可以下载；拼接成片带「拼接」标签 |
@@ -198,7 +198,7 @@ transcribeCommand: >-
 
 ## 数据目录
 
-默认 `~/.dsh/cutdesk/`（0.18 从旧的 `~/.dsh/text2video/` 自动搬过来）：
+默认 `~/.dsh/cutroom/`（0.20 从上一代 `~/.dsh/cutdesk/` 自动搬过来；更早的 `~/.dsh/text2video/` 也会按顺序迁移）：
 
 ```
 state.json    # 服务商/模型/参数 + 作品与片段（works）+ 最近 40 条成片历史（含标题、预估费用）+ 关键帧索引 + 拆解记录
@@ -217,8 +217,8 @@ breakdowns/   # 每次拆解的关键帧 shot-N.jpg 与懒切片段 clip-N.mp4
 在 `cordis.patch.yml` 的插件行里改（默认值见 `index.js` 顶部的 `DEFAULTS`）：
 
 ```yaml
-- id: cutdesk
-  name: 'dsh-cutdesk'
+- id: cutroom
+  name: 'dsh-cutroom'
   config:
     provider: minimax
     # 默认模型（面板里选过会写进 state.json 覆盖它）
@@ -249,29 +249,29 @@ breakdowns/   # 每次拆解的关键帧 shot-N.jpg 与懒切片段 clip-N.mp4
 ## HTTP 路由（面板用）
 
 ```
-GET  /cutdesk/api/state            面板状态：服务商、模型目录与单价、Key 状态、任务、历史、作品、拆解
-GET  /cutdesk/api/job?id=<jobId>   单个任务
-POST /cutdesk/api/work             新建作品（空 body）或改名（id + title）
-DEL  /cutdesk/api/work?id=         删除作品（成片文件与历史保留）
-POST /cutdesk/api/work/clip        片段操作：op=add（blank/shot/take）/ update / remove / move / take
-POST /cutdesk/api/generate         提交生成（可带 title / provider / model / workId / clipId，title 只存本机）
-POST /cutdesk/api/merge            按顺序拼接（ids 数组 + 可选 name / workId，落成标题与作品导出记录）
-POST /cutdesk/api/regenerate       以历史成片为底稿再出一条（脚本/工具用；title/prompt/inputs 都可传，面板不再直接触发）
-POST /cutdesk/api/title            给成片起/改标题（id + title，空串表示去掉；面板改标题走 work/clip，这里是工具与脚本用的入口）
-DEL  /cutdesk/api/take?id=         删除一版成片（mp4、末帧缓存、历史与作品引用一起清；当前版本退回最新一版）
-POST /cutdesk/api/key              保存 Key（走凭据库）
-DEL  /cutdesk/api/key?provider=    删除已存 Key
-POST /cutdesk/api/settings         记住服务商、模型与参数
-POST /cutdesk/api/breakdown        单文件导入（原始字节；query: name/segments/analyze/overview/language/brief）
-POST /cutdesk/api/breakdown?draft=1&kind=video|audio|subtitle&name=   多文件导入：第一个文件建草稿
-POST /cutdesk/api/breakdown?id=&kind=&name=                            后续文件挂到同一草稿
-POST /cutdesk/api/breakdown/start  用草稿的来源合成并开始（id + segments/analyze/overview/language/brief）
-POST /cutdesk/api/breakdown/retry  重试一条拆解（id；沿用记录的段数与分析开关）
-POST /cutdesk/api/breakdown/use    把某段关键帧收进首帧库（id + index），返回该段标题/脚本
-DEL  /cutdesk/api/breakdown?id=    删除拆解记录及其源视频副本、关键帧、导出片段
-GET  /cutdesk/breakdown/<id>/frame/<index>.jpg   关键帧缩略图
-GET  /cutdesk/breakdown/<id>/clip/<index>.mp4    懒切片段（首次访问时本地重编码，支持 Range）
-GET  /cutdesk/media/<file>.mp4     成片流式播放，支持 Range
+GET  /cutroom/api/state            面板状态：服务商、模型目录与单价、Key 状态、任务、历史、作品、拆解
+GET  /cutroom/api/job?id=<jobId>   单个任务
+POST /cutroom/api/work             新建作品（空 body）或改名（id + title）
+DEL  /cutroom/api/work?id=         删除作品（成片文件与历史保留）
+POST /cutroom/api/work/clip        片段操作：op=add（blank/shot/take）/ update / remove / move / take
+POST /cutroom/api/generate         提交生成（可带 title / provider / model / workId / clipId，title 只存本机）
+POST /cutroom/api/merge            按顺序拼接（ids 数组 + 可选 name / workId，落成标题与作品导出记录）
+POST /cutroom/api/regenerate       以历史成片为底稿再出一条（脚本/工具用；title/prompt/inputs 都可传，面板不再直接触发）
+POST /cutroom/api/title            给成片起/改标题（id + title，空串表示去掉；面板改标题走 work/clip，这里是工具与脚本用的入口）
+DEL  /cutroom/api/take?id=         删除一版成片（mp4、末帧缓存、历史与作品引用一起清；当前版本退回最新一版）
+POST /cutroom/api/key              保存 Key（走凭据库）
+DEL  /cutroom/api/key?provider=    删除已存 Key
+POST /cutroom/api/settings         记住服务商、模型与参数
+POST /cutroom/api/breakdown        单文件导入（原始字节；query: name/segments/analyze/overview/language/brief）
+POST /cutroom/api/breakdown?draft=1&kind=video|audio|subtitle&name=   多文件导入：第一个文件建草稿
+POST /cutroom/api/breakdown?id=&kind=&name=                            后续文件挂到同一草稿
+POST /cutroom/api/breakdown/start  用草稿的来源合成并开始（id + segments/analyze/overview/language/brief）
+POST /cutroom/api/breakdown/retry  重试一条拆解（id；沿用记录的段数与分析开关）
+POST /cutroom/api/breakdown/use    把某段关键帧收进首帧库（id + index），返回该段标题/脚本
+DEL  /cutroom/api/breakdown?id=    删除拆解记录及其源视频副本、关键帧、导出片段
+GET  /cutroom/breakdown/<id>/frame/<index>.jpg   关键帧缩略图
+GET  /cutroom/breakdown/<id>/clip/<index>.mp4    懒切片段（首次访问时本地重编码，支持 Range）
+GET  /cutroom/media/<file>.mp4     成片流式播放，支持 Range
 ```
 
 **访问检查**：上面的路由没有一条是公开的。每条路由注册都显式声明 `auth: 'required'`，
@@ -283,9 +283,9 @@ DSH 0.3 已移除 `connection.requestRejection`，不要在路由里手动调用
 
 ## 版本号
 
-面板顶栏显示插件版本（形如 `v0.19.7`），数值来自本插件 `package.json` 的 `version`，
-由 Host 在 `/cutdesk/api/state` 里返回，界面不另存常量，发版后自动跟着走。
-鼠标悬停可以看到完整的「成片工坊 0.19.7」。
+面板顶栏显示插件版本（形如 `v0.20.0`），数值来自本插件 `package.json` 的 `version`，
+由 Host 在 `/cutroom/api/state` 里返回，界面不另存常量，发版后自动跟着走。
+鼠标悬停可以看到完整的「成片间 0.20.0」。
 
 ## 开发自测
 

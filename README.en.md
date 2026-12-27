@@ -1,21 +1,21 @@
-# Cutdesk
+# Cutroom
 
-[![test](https://github.com/chengyayu/dsh-cutdesk/actions/workflows/test.yml/badge.svg)](https://github.com/chengyayu/dsh-cutdesk/actions/workflows/test.yml)
+[![test](https://github.com/chengyayu/dsh-cutroom/actions/workflows/test.yml/badge.svg)](https://github.com/chengyayu/dsh-cutroom/actions/workflows/test.yml)
 [![license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Website](https://img.shields.io/badge/website-Cutdesk-green.svg)](https://chengyayu.github.io/dsh-cutdesk/)
+[![Website](https://img.shields.io/badge/website-Cutroom-green.svg)](https://chengyayu.github.io/dsh-cutroom/)
 
 [中文](README.md) | **English**
 
 One line in, a short video out. A **work** is an ordered list of **clips**; each clip has its own title, script, first frame (and optional last frame) and parameters, plus one or more AI takes. The sidebar panel opens straight into the workbench — works play back in sequence and export as a single file.
 
-**[Open the Cutdesk page](https://chengyayu.github.io/dsh-cutdesk/)** · [Install now](#option-1-install-from-npm-recommended) · [Discussions and help](https://github.com/chengyayu/dsh-cutdesk/discussions)
+**[Open the Cutroom page](https://chengyayu.github.io/dsh-cutroom/)** · [Install now](#option-1-install-from-npm-recommended) · [Discussions and help](https://github.com/chengyayu/dsh-cutroom/discussions)
 
 - Two providers, seven models: MiniMax (H3 / Highspeed / Lite / Max) and Alibaba Cloud Bailian · Wanxiang (3.0 / 3.0 Prime / 2.7), switched in the panel and priced per second
 - First frame + last frame pin the opening and ending shots (MiniMax H3 family); portrait images / 9:16 get a portrait preview frame and clip thumbnail, while works-list covers always sit in a 16:9 frame (portrait sources are shown whole in the middle, with a blurred copy of the same image filling the sides)
 - A reference video imports together with a separate audio track and subtitles, splits into 2–12 shots, and each shot carries a keyframe, a title, a reusable shot script and its dialogue; cuts avoid speech
 - Agent tools for generating, checking, concatenating and breaking down — sharing one set of logic with the panel
 
-![The Cutdesk panel: the work title with play and export on top, the clip strip in the middle, and the selected clip below with Script / Frame / Model tabs on the left and takes on the right](docs/preview.webp)
+![The Cutroom panel: the work title with play and export on top, the clip strip in the middle, and the selected clip below with Script / Frame / Model tabs on the left and takes on the right](docs/preview.webp)
 
 ## Install
 
@@ -29,12 +29,12 @@ One line in, a short video out. A **work** is an ordered list of **clips**; each
 ### Option 1: install from npm (recommended)
 
 ```bash
-dsh plugin --profile desktop add dsh-cutdesk
+dsh plugin --profile desktop add dsh-cutroom
 ```
 
-For a Web profile, replace `desktop` with `web`. You can also paste `dsh-cutdesk` into **Plugins → Add plugin → Install third-party plugin** in the sidebar.
+For a Web profile, replace `desktop` with `web`. You can also paste `dsh-cutroom` into **Plugins → Add plugin → Install third-party plugin** in the sidebar.
 
-npm serves a prebuilt package, so there is no source build and no build-approval wait; upgrading means installing the new version. The plugin row is enabled by default — the 「成片工坊」 entry appears in the sidebar and `generate_video` shows up among a new session's tools. Restart DSH if it does not take effect.
+npm serves a prebuilt package, so there is no source build and no build-approval wait; upgrading means installing the new version. The plugin row is enabled by default — the 「成片间」 entry appears in the sidebar and `generate_video` shows up among a new session's tools. Restart DSH if it does not take effect.
 
 ### Option 2: install the Git repository
 
@@ -42,10 +42,10 @@ npm serves a prebuilt package, so there is no source build and no build-approval
 2. Paste the repository URL:
 
    ```
-   https://github.com/chengyayu/dsh-cutdesk
+   https://github.com/chengyayu/dsh-cutroom
    ```
 
-3. Install. The plugin row is enabled by default — the 「成片工坊」 entry appears in the sidebar and `generate_video` shows up among a new session's tools. Restart DSH if it does not take effect.
+3. Install. The plugin row is enabled by default — the 「成片间」 entry appears in the sidebar and `generate_video` shows up among a new session's tools. Restart DSH if it does not take effect.
 
 Fetching from GitHub needs access to github.com; the first install takes about three minutes, so wait for `Done` in the log before checking the plugin row.
 
@@ -54,10 +54,14 @@ This installs a copy of the repository, so upgrading means removing it in the pl
 ### Option 3: local directory (to change code, or upgrade with `git pull`)
 
 ```bash
-git clone https://github.com/chengyayu/dsh-cutdesk.git ~/dsh-plugins/dsh-cutdesk
+git clone https://github.com/chengyayu/dsh-cutroom.git ~/dsh-plugins/dsh-cutroom
 ```
 
-Then open **Add plugin** again and paste the directory's **absolute path** (for example `/Users/you/dsh-plugins/dsh-cutdesk`). DSH links this directory instead of copying it, so code changes or `git pull` take effect after a DSH restart.
+Then open **Add plugin** again and paste the directory's **absolute path** (for example `/Users/you/dsh-plugins/dsh-cutroom`). DSH links this directory instead of copying it, so code changes or `git pull` take effect after a DSH restart.
+
+### Upgrading from the old package (dsh-cutdesk → dsh-cutroom)
+
+If you installed the previous `dsh-cutdesk`: remove it on the plugins page, then install `dsh-cutroom` using one of the options above. On first start, `~/.dsh/cutdesk/` moves to `~/.dsh/cutroom/`, and even older `~/.dsh/text2video/` data migrates in order — works and takes stay intact. The old package will only keep a deprecation notice and receive no new features.
 
 ### Configure keys
 
@@ -70,13 +74,13 @@ DASHSCOPE_API_KEY=...
 
 ### Uninstall
 
-Disable or remove 「成片工坊」 on the plugins page; finished videos and `state.json` under `~/.dsh/cutdesk/` are kept.
+Disable or remove 「成片间」 on the plugins page; finished videos and `state.json` under `~/.dsh/cutroom/` are kept.
 
-Since 0.18 the package was renamed from `text2video` to `dsh-cutdesk` and the data directory follows: the first start moves `~/.dsh/text2video/` to `~/.dsh/cutdesk/`, so existing works and takes are not lost.
+Since 0.20 the project is named **Cutroom**: the npm package changed from `dsh-cutdesk` to `dsh-cutroom`, and the data directory from `~/.dsh/cutdesk/` to `~/.dsh/cutroom/`. The first start migrates the previous directory automatically; even older `~/.dsh/text2video/` data migrates in order, so existing works and takes are not lost.
 
 ## Quick start
 
-1. Open the workbench from 「成片工坊」 in the sidebar — one work already exists, no need to create one
+1. Open the workbench from 「成片间」 in the sidebar — one work already exists, no need to create one
 2. On the clip strip, 「添加片段」 → blank clip, then write a title and a script on the 「正文」 (Script) tab; focus the script field and 「放大编辑」 (Expand) appears in its top-right corner to open a large editor
 3. Switch to the 「画面」 (Frame) tab to set ratio, duration and resolution; the 「模型」 (Model) tab switches provider and model
 4. Click the generate icon at the right end of the 「片段编辑」 (Clip editor) header (hover says 「生成视频」; the delete / save icons sit next to it, and the estimated cost lives in the 「模型」 (Model) tab summary). The finished take becomes this clip's latest version; repeat step 2 for further clips
@@ -86,7 +90,7 @@ Since 0.18 the package was renamed from `text2video` to `dsh-cutdesk` and the da
 
 | Entry | What it does |
 |---|---|
-| 「成片工坊」 | The workbench: work header (title, total duration, play, export), the clip strip, and the clip editor (three tabs on the left — Script / Frame / Model — with takes and versions on the right) |
+| 「成片间」 | The workbench: work header (title, total duration, play, export), the clip strip, and the clip editor (three tabs on the left — Script / Frame / Model — with takes and versions on the right) |
 | 「添加片段」 | Three sources: blank clip / breakdown of a reference video / the take library |
 | 「参考视频 → 片段」 | Imports video parts + audio track + subtitles, splits into 2–12 shots, adds them one by one or all at once |
 | 「作品列表」 · 「保存作品」 | Card view of every work; ⌘S / Ctrl+S saves immediately (it also autosaves) |

@@ -1,23 +1,23 @@
-# dsh-cutdesk（成片工坊）推广入口研究
+# dsh-cutroom（成片间）推广入口研究
 
 研究日期：2026-12-27
 
-目标：找出能让合适用户发现并安装 dsh-cutdesk 的真实入口与操作路径。研究只使用 DSH、npm、GitHub 官方材料和当前仓库内容；没有发布、提交、联系任何人。
+目标：找出能让合适用户发现并安装 dsh-cutroom 的真实入口与操作路径。研究只使用 DSH、npm、GitHub 官方材料和当前仓库内容；没有发布、提交、联系任何人。
 
 ## 结论摘要
 
 1. **先把已有的 npm 与 GitHub 入口做完整**：当前 `package.json` 已有 `dsh-plugin`、`video`、`short-video` 等关键词、仓库链接和描述；README 已提供 npm CLI、插件面板与 GitHub 仓库安装方式。确保 npm 版本与 README/截图同步，并用更贴近 DSH 插件用户的搜索词完善关键词，是可由包维护者直接操作的低成本渠道。
 2. **GitHub 仓库元数据是直接可控的发现入口**：添加精准 topics、配置社交预览、保持 README 首屏包含功能、安装命令与兼容前提。topics 可参与 GitHub topic 搜索；社交预览改善分享链接展示。
 3. **DSH 内置插件市场是最贴近目标用户的入口，但没有查到官方公开的第三方插件提交表单或收录指南**。官方代码/文档证明 DSH 支持插件市场与市场索引机制；要进入 DSH 官方默认市场，应先由插件作者向 DSH 官方维护团队询问收录流程，或提出有证据的仓库 PR/Discussion。不要把“支持自定义/可配置市场索引”误写成“官方市场开放自助提交”。
-4. **GitHub Marketplace 不适合此项目现状**：官方 Marketplace 面向 GitHub App / OAuth App 等集成应用，要求其产品和集成满足 listing 条件；dsh-cutdesk 是 DSH 插件/npm 包，不能仅凭是开源 GitHub 仓库就提交成 Marketplace listing。
+4. **GitHub Marketplace 不适合此项目现状**：官方 Marketplace 面向 GitHub App / OAuth App 等集成应用，要求其产品和集成满足 listing 条件；dsh-cutroom 是 DSH 插件/npm 包，不能仅凭是开源 GitHub 仓库就提交成 Marketplace listing。
 5. 官方文档没有提供面向普通 DSH 插件的官方推广帖渠道或允许代发的机制。面向社区的发帖属于维护者自行发布；在 DSH 官方社区发帖前，应确认社区规则和版块适用性。研究期间没有发帖。
 
 ## 当前项目的可推广基础
 
 仓库当前信息（本地项目文件）：
 
-- `package.json` 的包名为 `dsh-cutdesk`，描述涵盖作品/片段工作流、参考视频拆分、多个视频服务商与工具；仓库地址是 `https://github.com/chengyayu/dsh-cutdesk`。
-- 已有 keywords：`dsh-plugin`、`deepseek-harness`、`cutdesk`、`video`、`ai-video`、`video-generation`、`video-workflow`、`short-video`、`storyboard`、`text-to-video`、`minimax`、`dashscope`、`ffmpeg`、`ai-agent`。
+- `package.json` 的包名为 `dsh-cutroom`，描述涵盖作品/片段工作流、参考视频拆分、多个视频服务商与工具；仓库地址是 `https://github.com/chengyayu/dsh-cutroom`。
+- 已有 keywords：`dsh-plugin`、`deepseek-harness`、`cutroom`、`video`、`ai-video`、`video-generation`、`video-workflow`、`short-video`、`storyboard`、`text-to-video`、`minimax`、`dashscope`、`ffmpeg`、`ai-agent`。
 - README 提供 Desktop / Web profile CLI 命令，也可在 DSH 插件面板安装第三方插件或从 GitHub 安装；列出 DSH、ffmpeg 与 API Key 前提。
 - README 有中文和英文入口、测试状态 badge、MIT license 与界面预览，并链接独立介绍页和 GitHub Discussions。npm 首页与 package metadata 已指向 GitHub Pages 介绍页。
 
@@ -32,7 +32,7 @@
 | P1 | DSH 内置插件市场 | DSH 官方有用户插件市场指南及插件市场/索引实现：[用户指南](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/user/guide/plugin-market.md)、[市场 bundle](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/experimental/plugin-market-bundle/README.md)、[plugin market 包说明](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/boot/plugin-market/README.md)、[market index util](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/util/plugin-market-index/README.md)。但在这些官方来源中未找到公开的第三方插件上架表单、固定提交仓库或收录 SLA。 | 若目标是 DSH 默认/官方市场，需 DSH 市场维护团队接受收录，或维护者认可并合入相关仓库变更；具体流程、审核条件和是否存在统一官方索引尚待确认。 | 这是对 DSH 用户最直接的发现路径，应优先向官方维护者确认：是否接受第三方条目、提交仓库/格式、需要哪些安全/兼容性材料。只提供插件市场索引格式或自托管市场可能便于用户添加，但不会自动让所有 DSH 用户看到插件。 |
 | P1 | DSH 官方 GitHub Discussions / 官方仓库入口 | DSH 官方仓库提供 Discussions，可用于围绕产品/项目交流；插件作者可在适合的分类发布介绍或询问市场收录流程。官方入口：[DSH Discussions](https://github.com/deepseek-ai/deepseek-harness/discussions)、[GitHub Discussions 说明](https://docs.github.com/en/discussions/collaborating-with-your-community-using-discussions/about-discussions)。也可先看 DSH issue/PR 模板和讨论分类。 | 用户需有官方仓库可发起 Discussion 的权限（仓库可能关闭或限制发帖）；遵守社区规则。向维护者提出收录/改文档 PR 需要通过项目贡献流程。 | 先确认类别允许项目展示，再发布简短、可验证的用途与安装说明；避免重复发帖。官方仓库不是产品推广目录，是否允许推广未由文档明确保证。研究中没有提交。 |
 | P2 | GitHub Release | GitHub 官方支持仓库维护者创建 releases 并关联 tag/说明：[管理 Releases](https://docs.github.com/en/repositories/releasing-projects-on-github/managing-releases-in-a-repository)、[Releases 概述](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases)。 | 仓库维护者权限；发布内容必须对应实际版本。 | 每个对用户有意义的版本提供简短中文/英文变更、兼容 DSH 版本、安装/升级说明，并链接 npm 包。Release 通知关注者并留下版本历史，但它不是面向陌生用户的官方目录。 |
-| 不建议 | GitHub Marketplace | GitHub 的 Marketplace listing 文档针对 GitHub Marketplace 应用：[上架概览](https://docs.github.com/en/apps/github-marketplace/listing-an-app-on-github-marketplace)、[listing 要求](https://docs.github.com/en/apps/github-marketplace/creating-apps-for-github-marketplace/requirements-for-listing-an-app)。 | 需要符合 GitHub App/OAuth App 等应用类型和官方上架要求，并由应用 owner 提交审核。 | dsh-cutdesk 当前是 DSH 插件/npm 包，不是 GitHub 集成应用。没有证据表明普通 DSH 插件可直接在此列出；不应投入申请，除非产品形态以后改变并满足要求。 |
+| 不建议 | GitHub Marketplace | GitHub 的 Marketplace listing 文档针对 GitHub Marketplace 应用：[上架概览](https://docs.github.com/en/apps/github-marketplace/listing-an-app-on-github-marketplace)、[listing 要求](https://docs.github.com/en/apps/github-marketplace/creating-apps-for-github-marketplace/requirements-for-listing-an-app)。 | 需要符合 GitHub App/OAuth App 等应用类型和官方上架要求，并由应用 owner 提交审核。 | dsh-cutroom 当前是 DSH 插件/npm 包，不是 GitHub 集成应用。没有证据表明普通 DSH 插件可直接在此列出；不应投入申请，除非产品形态以后改变并满足要求。 |
 | 需自行评估 | 社区/社交媒体发帖 | 官方一手资料能确认 GitHub Discussions、GitHub Releases 等产品功能，但没有找到 DSH 官方维护者授权的推广代发/发布日历。 | 账号所有者授权；目标社区规则允许；作者自己准备内容并承担维护回复。联系维护者需要明确授权。 | 可以由项目维护者自行在相关社区发布有实用内容的 demo/教程，链接回 README。此渠道的覆盖人群、规则与效果未由官方来源确认，不把它计作可保证入口。 |
 
 ## 优先行动建议
@@ -61,7 +61,7 @@
 
 ## 未证实事项与边界
 
-- 没有确认 DSH 官方默认市场当前是否已经收录 `dsh-cutdesk`；本研究未读取一个经过验证的在线市场目录快照。
+- 没有确认 DSH 官方默认市场当前是否已经收录 `dsh-cutroom`；本研究未读取一个经过验证的在线市场目录快照。
 - 没有找到 DSH 官方针对第三方插件发布到默认市场的公开提交流程、审核标准或承诺时间；官方市场实现/索引存在，不等于第三方可以自行改默认市场。
 - npm `latest` 已由维护者核验；本轮 metadata 变更准备随 `0.19.7` 发布。线上 JSON 包信息可访问；本报告不记录下载量或搜索排名，也不推断关键词带来的流量增长。
 - GitHub topics 有助于 GitHub 内发现，但不能保证外部搜索引擎排名或安装转化。

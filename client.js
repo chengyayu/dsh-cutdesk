@@ -1,20 +1,21 @@
 window.__ModuleLoader__.load({
-  id: 'dsh-cutdesk',
+  id: 'dsh-cutroom',
   factory(require) {
     const React = require('react')
     const h = React.createElement
     const { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } = React
 
-    const API = '/cutdesk/api'
-    const NS = 'cutdesk'
+    const API = '/cutroom/api'
+    const NS = 'cutroom'
     // 创作区草稿只存在本机浏览器里：它是「还没生成」的输入，不是成片数据。
-    const WORK_KEY = 'cutdesk:work:v1'
+    const WORK_KEY = 'cutroom:work:v1'
     /** 包名改之前草稿 id 存在旧 key 里：读到就沿用，下一次写入自然落到新 key。 */
-    const LEGACY_WORK_KEY = 'text2video:work:v1'
+    // 0.20 更名前的浏览器选中作品：cutdesk 是上一代包名，text2video 是更早的包名。
+    const LEGACY_WORK_KEYS = ['cutdesk:work:v1', 'text2video:work:v1']
 
     const DICT_ZH = {
       versionLabel: '版本',
-      title: '成片工坊',
+      title: '成片间',
       promptLabel: '脚本',
       titleLabel: '标题',
       sectionScript: '标题与脚本',
@@ -131,7 +132,7 @@ window.__ModuleLoader__.load({
       loadFailed: '读取面板状态失败',
       needRestartTitle: '面板已更新，Host 还是旧版本',
       needRestartHint: '这次改动同时更新了面板和 Host。重启 DSH 后再打开本面板，作品与片段才会出现。',
-      apiNotReady: '接口没有响应：如果刚更新过插件，请重启 DSH 或重新加载 dsh-cutdesk 后再试。',
+      apiNotReady: '接口没有响应：如果刚更新过插件，请重启 DSH 或重新加载 dsh-cutroom 后再试。',
       httpFailed: '请求失败',
       providerMinimax: 'MiniMax',
       providerDashscope: '阿里云百炼',
@@ -297,7 +298,7 @@ window.__ModuleLoader__.load({
 
     const DICT_EN = {
       versionLabel: 'Version',
-      title: 'Cutdesk',
+      title: 'Cutroom',
       promptLabel: 'Script',
       titleLabel: 'Title',
       sectionScript: 'Title & script',
@@ -414,7 +415,7 @@ window.__ModuleLoader__.load({
       loadFailed: 'Could not load the panel state',
       needRestartTitle: 'The panel is newer than the Host',
       needRestartHint: 'This change updated both the panel and the Host. Restart DSH, then reopen this panel to see works and clips.',
-      apiNotReady: 'The plugin API is not responding. If you just updated the plugin, restart DSH or reload dsh-cutdesk and try again.',
+      apiNotReady: 'The plugin API is not responding. If you just updated the plugin, restart DSH or reload dsh-cutroom and try again.',
       httpFailed: 'Request failed',
       providerMinimax: 'MiniMax',
       providerDashscope: 'Alibaba Cloud Bailian',
@@ -600,7 +601,7 @@ window.__ModuleLoader__.load({
 }
 .t2v-root *{box-sizing:border-box}
 .t2v-shell{max-width:1180px;margin:0 auto;padding:22px 28px 40px}
-/* 顶栏只留「成片工坊」+ 版本 + Key：作品才是页面主体。 */
+/* 顶栏只留「成片间」+ 版本 + Key：作品才是页面主体。 */
 .t2v-brand{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:16px;min-height:30px}
 .t2v-brand-id{display:flex;align-items:baseline;gap:8px;min-width:0}
 .t2v-brand h1{margin:0;font-size:13px;font-weight:650;letter-spacing:.01em;color:var(--t2v-muted)}
@@ -1045,7 +1046,7 @@ button.t2v-gallery-thumb:hover,.t2v-gallery-card:hover .t2v-gallery-thumb{border
 }
 
 /* ══════════════════════════════════════════════════════════════════
-   成片工坊 · 「片场」主题
+   成片间 · 「片场」主题
    墨绿放映间 + 象牙白纸感文字 + 钨丝灯琥珀。
    去掉层层卡片：版头 → 胶片轨道 → 左右开本的剪辑桌。
    ══════════════════════════════════════════════════════════════════ */
@@ -2397,7 +2398,11 @@ button.t2v-gallery-thumb:hover,.t2v-gallery-card:hover .t2v-gallery-thumb{border
       const [state, setState] = useState(null)
       const [works, setWorks] = useState([])
       const [activeWorkId, setActiveWorkId] = useState(() => {
-        try { return localStorage.getItem(WORK_KEY) || localStorage.getItem(LEGACY_WORK_KEY) || '' } catch { return '' }
+        try {
+          const stored = [WORK_KEY, ...LEGACY_WORK_KEYS].map((key) => localStorage.getItem(key)).find(Boolean) || ''
+          if (stored) localStorage.setItem(WORK_KEY, stored)
+          return stored
+        } catch { return '' }
       })
       const [selectedClipId, setSelectedClipId] = useState('')
       const [loadError, setLoadError] = useState('')
@@ -3717,7 +3722,7 @@ button.t2v-gallery-thumb:hover,.t2v-gallery-card:hover .t2v-gallery-thumb{border
       // 工作台的「首帧 / 尾帧」字段只显示一张缩略图和选图入口；图库管理都在弹框里。
       const firstFrameItem = clip
         ? clip.keyframe ?? (clip.firstFrameFrom
-            ? { url: `/cutdesk/frame/${clip.firstFrameFrom}`, name: t('continueTake'), width: 0, height: 0 }
+            ? { url: `/cutroom/frame/${clip.firstFrameFrom}`, name: t('continueTake'), width: 0, height: 0 }
             : null)
         : null
       const lastFrameItem = clip?.lastFrame ?? null
@@ -4934,12 +4939,12 @@ button.t2v-gallery-thumb:hover,.t2v-gallery-card:hover .t2v-gallery-thumb{border
         const Panel = () => h(Workbench, { t, lang: ctx.get('locale')?.getSnapshot?.().active ?? 'zh' })
 
         ctx.slots.inject('sidebar.panellist', () => ctx.slots.register({
-          name: 'sidebar.panellist', id: 'cutdesk', order: 31,
+          name: 'sidebar.panellist', id: 'cutroom', order: 31,
           label: () => t('title'),
         }, PanelIcon))
 
         ctx.slots.inject('main', () => ctx.slots.register({
-          name: 'main', key: 'cutdesk',
+          name: 'main', key: 'cutroom',
         }, Panel))
       },
     }

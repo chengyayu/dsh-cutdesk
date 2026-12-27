@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://chengyayu.github.io/dsh-cutdesk/sitemap.xml
+Sitemap: https://chengyayu.github.io/dsh-cutroom/sitemap.xml
