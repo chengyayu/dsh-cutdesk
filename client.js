@@ -89,6 +89,71 @@ window.__ModuleLoader__.load({
       lastFrameSwitched: '已切换到 MiniMax 以使用尾帧',
       lastFrameCleared: '已清除尾帧',
       framesClearedByProvider: '已清除首帧和尾帧：图片驱动只支持 MiniMax',
+      castLabel: '角色',
+      castManageTitle: '全片角色',
+      castTitle: '全片角色',
+      castSubtitle: '作品里所有片段共用。参考图会随每次生成一起发送，让角色保持同一个长相。',
+      castFormSubtitle: '1–3 张参考图；外貌设定可选，建议写清稳定的长相特征。',
+      castEmptyTitle: '先定下角色的长相',
+      castEmpty: '给角色起个名字、写清长相，再放 1–3 张参考图。之后每个片段都用同一张脸。',
+      castAdd: '添加角色',
+      castEdit: '编辑',
+      castDelete: '删除',
+      castApplyAll: '应用到全部片段',
+      castApplyHint: '只把「全片出场」的角色加进所有片段；已在片段里手动关掉的角色会重新带上。',
+      castApplied: '已把全片角色应用到全部片段',
+      castAppliedNoChange: '全片角色已经在所有片段里了',
+      castSeries: '全片出场',
+      castPerClip: '按片段',
+      castSeriesHint: '打开后会加进当前所有片段，新建片段也会自动带上。',
+      castSeriesOffHint: '关闭后，新片段不再自动带上；已选中的片段保持不变。',
+      castName: '名字',
+      castNamePlaceholder: '例如：小李',
+      castDesc: '外貌设定',
+      castDescPlaceholder: '年龄、脸型、发型、体型、固定服饰……只写长相，不写剧情和动作',
+      castDescHint: '只写稳定的长相特征；动作、表情和镜头写进片段脚本。',
+      castNoDesc: '还没写外貌设定',
+      castRefs: '参考图',
+      castRefsHint: '1–3 张。建议一张正面脸部特写，加一张半身或全身；同一个人、光线清楚、不要拼图。',
+      castAddRefs: '添加参考图',
+      castRefLimit: '每个角色最多 3 张参考图。',
+      castRefMin: '角色至少需要一张参考图。',
+      castNameRequired: '先给角色起个名字。',
+      castSaving: '保存中…',
+      castSave: '保存角色',
+      castCreate: '创建角色',
+      castCancel: '取消',
+      castBack: '返回角色表',
+      castEditTitle: '编辑角色',
+      castNewTitle: '新建角色',
+      castAdded: '已添加角色「{name}」',
+      castSaved: '已保存角色「{name}」',
+      castDeleted: '已删除角色「{name}」',
+      castDeleteConfirm: '删除角色「{name}」？参考图会一起删除；已经生成的成片保留，之后的片段不再使用它。',
+      castImageFailed: '图片读取失败，换一张试试。',
+      castImageTooLarge: '单张图片不能超过 30 MB。',
+      castImageBusy: '处理图片中…',
+      castClipTitle: '出场角色',
+      castClipNone: '本段没有出场角色',
+      castClipHint: '全片角色在作品顶部管理；这里只控制本段谁出场。',
+      castManage: '管理全片角色',
+      castUpdateClip: '已更新本段出场角色',
+      castModeLabel: '生成方式',
+      castModeReference: '角色参考',
+      castModeFrames: '首尾帧',
+      castModeReferenceHint: '保持角色长相；首尾帧保留，但本段不发送。',
+      castModeFramesHint: '锁定首尾画面；本段不发送角色参考图。',
+      castModeAutoHint: '使用角色参考生成。',
+      castModelUnsupported: '当前模型不支持角色参考，请换用 MiniMax H3 系列或万相 3.0。',
+      castTooManyRefs: '本段参考图太多：{count} 张，{model} 最多 {limit} 张。',
+      castMissingRefs: '角色「{name}」缺少参考图，请先到角色表补一张。',
+      castWillSend: '本次生成会附加 {characters} 个角色、{images} 张参考图。',
+      castUsedIn: '用在 {count} 个片段',
+      castPrimary: '主参考',
+      castRemove: '移除',
+      castRemoveRef: '移除这张参考图',
+      castModeNotice: '已切到角色参考；首尾帧保留但不发送。',
+      frameModeNotice: '已切到首尾帧；本段不发送角色参考。',
       galleryTitle: '图库',
       galleryManageTitle: '图库管理',
       galleryManageHint: '所有图片都在这里上传、删除（单张或批量）。要选用某张图，在片段编辑区的「首帧」「尾帧」入口点选。',
@@ -372,6 +437,71 @@ window.__ModuleLoader__.load({
       lastFrameSwitched: 'Switched to MiniMax for last-frame generation',
       lastFrameCleared: 'Last frame cleared',
       framesClearedByProvider: 'First and last frames cleared: only MiniMax supports image-driven clips',
+      castLabel: 'Cast',
+      castManageTitle: 'Cast',
+      castTitle: 'Cast',
+      castSubtitle: 'Shared by every clip in this work. Reference photos are sent with each generation to keep the character looking the same.',
+      castFormSubtitle: '1–3 reference photos; the appearance note is optional but recommended.',
+      castEmptyTitle: 'Lock the look first',
+      castEmpty: 'Name the character, describe their look, and add 1–3 reference photos. Every clip will reuse the same face.',
+      castAdd: 'Add character',
+      castEdit: 'Edit',
+      castDelete: 'Delete',
+      castApplyAll: 'Apply to all clips',
+      castApplyHint: 'Adds only characters marked “In every clip” to all clips. Clips where you manually turned a character off will get it back.',
+      castApplied: 'Cast applied to all clips',
+      castAppliedNoChange: 'Every clip already has the cast',
+      castSeries: 'In every clip',
+      castPerClip: 'Per clip',
+      castSeriesHint: 'Adds this character to every current clip; new clips will include it automatically.',
+      castSeriesOffHint: 'New clips will no longer include this character; existing selections stay.',
+      castName: 'Name',
+      castNamePlaceholder: 'e.g. Xiao Li',
+      castDesc: 'Appearance',
+      castDescPlaceholder: 'Age, face, hair, build, signature outfit… look only, no plot or actions',
+      castDescHint: 'Describe stable identity only; actions, expressions and camera go in the clip script.',
+      castNoDesc: 'No appearance note yet',
+      castRefs: 'Reference photos',
+      castRefsHint: '1–3 photos. Use a clear front face plus a half- or full-body shot of the same person; avoid collages.',
+      castAddRefs: 'Add photos',
+      castRefLimit: 'Up to 3 reference photos per character.',
+      castRefMin: 'A character needs at least one reference photo.',
+      castNameRequired: 'Give the character a name first.',
+      castSaving: 'Saving…',
+      castSave: 'Save character',
+      castCreate: 'Create character',
+      castCancel: 'Cancel',
+      castBack: 'Back to cast',
+      castEditTitle: 'Edit character',
+      castNewTitle: 'New character',
+      castAdded: 'Added character “{name}”',
+      castSaved: 'Saved character “{name}”',
+      castDeleted: 'Deleted character “{name}”',
+      castDeleteConfirm: 'Delete “{name}”? Reference photos are removed too; finished takes stay, and clips stop using the character.',
+      castImageFailed: 'Could not read that image; try another.',
+      castImageTooLarge: 'Each image must be 30 MB or smaller.',
+      castImageBusy: 'Preparing image…',
+      castClipTitle: 'In this clip',
+      castClipNone: 'No characters in this clip',
+      castClipHint: 'Manage the work-wide cast at the top; choose who appears in this clip here.',
+      castManage: 'Manage cast',
+      castUpdateClip: 'Cast for this clip updated',
+      castModeLabel: 'Generation mode',
+      castModeReference: 'Character reference',
+      castModeFrames: 'First/last frame',
+      castModeReferenceHint: 'Keeps characters consistent; saved frames stay but are not sent for this clip.',
+      castModeFramesHint: 'Locks the start and end frames; character references are not sent for this clip.',
+      castModeAutoHint: 'Generates with character references.',
+      castModelUnsupported: 'This model does not support character references; switch to a MiniMax H3 model or Wanxiang 3.0.',
+      castTooManyRefs: 'Too many reference photos for this clip: {count}; {model} accepts at most {limit}.',
+      castMissingRefs: '“{name}” has no reference photo; add one in the cast panel.',
+      castWillSend: 'This generation attaches {characters} character(s) and {images} reference photo(s).',
+      castUsedIn: 'Used in {count} clips',
+      castPrimary: 'Primary',
+      castRemove: 'Remove',
+      castRemoveRef: 'Remove this reference photo',
+      castModeNotice: 'Switched to character references; saved frames are kept but not sent.',
+      frameModeNotice: 'Switched to first/last frames; character references are not sent for this clip.',
       galleryTitle: 'Library',
       galleryManageTitle: 'Image library',
       galleryManageHint: 'Upload and delete images here (one at a time or in bulk). To use one, pick it from the First frame / Last frame field in the clip editor.',
@@ -1337,6 +1467,89 @@ button.t2v-gallery-thumb:hover,.t2v-gallery-card:hover .t2v-gallery-thumb{border
   .t2v-head-actions{width:100%;justify-content:flex-start;margin-left:0!important}
   .t2v-dialog.t2v-dialog-script{height:min(900px,calc(100dvh - 20px));max-height:calc(100dvh - 20px)}
 }
+
+/* ── 全片角色与角色参考 ─────────────────────────────── */
+.t2v-work-meta .t2v-cast-entry{height:24px;padding:0 9px;gap:5px;font-size:10.5px;letter-spacing:.02em}
+.t2v-work-meta .t2v-cast-entry svg{color:var(--t2v-accent)}
+.t2v-clip-cast{position:absolute;left:6px;bottom:6px;display:flex;gap:2px;pointer-events:none}
+.t2v-clip-cast img,.t2v-clip-cast i{width:19px;height:19px;border-radius:50%;object-fit:cover;border:1.5px solid rgba(3,8,7,.85);background:var(--t2v-surface-2);box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.t2v-clip-cast img+img,.t2v-clip-cast img+i,.t2v-clip-cast i+i{margin-left:-5px}
+.t2v-clip-cast i{display:inline-flex;align-items:center;justify-content:center;color:var(--t2v-accent);font-style:normal;font-size:9px;font-weight:700;line-height:1}
+.t2v-cast-clip{display:flex;flex-direction:column;gap:7px;margin-bottom:14px;padding:11px 12px;border:1px solid var(--t2v-line);border-radius:11px;background:rgba(255,255,255,.022)}
+.t2v-cast-clip-head{display:flex;align-items:center;gap:8px}
+.t2v-cast-clip-title{font-size:10.5px;font-weight:600;letter-spacing:.08em;color:var(--t2v-muted)}
+.t2v-cast-manage{display:inline-flex;align-items:center;gap:5px;margin-left:auto;height:24px;padding:0 8px;border:1px solid transparent;border-radius:7px;background:transparent;color:var(--t2v-muted);font:inherit;font-size:10.5px;cursor:pointer}
+.t2v-cast-manage:hover{color:var(--t2v-text);border-color:var(--t2v-line);background:var(--t2v-surface-2)}
+.t2v-cast-chips{display:flex;flex-wrap:wrap;gap:6px}
+.t2v-cast-chip{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px 0 5px;border:1px solid var(--t2v-line);border-radius:999px;background:transparent;color:var(--t2v-muted);font:inherit;font-size:11.5px;cursor:pointer;transition:border-color .15s,background .15s,color .15s}
+.t2v-cast-chip:hover{border-color:var(--t2v-line-3);color:var(--t2v-text)}
+.t2v-cast-chip img,.t2v-cast-chip .t2v-cast-initial{width:23px;height:23px;border-radius:50%;object-fit:cover;flex:0 0 auto}
+.t2v-cast-chip .t2v-cast-initial{display:inline-flex;align-items:center;justify-content:center;background:var(--t2v-surface-2);color:var(--t2v-muted);font-size:10px;font-weight:650}
+.t2v-cast-chip[data-on="1"]{border-color:color-mix(in srgb,var(--t2v-accent) 50%,var(--t2v-line));background:color-mix(in srgb,var(--t2v-accent) 9%,transparent);color:var(--t2v-text)}
+.t2v-cast-chip[data-on="1"] svg{color:var(--t2v-accent)}
+.t2v-cast-clip-hint{margin:0!important}
+.t2v-cast-summary{margin:0;font-size:10.5px;line-height:1.6;color:color-mix(in srgb,var(--t2v-ok) 58%,var(--t2v-text))}
+.t2v-cast-warn{margin-top:0!important;padding:7px 10px;border:1px solid color-mix(in srgb,var(--t2v-warn) 38%,var(--t2v-line));border-radius:8px;font-size:11px}
+.t2v-editor>.t2v-cast-topwarn{margin:0 0 12px!important}
+.t2v-cast-mode{display:flex;flex-direction:column;gap:6px;padding:9px 10px;border:1px solid var(--t2v-line);border-radius:9px;background:var(--t2v-surface-2)}
+.t2v-cast-mode-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.t2v-cast-clip-empty{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:11px;line-height:1.6;color:var(--t2v-muted)}
+.t2v-cast-clip-empty .t2v-btn{height:28px;padding:0 10px;font-size:11px;margin-left:auto}
+.t2v-cast-body{gap:12px}
+.t2v-cast-toolbar{display:flex;align-items:flex-start;gap:10px 14px;flex-wrap:wrap}
+.t2v-cast-toolbar .t2v-dialog-hint{flex:1 1 240px;margin:0;padding-top:3px}
+.t2v-cast-toolbar-actions{display:flex;align-items:center;gap:7px;margin-left:auto;flex-wrap:wrap}
+.t2v-cast-toolbar-actions .t2v-btn{height:30px;padding:0 11px;font-size:11.5px}
+.t2v-cast-empty{display:flex;flex-direction:column;align-items:center;gap:8px;padding:34px 20px;border:1px dashed var(--t2v-line-2);border-radius:12px;text-align:center;color:var(--t2v-muted)}
+.t2v-cast-empty b{font-size:13px;color:var(--t2v-text)}
+.t2v-cast-empty p{margin:0;max-width:480px;font-size:11.5px;line-height:1.7}
+.t2v-cast-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:10px}
+.t2v-cast-card{display:flex;flex-direction:column;gap:9px;padding:11px;border:1px solid var(--t2v-line);border-radius:12px;background:rgba(255,255,255,.022);min-width:0}
+.t2v-cast-card-head{display:flex;align-items:flex-start;gap:9px}
+.t2v-cast-avatar{width:42px;height:42px;flex:0 0 auto;border-radius:10px;overflow:hidden;background:var(--t2v-surface-2);display:flex;align-items:center;justify-content:center;color:var(--t2v-muted)}
+.t2v-cast-avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.t2v-cast-card-id{min-width:0;flex:1 1 auto;display:flex;flex-direction:column;gap:3px}
+.t2v-cast-card-name{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px}
+.t2v-cast-badge{padding:1px 6px;border:1px solid var(--t2v-line-2);border-radius:999px;font-size:9.5px;font-weight:500;color:var(--t2v-muted);white-space:nowrap}
+.t2v-cast-badge[data-series="1"]{border-color:color-mix(in srgb,var(--t2v-accent) 45%,var(--t2v-line));color:color-mix(in srgb,var(--t2v-accent) 74%,var(--t2v-text))}
+.t2v-cast-used{font-size:10px;color:var(--t2v-faint);font-variant-numeric:tabular-nums}
+.t2v-cast-card-tools{display:flex;align-items:center;gap:4px;flex:0 0 auto}
+.t2v-cast-card-tools .t2v-btn{height:26px;padding:0 8px;font-size:10.5px;border-color:transparent;background:transparent;color:var(--t2v-muted)}
+.t2v-cast-card-tools .t2v-btn:hover{border-color:var(--t2v-line-2);color:var(--t2v-text)}
+.t2v-cast-card-tools .t2v-btn-danger{color:var(--t2v-hot)}
+.t2v-cast-desc{margin:0;font-size:11px;line-height:1.65;color:var(--t2v-muted);word-break:break-word}
+.t2v-cast-desc[data-empty="1"]{color:var(--t2v-faint);font-style:italic}
+.t2v-cast-thumbs{display:flex;gap:5px;flex-wrap:wrap}
+.t2v-cast-thumb{position:relative;display:block;width:54px;height:54px;border:1px solid var(--t2v-line);border-radius:8px;overflow:hidden;background:var(--t2v-surface-2)}
+.t2v-cast-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.t2v-cast-thumb small{position:absolute;left:2px;bottom:2px;padding:0 4px;border-radius:4px;background:rgba(3,8,7,.8);color:var(--t2v-text);font-size:8px;line-height:1.5}
+.t2v-cast-form{gap:12px}
+.t2v-cast-form .t2v-titlefield{height:38px;font-size:13.5px}
+.t2v-cast-form .t2v-cast-textarea{min-height:90px!important;font-size:12.5px!important;line-height:1.7!important}
+.t2v-cast-refs-head{display:flex;align-items:center;gap:6px;margin-bottom:3px}
+.t2v-cast-refs-head label{font-size:10px;letter-spacing:.05em;color:var(--t2v-faint)}
+.t2v-cast-refcount{margin-left:auto;font-size:10px;color:var(--t2v-faint);font-variant-numeric:tabular-nums}
+.t2v-cast-refgrid{display:flex;flex-wrap:wrap;gap:8px;margin-top:7px}
+.t2v-cast-ref{position:relative;width:82px;height:82px;border:1px solid var(--t2v-line);border-radius:10px;overflow:hidden;background:var(--t2v-surface-2)}
+.t2v-cast-ref>img{width:100%;height:100%;object-fit:cover;display:block}
+.t2v-cast-primary{position:absolute;left:4px;bottom:4px;padding:1px 5px;border-radius:6px;background:rgba(3,8,7,.82);color:var(--t2v-text);font-size:8.5px;line-height:1.5}
+.t2v-cast-refx{position:absolute;top:3px;right:3px;width:20px;height:20px;display:inline-flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.18);border-radius:50%;background:rgba(3,8,7,.78);color:#fff;font:inherit;font-size:14px;line-height:1;cursor:pointer}
+.t2v-cast-refx:hover{background:var(--t2v-hot)}
+.t2v-cast-addref{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:82px;height:82px;padding:0 6px;border:1px dashed var(--t2v-line-2);border-radius:10px;background:transparent;color:var(--t2v-muted);font:inherit;font-size:9.5px;line-height:1.3;text-align:center;cursor:pointer}
+.t2v-cast-addref:hover:not(:disabled){border-color:var(--t2v-line-3);color:var(--t2v-text);background:var(--t2v-surface-2)}
+.t2v-cast-addref:disabled{opacity:.55;cursor:default}
+.t2v-cast-series{display:flex;align-items:flex-start;gap:9px;padding:10px 11px;border:1px solid var(--t2v-line);border-radius:10px;background:var(--t2v-surface-2);font-size:11px;line-height:1.55;color:var(--t2v-muted);cursor:pointer}
+.t2v-cast-series input{accent-color:var(--t2v-accent);margin:2px 0 0;flex:0 0 auto}
+.t2v-cast-series b{display:block;font-size:11.5px;color:var(--t2v-text);font-weight:600}
+.t2v-cast-series small{display:block;margin-top:1px;font-size:10.5px;color:var(--t2v-muted);line-height:1.55}
+.t2v-cast-entry:focus-visible,.t2v-cast-chip:focus-visible,.t2v-cast-manage:focus-visible,.t2v-cast-refx:focus-visible,.t2v-cast-addref:focus-visible,.t2v-cast-series:focus-within{outline:2px solid color-mix(in srgb,var(--t2v-accent) 62%,transparent);outline-offset:2px}
+@media (max-width:640px){
+  .t2v-cast-grid{grid-template-columns:minmax(0,1fr)}
+  .t2v-cast-toolbar-actions{margin-left:0}
+  .t2v-cast-card-tools .t2v-btn{padding:0 6px}
+  .t2v-cast-mode-head{align-items:flex-start;flex-direction:column}
+  .t2v-cast-clip-empty .t2v-btn{margin-left:0}
+}
 `
 
     const providerName = (t, id) => (id === 'local' ? t('providerLocal') : id === 'dashscope' ? t('providerDashscope') : t('providerMinimax'))
@@ -1433,10 +1646,15 @@ button.t2v-gallery-thumb:hover,.t2v-gallery-card:hover .t2v-gallery-thumb{border
      * 画框跟着画面走：选中的首帧/尾帧优先，其次才是成片或比例档。
      * 竖屏图进竖画框，横屏图进横画框，不再一律 16:9。
      */
-    const previewAspect = (clip) => (
-      frameNumber(clip?.keyframe) ?? frameNumber(clip?.lastFrame)
-      ?? ratioNumber(clip?.take?.ratio) ?? ratioNumber(clip?.ratio) ?? 16 / 9
-    )
+    const previewAspect = (clip) => {
+      const hasCast = (clip?.characterIds ?? []).length > 0
+      const mode = clip?.generationMode === 'reference' || clip?.generationMode === 'frames'
+        ? clip.generationMode
+        : (hasCast ? 'reference' : '')
+      // 参考模式不发送首尾帧，画框别再被保留的帧带偏；首尾帧模式才跟帧走。
+      const frameAspect = mode === 'reference' ? null : (frameNumber(clip?.keyframe) ?? frameNumber(clip?.lastFrame))
+      return frameAspect ?? ratioNumber(clip?.take?.ratio) ?? ratioNumber(clip?.ratio) ?? 16 / 9
+    }
 
     /** 列表里的「上次改到什么时候」：比绝对时间更容易扫读。 */
     const fmtAgo = (t, value) => {
@@ -1475,6 +1693,7 @@ button.t2v-gallery-thumb:hover,.t2v-gallery-card:hover .t2v-gallery-thumb{border
       check: 'M5 12.5 10 17l9-10',
       trash: 'M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12',
       grid: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',
+      users: 'M8.5 11.4a3.2 3.2 0 1 0 0-6.4a3.2 3.2 0 0 0 0 6.4M3 19.5c.4-3.1 2.8-5 5.5-5s5.1 1.9 5.5 5M16 5.5a2.9 2.9 0 0 1 0 5.8M17.7 14.8c1.8.5 3.1 2 3.4 4.4',
       image: 'M4 5h16v14H4zM8.5 9.5a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0-3.6 0M4.6 16.8l4.4-4.3 3.1 3 2.6-2.4 4.7 4.4',
       save: 'M5 4.5h9.4L19 9.1v10.4H5zM8.6 4.5v5h5.8v-5M8.6 19.5v-5.4h6.8v5.4',
       pencil: 'M5 19h3l9.5-9.5-3-3L5 16zM13.5 6.5l3 3',
@@ -1606,10 +1825,13 @@ button.t2v-gallery-thumb:hover,.t2v-gallery-card:hover .t2v-gallery-thumb{border
     }
 
     /** 轨道上的一格：缩略图 + 序号 + 标题 + 状态。它同时是「作品」的组成单位。 */
-    function ClipCell({ t, clip, index, active, dragging, job, onSelect, onGrab }) {
+    function ClipCell({ t, clip, index, active, dragging, job, cast = [], onSelect, onGrab }) {
       const running = Boolean(job) && (job.status === 'running' || job.status === 'downloading')
       const failed = Boolean(job) && job.status === 'failed'
       const tone = running ? 'run' : failed ? 'fail' : clip.take ? 'ok' : 'draft'
+      const castMembers = (clip.characterIds ?? [])
+        .map((id) => cast.find((character) => character.id === id))
+        .filter(Boolean)
       const status = running
         ? (job.status === 'downloading' ? t('statusDownloading') : t('statusRunning'))
         : failed
@@ -1639,7 +1861,7 @@ button.t2v-gallery-thumb:hover,.t2v-gallery-card:hover .t2v-gallery-thumb{border
         draggable: false,
         'aria-current': active ? 'true' : undefined,
         'aria-keyshortcuts': 'Alt+ArrowLeft Alt+ArrowRight',
-        'aria-label': `${t('clipN').replace('{index}', String(index + 1))} · ${clip.title || t('clipUntitled')} · ${status}`,
+        'aria-label': `${t('clipN').replace('{index}', String(index + 1))} · ${clip.title || t('clipUntitled')} · ${status}${castMembers.length > 0 ? ` · ${castMembers.map((character) => character.name).join('、')}` : ''}`,
         onClick: onSelect,
         onPointerDown: onGrab,
         // 缩略图是 <video>/<img>：先把浏览器原生的拖拽挡掉，排序拖动才归面板管。
@@ -1653,6 +1875,12 @@ button.t2v-gallery-thumb:hover,.t2v-gallery-card:hover .t2v-gallery-thumb{border
           thumb,
           h('span', { className: 't2v-clip-index' }, String(index + 1)),
           running ? h('span', { className: 't2v-clip-run' }, h('i', null)) : null,
+          castMembers.length > 0
+            ? h('span', { className: 't2v-clip-cast', title: castMembers.map((character) => character.name).join('、') },
+                castMembers.slice(0, 3).map((character) => (character.refs?.[0]
+                  ? h('img', { key: character.id, src: character.refs[0].url, alt: '' })
+                  : h('i', { key: character.id, className: 't2v-clip-cast-initial' }, character.name.slice(0, 1)))))
+            : null,
         ),
         h('span', {
           className: 't2v-clip-title',
@@ -2438,6 +2666,12 @@ button.t2v-gallery-thumb:hover,.t2v-gallery-card:hover .t2v-gallery-thumb{border
       const [bulkSelected, setBulkSelected] = useState(null)
       // null = 图库弹框关着；first / last = 来给当前片段选首帧 / 尾帧；manage = 只管理图库。
       const [galleryRole, setGalleryRole] = useState(null)
+      // 全片角色：弹框里可以在「角色表」和「新建 / 编辑角色」之间切换。
+      const [castOpen, setCastOpen] = useState(false)
+      const [castForm, setCastForm] = useState(null)
+      const [castBusy, setCastBusy] = useState(false)
+      const [castError, setCastError] = useState('')
+      const [castImageBusy, setCastImageBusy] = useState(false)
       const [breakdownSegments, setBreakdownSegments] = useState(6)
       const [breakdownAnalyze, setBreakdownAnalyze] = useState(true)
       const [breakdownOverview, setBreakdownOverview] = useState(true)
@@ -2457,6 +2691,7 @@ button.t2v-gallery-thumb:hover,.t2v-gallery-card:hover .t2v-gallery-thumb{border
       const keyReturnFocus = useRef(null)
       const fileInputRef = useRef(null)
       const videoInputRef = useRef(null)
+      const castFileRef = useRef(null)
       const scriptRef = useRef(null)
       const videoRef = useRef(null)
       const saveRef = useRef({ workId: '', clipId: '', patch: {}, timer: 0 })
@@ -2996,7 +3231,34 @@ button.t2v-gallery-thumb:hover,.t2v-gallery-card:hover .t2v-gallery-thumb{border
       const durations = modelInfo?.durations ?? [6]
       const ratios = modelInfo?.ratios ?? ['16:9']
       const resolutions = modelInfo?.resolutions ?? ['768P']
+      const cast = work?.characters ?? []
+      const clipCharacterIds = clip?.characterIds ?? []
+      const clipCharacters = clipCharacterIds
+        .map((id) => cast.find((character) => character.id === id))
+        .filter(Boolean)
       const hasFrame = Boolean(clip?.keyframeId || clip?.firstFrameFrom || clip?.lastFrameId)
+      const clipGenerationMode = clip?.generationMode === 'reference' || clip?.generationMode === 'frames'
+        ? clip.generationMode
+        : ''
+      const effectiveMode = clipGenerationMode || (clipCharacters.length > 0 ? 'reference' : 'frames')
+      const needsModeChoice = Boolean(clip && clipCharacters.length > 0 && hasFrame)
+      const clipReferenceCount = clipCharacters.reduce((sum, character) => sum + (character.refs?.length ?? 0), 0)
+      const referenceLimit = Number(providerInfo?.referenceLimit) || 9
+      const modelSupportsReference = Boolean(modelInfo?.reference)
+      let characterIssue = ''
+      if (clip && clipCharacters.length > 0 && effectiveMode === 'reference') {
+        if (!modelSupportsReference) characterIssue = t('castModelUnsupported')
+        else {
+          const missingRefs = clipCharacters.find((character) => !(character.refs?.length))
+          if (missingRefs) characterIssue = t('castMissingRefs').replace('{name}', missingRefs.name)
+          else if (clipReferenceCount > referenceLimit) {
+            characterIssue = t('castTooManyRefs')
+              .replace('{count}', String(clipReferenceCount))
+              .replace('{model}', modelName(t, modelInfo) || clip.model)
+              .replace('{limit}', String(referenceLimit))
+          }
+        }
+      }
       const unitPrice = modelInfo?.price?.[clip?.resolution]
       const currency = modelInfo?.currency ?? providerInfo?.currency ?? 'CNY'
       const estimate = Number.isFinite(Number(unitPrice)) && clip
@@ -3024,7 +3286,7 @@ button.t2v-gallery-thumb:hover,.t2v-gallery-card:hover .t2v-gallery-thumb{border
 
       const runningJob = clip ? jobForClip(clip.id) : null
       const isRunning = Boolean(runningJob) && (runningJob.status === 'running' || runningJob.status === 'downloading')
-      const canGenerate = Boolean(clip && work && clip.script.trim() && keyConfigured && !isRunning && !submitBusy)
+      const canGenerate = Boolean(clip && work && clip.script.trim() && keyConfigured && !isRunning && !submitBusy && !characterIssue)
 
       const generate = async () => {
         if (!clip || !work || !canGenerate) return
@@ -3046,6 +3308,9 @@ button.t2v-gallery-thumb:hover,.t2v-gallery-card:hover .t2v-gallery-thumb{border
           if (clip.keyframeId) body.keyframeId = clip.keyframeId
           if (clip.firstFrameFrom) body.firstFrameFrom = clip.firstFrameFrom
           if (clip.lastFrameId) body.lastFrameId = clip.lastFrameId
+          body.characterIds = clipCharacters.map((character) => character.id)
+          const modeToSend = clipGenerationMode || (needsModeChoice ? effectiveMode : '')
+          if (modeToSend) body.generationMode = modeToSend
           const data = await api('/generate', body)
           if (!mounted.current) return
           if (data?.job) {
@@ -3112,6 +3377,8 @@ button.t2v-gallery-thumb:hover,.t2v-gallery-card:hover .t2v-gallery-thumb{border
           patch.lastFrameName = ''
           patch.keyframe = null
           patch.lastFrame = null
+          // 首尾帧被清掉后，有角色的片段回到角色参考；没有角色就回到普通文生视频。
+          patch.generationMode = ''
           setNotice(t('framesClearedByProvider'))
         }
         queueClip(patch)
@@ -3142,16 +3409,26 @@ button.t2v-gallery-thumb:hover,.t2v-gallery-card:hover .t2v-gallery-thumb{border
             firstFrameName: frame.name,
             firstFrameFrom: '',
             keyframe: frame,
+            ...clipCharacterIds.length > 0 ? { generationMode: 'frames' } : {},
           })
-          setNotice(t('firstFrameSwitched'))
+          setNotice(clipCharacterIds.length > 0 ? t('frameModeNotice') : t('firstFrameSwitched'))
           return
         }
-        queueClip({ keyframeId: frame.id, firstFrameName: frame.name, firstFrameFrom: '', keyframe: frame })
+        queueClip({
+          keyframeId: frame.id,
+          firstFrameName: frame.name,
+          firstFrameFrom: '',
+          keyframe: frame,
+          ...clipCharacterIds.length > 0 ? { generationMode: 'frames' } : {},
+        })
+        if (clipCharacterIds.length > 0) setNotice(t('frameModeNotice'))
       }
 
       const clearFirstFrame = () => {
         setFramePreview(null)
-        queueClip({ keyframeId: '', firstFrameName: '', firstFrameFrom: '', keyframe: null })
+        const patch = { keyframeId: '', firstFrameName: '', firstFrameFrom: '', keyframe: null }
+        if (clipGenerationMode === 'frames' && !clip?.lastFrameId) patch.generationMode = ''
+        queueClip(patch)
         setNotice(t('firstFrameCleared'))
       }
 
@@ -3166,16 +3443,25 @@ button.t2v-gallery-thumb:hover,.t2v-gallery-card:hover .t2v-gallery-thumb{border
             lastFrameId: frame.id,
             lastFrameName: frame.name,
             lastFrame: frame,
+            ...clipCharacterIds.length > 0 ? { generationMode: 'frames' } : {},
           })
-          setNotice(t('lastFrameSwitched'))
+          setNotice(clipCharacterIds.length > 0 ? t('frameModeNotice') : t('lastFrameSwitched'))
           return
         }
-        queueClip({ lastFrameId: frame.id, lastFrameName: frame.name, lastFrame: frame })
+        queueClip({
+          lastFrameId: frame.id,
+          lastFrameName: frame.name,
+          lastFrame: frame,
+          ...clipCharacterIds.length > 0 ? { generationMode: 'frames' } : {},
+        })
+        if (clipCharacterIds.length > 0) setNotice(t('frameModeNotice'))
       }
 
       const clearLastFrame = () => {
         setFramePreview(null)
-        queueClip({ lastFrameId: '', lastFrameName: '', lastFrame: null })
+        const patch = { lastFrameId: '', lastFrameName: '', lastFrame: null }
+        if (clipGenerationMode === 'frames' && !clip?.keyframeId && !clip?.firstFrameFrom) patch.generationMode = ''
+        queueClip(patch)
         setNotice(t('lastFrameCleared'))
       }
 
@@ -3295,6 +3581,229 @@ button.t2v-gallery-thumb:hover,.t2v-gallery-card:hover .t2v-gallery-thumb{border
         const result = await removeKeyframes(targets)
         if (!mounted.current) return
         setBulkSelected(result.failed.length === 0 ? null : result.failed.map((item) => item.id))
+      }
+
+      // ------------------------------------------------------------ 全片角色
+      const castRefsCount = (form) => {
+        if (!form) return 0
+        return form.existingRefs.filter((ref) => !form.removedRefIds.includes(ref.id)).length + form.newRefs.length
+      }
+
+      const openCast = () => {
+        setCastError('')
+        setCastForm(null)
+        setCastOpen(true)
+      }
+
+      const closeCast = () => {
+        if (castBusy || castImageBusy) return
+        setCastOpen(false)
+        setCastForm(null)
+        setCastError('')
+      }
+
+      const startNewCharacter = () => {
+        setCastError('')
+        setCastForm({ id: '', name: '', description: '', series: true, existingRefs: [], newRefs: [], removedRefIds: [] })
+      }
+
+      const editCharacter = (character) => {
+        setCastError('')
+        setCastForm({
+          id: character.id,
+          name: character.name,
+          description: character.description ?? '',
+          series: character.series !== false,
+          existingRefs: (character.refs ?? []).map((ref) => ({ ...ref })),
+          newRefs: [],
+          removedRefIds: [],
+        })
+      }
+
+      const readCharacterFile = (file) => new Promise((resolve, reject) => {
+        const reader = new FileReader()
+        reader.onload = () => resolve(String(reader.result))
+        reader.onerror = () => reject(new Error('read failed'))
+        reader.readAsDataURL(file)
+      })
+
+      const loadCharacterImage = (src) => new Promise((resolve, reject) => {
+        const image = new Image()
+        image.onload = () => resolve(image)
+        image.onerror = () => reject(new Error('image failed'))
+        image.src = src
+      })
+
+      /** 参考图上传前在浏览器里缩放成最长边 1280 的 JPEG，避免几张原图把 base64 请求体撑爆。 */
+      const prepareCharacterImage = async (file) => {
+        if (!/^image\/(jpeg|png|webp)$/i.test(file.type)) throw new Error(t('keyframeType'))
+        if (file.size > 30 * 1024 * 1024) throw new Error(t('castImageTooLarge'))
+        const raw = await readCharacterFile(file)
+        const image = await loadCharacterImage(raw)
+        const sourceWidth = image.naturalWidth || image.width || 0
+        const sourceHeight = image.naturalHeight || image.height || 0
+        if (!(sourceWidth > 0 && sourceHeight > 0)) throw new Error(t('castImageFailed'))
+        const scale = Math.min(1, 1280 / Math.max(sourceWidth, sourceHeight))
+        const width = Math.max(1, Math.round(sourceWidth * scale))
+        const height = Math.max(1, Math.round(sourceHeight * scale))
+        const canvas = document.createElement('canvas')
+        canvas.width = width
+        canvas.height = height
+        const context = canvas.getContext('2d')
+        if (!context) throw new Error(t('castImageFailed'))
+        context.fillStyle = '#ffffff'
+        context.fillRect(0, 0, width, height)
+        context.drawImage(image, 0, 0, width, height)
+        return {
+          dataUrl: canvas.toDataURL('image/jpeg', 0.86),
+          name: `${file.name.replace(/\.[^.]+$/, '')}.jpg`,
+        }
+      }
+
+      const addCharacterImages = async (event) => {
+        const files = Array.from(event.target.files ?? [])
+        event.target.value = ''
+        if (!castForm || files.length === 0) return
+        const room = Math.max(0, 3 - castRefsCount(castForm))
+        if (room === 0) {
+          setCastError(t('castRefLimit'))
+          return
+        }
+        setCastImageBusy(true)
+        setCastError('')
+        const next = []
+        let failure = ''
+        try {
+          for (const file of files.slice(0, room)) {
+            try {
+              const prepared = await prepareCharacterImage(file)
+              next.push({ key: `${Date.now()}-${next.length}-${file.name}`, ...prepared })
+            } catch (error) {
+              failure = String(error?.message || t('castImageFailed'))
+              break
+            }
+          }
+          if (files.length > room) failure = t('castRefLimit')
+        } finally {
+          if (mounted.current) {
+            if (next.length > 0) {
+              setCastForm((form) => (form ? { ...form, newRefs: [...form.newRefs, ...next] } : form))
+            }
+            if (failure) setCastError(failure)
+            setCastImageBusy(false)
+          }
+        }
+      }
+
+      const toggleCastExistingRef = (refId) => {
+        setCastForm((form) => {
+          if (!form) return form
+          const removed = form.removedRefIds.includes(refId)
+          return {
+            ...form,
+            removedRefIds: removed ? form.removedRefIds.filter((id) => id !== refId) : [...form.removedRefIds, refId],
+          }
+        })
+      }
+
+      const removeNewCastRef = (key) => {
+        setCastForm((form) => (form ? { ...form, newRefs: form.newRefs.filter((ref) => ref.key !== key) } : form))
+      }
+
+      const saveCharacter = async () => {
+        if (!work || !castForm || castBusy || castImageBusy) return
+        const name = castForm.name.replace(/\s+/gu, ' ').trim()
+        if (!name) {
+          setCastError(t('castNameRequired'))
+          return
+        }
+        const totalRefs = castRefsCount(castForm)
+        if (totalRefs < 1) {
+          setCastError(t('castRefMin'))
+          return
+        }
+        if (totalRefs > 3) {
+          setCastError(t('castRefLimit'))
+          return
+        }
+        const editing = Boolean(castForm.id)
+        setCastBusy(true)
+        setCastError('')
+        try {
+          if (!(await flushClip())) return
+          const payload = {
+            workId: work.id,
+            op: editing ? 'update' : 'create',
+            name,
+            description: castForm.description,
+            series: Boolean(castForm.series),
+          }
+          if (editing) {
+            payload.id = castForm.id
+            payload.removeRefIds = castForm.removedRefIds
+            payload.addRefs = castForm.newRefs.map((ref) => ({ dataUrl: ref.dataUrl, name: ref.name }))
+          } else {
+            payload.refs = castForm.newRefs.map((ref) => ({ dataUrl: ref.dataUrl, name: ref.name }))
+          }
+          const data = await api('/work/character', payload)
+          if (!mounted.current) return
+          applyWorks(data)
+          setCastForm(null)
+          setNotice((editing ? t('castSaved') : t('castAdded')).replace('{name}', name))
+        } catch (failure) {
+          if (mounted.current) setCastError(String(failure?.message || failure))
+        } finally {
+          if (mounted.current) setCastBusy(false)
+        }
+      }
+
+      const deleteCharacter = async (character) => {
+        if (!work || !character || castBusy) return
+        if (!window.confirm(t('castDeleteConfirm').replace('{name}', character.name))) return
+        setCastBusy(true)
+        setCastError('')
+        try {
+          if (!(await flushClip())) return
+          const data = await api('/work/character', { workId: work.id, op: 'delete', id: character.id })
+          if (!mounted.current) return
+          applyWorks(data)
+          setCastForm((form) => (form?.id === character.id ? null : form))
+          setNotice(t('castDeleted').replace('{name}', character.name))
+        } catch (failure) {
+          if (mounted.current) setCastError(String(failure?.message || failure))
+        } finally {
+          if (mounted.current) setCastBusy(false)
+        }
+      }
+
+      const applyCharacters = async () => {
+        if (!work || castBusy) return
+        setCastBusy(true)
+        setCastError('')
+        try {
+          if (!(await flushClip())) return
+          const data = await api('/work/character', { workId: work.id, op: 'apply' })
+          if (!mounted.current) return
+          applyWorks(data)
+          setNotice(Number(data?.clipsChanged) > 0 ? t('castApplied') : t('castAppliedNoChange'))
+        } catch (failure) {
+          if (mounted.current) setCastError(String(failure?.message || failure))
+        } finally {
+          if (mounted.current) setCastBusy(false)
+        }
+      }
+
+      const toggleClipCharacter = (characterId) => {
+        if (!clip || !work) return
+        const next = new Set(clipCharacterIds)
+        const adding = !next.has(characterId)
+        if (adding) next.add(characterId)
+        else next.delete(characterId)
+        const patch = { characterIds: [...next] }
+        if (adding && hasFrame) patch.generationMode = 'reference'
+        if (next.size === 0 && clipGenerationMode === 'reference') patch.generationMode = ''
+        queueClip(patch)
+        setNotice(t('castUpdateClip'))
       }
 
       const playable = clips
@@ -3737,7 +4246,7 @@ button.t2v-gallery-thumb:hover,.t2v-gallery-card:hover .t2v-gallery-thumb{border
         { id: 'script', label: t('tabScript'), title: t('sectionScript'), summary: '' },
         { id: 'params', label: t('tabParams'), title: t('sectionParams'), summary: clip ? [
             `${clip.duration} ${t('seconds')}`,
-            hasFrame ? t('tabRatioAuto') : clip.ratio,
+            hasFrame && effectiveMode !== 'reference' ? t('tabRatioAuto') : clip.ratio,
             clip.resolution,
           ].join(' · ') : '' },
         { id: 'model', label: t('tabModel'), title: t('sectionModel'), summary: clip ? [
@@ -3819,6 +4328,9 @@ button.t2v-gallery-thumb:hover,.t2v-gallery-card:hover .t2v-gallery-thumb{border
                 tab.summary ? h('small', null, tab.summary) : null,
               )),
             ),
+            characterIssue
+              ? h('div', { className: 't2v-bad t2v-cast-warn t2v-cast-topwarn', role: 'alert' }, characterIssue)
+              : null,
             h('section', {
               className: 't2v-block', id: 't2v-panel-script', role: 'tabpanel',
               'aria-labelledby': 't2v-tab-script', hidden: editorTab !== 'script',
@@ -3871,6 +4383,82 @@ button.t2v-gallery-thumb:hover,.t2v-gallery-card:hover .t2v-gallery-thumb{border
               className: 't2v-block', id: 't2v-panel-params', role: 'tabpanel',
               'aria-labelledby': 't2v-tab-params', hidden: editorTab !== 'params',
             },
+              h('div', { className: 't2v-cast-clip' },
+                h('div', { className: 't2v-cast-clip-head' },
+                  h('span', { className: 't2v-cast-clip-title' }, t('castClipTitle')),
+                  cast.length > 0
+                    ? h('button', {
+                        type: 'button', className: 't2v-cast-manage',
+                        onClick: openCast, title: t('castManageTitle'),
+                      }, h(Icon, { name: 'users', size: 12 }), t('castManage'))
+                    : null,
+                ),
+                cast.length === 0
+                  ? h('div', { className: 't2v-cast-clip-empty' },
+                      h('span', null, t('castEmpty')),
+                      h('button', { type: 'button', className: 't2v-btn t2v-cast-manage', onClick: openCast },
+                        h(Icon, { name: 'plus', size: 13 }), t('castAdd')),
+                    )
+                  : h('div', { className: 't2v-cast-chips', role: 'group', 'aria-label': t('castClipTitle') },
+                      cast.map((character) => {
+                        const selected = clipCharacterIds.includes(character.id)
+                        return h('button', {
+                          key: character.id,
+                          type: 'button',
+                          className: 't2v-cast-chip',
+                          'data-on': selected ? '1' : '0',
+                          'aria-pressed': selected ? 'true' : 'false',
+                          title: character.description || t('castNoDesc'),
+                          onClick: () => toggleClipCharacter(character.id),
+                        },
+                          character.refs?.[0]
+                            ? h('img', { src: character.refs[0].url, alt: '' })
+                            : h('span', { className: 't2v-cast-initial' }, character.name.slice(0, 1)),
+                          h('span', null, character.name),
+                          selected ? h(Icon, { name: 'check', size: 11 }) : null,
+                        )
+                      }),
+                    ),
+                h('p', { className: 't2v-dialog-hint t2v-cast-clip-hint' },
+                  cast.length === 0 ? t('castClipHint') : (clipCharacters.length === 0 ? t('castClipNone') : t('castClipHint'))),
+                clipCharacters.length > 0 && effectiveMode === 'reference' && !characterIssue
+                  ? h('p', { className: 't2v-cast-summary' },
+                      t('castWillSend')
+                        .replace('{characters}', String(clipCharacters.length))
+                        .replace('{images}', String(clipReferenceCount)))
+                  : null,
+                needsModeChoice
+                  ? h('div', { className: 't2v-cast-mode' },
+                      h('div', { className: 't2v-cast-mode-head' },
+                        h('span', { className: 't2v-cast-clip-title' }, t('castModeLabel')),
+                        h('div', { className: 't2v-seg', role: 'group', 'aria-label': t('castModeLabel') },
+                          h('button', {
+                            type: 'button',
+                            'data-on': effectiveMode === 'reference' ? '1' : '0',
+                            'aria-pressed': effectiveMode === 'reference' ? 'true' : 'false',
+                            onClick: () => {
+                              queueClip({ generationMode: 'reference' })
+                              setNotice(t('castModeNotice'))
+                            },
+                          }, t('castModeReference')),
+                          h('button', {
+                            type: 'button',
+                            'data-on': effectiveMode === 'frames' ? '1' : '0',
+                            'aria-pressed': effectiveMode === 'frames' ? 'true' : 'false',
+                            onClick: () => {
+                              queueClip({ generationMode: 'frames' })
+                              setNotice(t('frameModeNotice'))
+                            },
+                          }, t('castModeFrames')),
+                        ),
+                      ),
+                      h('p', { className: 't2v-dialog-hint' },
+                        effectiveMode === 'reference' ? t('castModeReferenceHint') : t('castModeFramesHint')),
+                    )
+                  : (clipCharacters.length > 0 && !hasFrame
+                      ? h('p', { className: 't2v-dialog-hint' }, t('castModeAutoHint'))
+                      : null),
+              ),
               h('div', { className: 't2v-fields' },
               h('div', { className: 't2v-field' },
                 h('label', null, t('durationUnit')),
@@ -3883,7 +4471,7 @@ button.t2v-gallery-thumb:hover,.t2v-gallery-card:hover .t2v-gallery-thumb{border
               ),
               h('div', { className: 't2v-field' },
                 h('label', null, t('ratioLabel')),
-                hasFrame
+                hasFrame && effectiveMode !== 'reference'
                   ? h('div', { className: 't2v-static', title: t('firstFrameAuto') }, t('ratioAuto'))
                   : h('select', {
                       className: 't2v-select',
@@ -4197,6 +4785,7 @@ button.t2v-gallery-thumb:hover,.t2v-gallery-card:hover .t2v-gallery-thumb{border
           key: entry.id,
           t,
           clip: entry,
+          cast,
           index,
           active: entry.id === clip?.id,
           dragging: entry.id === reorder.dragId,
@@ -4227,10 +4816,196 @@ button.t2v-gallery-thumb:hover,.t2v-gallery-card:hover .t2v-gallery-thumb{border
         }
       }
 
+      let castDialog = null
+      if (castOpen) {
+        const form = castForm
+        const editing = Boolean(form?.id)
+        const formRefs = form ? castRefsCount(form) : 0
+        const visibleExisting = form ? form.existingRefs.filter((ref) => !form.removedRefIds.includes(ref.id)) : []
+        const canAddMore = Boolean(form) && formRefs < 3 && !castImageBusy && !castBusy
+        const title = form ? (editing ? t('castEditTitle') : t('castNewTitle')) : t('castTitle')
+        const subtitle = form ? t('castFormSubtitle') : t('castSubtitle')
+        const formBody = form
+          ? h('div', { className: 't2v-dialog-body t2v-cast-form' },
+              castError ? h('div', { className: 't2v-bad', role: 'alert' }, castError) : null,
+              h('div', { className: 't2v-field' },
+                h('label', { htmlFor: 't2v-cast-name' }, t('castName')),
+                h('input', {
+                  id: 't2v-cast-name', className: 't2v-titlefield', value: form.name, maxLength: 30,
+                  placeholder: t('castNamePlaceholder'), autoFocus: true, autoComplete: 'off',
+                  onChange: (event) => setCastForm((current) => (current ? { ...current, name: event.target.value.slice(0, 30) } : current)),
+                }),
+              ),
+              h('div', { className: 't2v-field' },
+                h('label', { htmlFor: 't2v-cast-desc' }, t('castDesc')),
+                h('textarea', {
+                  id: 't2v-cast-desc', className: 't2v-textarea t2v-cast-textarea', value: form.description, maxLength: 300,
+                  placeholder: t('castDescPlaceholder'), rows: 4,
+                  onChange: (event) => setCastForm((current) => (current ? { ...current, description: event.target.value.slice(0, 300) } : current)),
+                }),
+                h('p', { className: 't2v-dialog-hint' }, t('castDescHint')),
+              ),
+              h('div', { className: 't2v-field' },
+                h('div', { className: 't2v-cast-refs-head' },
+                  h('label', null, t('castRefs')),
+                  h('span', { className: 't2v-cast-refcount' }, `${formRefs}/3`),
+                ),
+                h('p', { className: 't2v-dialog-hint' }, t('castRefsHint')),
+                h('div', { className: 't2v-cast-refgrid' },
+                  visibleExisting.map((ref, index) => h('div', { key: ref.id, className: 't2v-cast-ref' },
+                    h('img', { src: ref.url, alt: '', loading: 'lazy' }),
+                    index === 0 ? h('span', { className: 't2v-cast-primary' }, t('castPrimary')) : null,
+                    h('button', {
+                      type: 'button', className: 't2v-cast-refx', title: t('castRemoveRef'),
+                      'aria-label': `${t('castRemoveRef')} ${ref.name || ''}`.trim(),
+                      disabled: castBusy,
+                      onClick: () => toggleCastExistingRef(ref.id),
+                    }, '×'),
+                  )),
+                  form.newRefs.map((ref) => h('div', { key: ref.key, className: 't2v-cast-ref' },
+                    h('img', { src: ref.dataUrl, alt: '', loading: 'lazy' }),
+                    h('button', {
+                      type: 'button', className: 't2v-cast-refx', title: t('castRemoveRef'),
+                      'aria-label': `${t('castRemove')} ${ref.name || ''}`.trim(),
+                      disabled: castBusy,
+                      onClick: () => removeNewCastRef(ref.key),
+                    }, '×'),
+                  )),
+                  canAddMore
+                    ? h('button', {
+                        type: 'button', className: 't2v-cast-addref', disabled: castImageBusy || castBusy,
+                        onClick: () => castFileRef.current?.click(),
+                      },
+                        h(Icon, { name: 'plus', size: 16 }),
+                        castImageBusy ? t('castImageBusy') : t('castAddRefs'),
+                      )
+                    : null,
+                ),
+                h('input', {
+                  ref: castFileRef, type: 'file', accept: 'image/jpeg,image/png,image/webp', multiple: true,
+                  style: { display: 'none' }, onChange: (event) => void addCharacterImages(event),
+                }),
+              ),
+              h('label', { className: 't2v-cast-series' },
+                h('input', {
+                  type: 'checkbox', checked: Boolean(form.series),
+                  onChange: (event) => setCastForm((current) => (current ? { ...current, series: event.target.checked } : current)),
+                }),
+                h('span', null,
+                  h('b', null, t('castSeries')),
+                  h('small', null, form.series ? t('castSeriesHint') : t('castSeriesOffHint')),
+                ),
+              ),
+            )
+          : h('div', { className: 't2v-dialog-body t2v-cast-body' },
+              castError ? h('div', { className: 't2v-bad', role: 'alert' }, castError) : null,
+              h('div', { className: 't2v-cast-toolbar' },
+                h('p', { className: 't2v-dialog-hint' }, t('castApplyHint')),
+                h('div', { className: 't2v-cast-toolbar-actions' },
+                  h('button', {
+                    type: 'button', className: 't2v-btn',
+                    disabled: castBusy || clips.length === 0 || !cast.some((item) => item.series !== false),
+                    onClick: () => void applyCharacters(),
+                  }, t('castApplyAll')),
+                  h('button', {
+                    type: 'button', className: 't2v-btn t2v-btn-primary', disabled: castBusy,
+                    onClick: startNewCharacter,
+                  }, h(Icon, { name: 'plus', size: 14 }), t('castAdd')),
+                ),
+              ),
+              cast.length === 0
+                ? h('div', { className: 't2v-cast-empty' },
+                    h(Icon, { name: 'users', size: 28 }),
+                    h('b', null, t('castEmptyTitle')),
+                    h('p', null, t('castEmpty')),
+                  )
+                : h('div', { className: 't2v-cast-grid' },
+                    cast.map((character) => {
+                      const used = clips.filter((entry) => (entry.characterIds ?? []).includes(character.id)).length
+                      return h('article', { key: character.id, className: 't2v-cast-card' },
+                        h('div', { className: 't2v-cast-card-head' },
+                          h('div', { className: 't2v-cast-avatar' },
+                            character.refs?.[0]
+                              ? h('img', { src: character.refs[0].url, alt: '' })
+                              : h(Icon, { name: 'users', size: 20 })),
+                          h('div', { className: 't2v-cast-card-id' },
+                            h('div', { className: 't2v-cast-card-name' },
+                              h('b', null, character.name),
+                              h('span', {
+                                className: 't2v-cast-badge',
+                                'data-series': character.series !== false ? '1' : '0',
+                              }, character.series !== false ? t('castSeries') : t('castPerClip')),
+                            ),
+                            h('span', { className: 't2v-cast-used' },
+                              t('castUsedIn').replace('{count}', String(used))),
+                          ),
+                          h('div', { className: 't2v-cast-card-tools' },
+                            h('button', {
+                              type: 'button', className: 't2v-btn', disabled: castBusy,
+                              onClick: () => editCharacter(character),
+                            }, t('castEdit')),
+                            h('button', {
+                              type: 'button', className: 't2v-btn t2v-btn-danger', disabled: castBusy,
+                              onClick: () => void deleteCharacter(character),
+                            }, t('castDelete')),
+                          ),
+                        ),
+                        character.description
+                          ? h('p', { className: 't2v-cast-desc' }, character.description)
+                          : h('p', { className: 't2v-cast-desc', 'data-empty': '1' }, t('castNoDesc')),
+                        h('div', { className: 't2v-cast-thumbs' },
+                          (character.refs ?? []).map((ref, index) => h('span', {
+                            key: ref.id, className: 't2v-cast-thumb', title: ref.name,
+                          },
+                            h('img', { src: ref.url, alt: '', loading: 'lazy' }),
+                            index === 0 ? h('small', null, t('castPrimary')) : null,
+                          )),
+                        ),
+                      )
+                    }),
+                  ),
+            )
+        castDialog = h(Dialog, {
+          title,
+          subtitle,
+          wide: true,
+          closeLabel: t('closeDialog'),
+          onClose: closeCast,
+        },
+          formBody,
+          form
+            ? h('div', { className: 't2v-dialog-foot' },
+                h('button', {
+                  type: 'button', className: 't2v-btn', disabled: castBusy || castImageBusy,
+                  onClick: () => { setCastForm(null); setCastError('') },
+                }, t('castBack')),
+                h('div', { className: 't2v-dialog-actions' },
+                  h('button', {
+                    type: 'button', className: 't2v-btn', disabled: castBusy || castImageBusy,
+                    onClick: closeCast,
+                  }, t('castCancel')),
+                  h('button', {
+                    type: 'button', className: 't2v-btn t2v-btn-primary',
+                    disabled: castBusy || castImageBusy || !form.name.trim() || formRefs < 1,
+                    onClick: () => void saveCharacter(),
+                  }, castBusy ? t('castSaving') : (editing ? t('castSave') : t('castCreate'))),
+                ),
+              )
+            : h('div', { className: 't2v-dialog-foot' },
+                h('div', { className: 't2v-dialog-actions' },
+                  h('button', {
+                    type: 'button', className: 't2v-btn', disabled: castBusy,
+                    onClick: closeCast,
+                  }, t('closeDialog')),
+                ),
+              ),
+        )
+      }
+
       return h('div', {
         className: 't2v-root',
         ref: rootRef,
-        'data-modal': keyOpen || scriptOpen || libraryOpen || refOpen || addOpen || galleryRole !== null ? '1' : '0',
+        'data-modal': keyOpen || scriptOpen || libraryOpen || refOpen || addOpen || galleryRole !== null || castOpen ? '1' : '0',
       },
         h('style', null, CSS),
         h('div', { className: 't2v-shell' },
@@ -4403,6 +5178,17 @@ button.t2v-gallery-thumb:hover,.t2v-gallery-card:hover .t2v-gallery-thumb{border
                       ),
                     ),
                     h('div', { className: 't2v-work-meta' },
+                      h('button', {
+                        type: 'button',
+                        className: 't2v-chip t2v-cast-entry',
+                        title: t('castManageTitle'),
+                        'aria-haspopup': 'dialog',
+                        onClick: openCast,
+                      },
+                        h(Icon, { name: 'users', size: 13 }),
+                        `${t('castLabel')} ${cast.length}`,
+                      ),
+                      h('span', { className: 't2v-sep' }, '·'),
                       h('span', null, h('b', null, String(clips.length)), ` ${t('clipCount')}`),
                       h('span', { className: 't2v-sep' }, '·'),
                       h('span', null, totalSeconds > 0 ? fmtClock(totalSeconds) : '—'),
@@ -4912,6 +5698,7 @@ button.t2v-gallery-thumb:hover,.t2v-gallery-card:hover .t2v-gallery-thumb{border
               ),
             )
           : null,
+        castDialog,
         framePreview
           ? h('div', { className: 't2v-kf-preview', role: 'tooltip', style: framePreviewStyle },
               h('img', { src: framePreview.url, alt: framePreview.name }),

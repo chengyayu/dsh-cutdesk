@@ -6,11 +6,12 @@
 
 [中文](README.md) | **English**
 
-One line in, a short video out. A **work** is an ordered list of **clips**; each clip has its own title, script, first frame (and optional last frame) and parameters, plus one or more AI takes. The sidebar panel opens straight into the workbench — works play back in sequence and export as a single file.
+One line in, a short video out. A **work** is an ordered list of **clips**; each clip has its own title, script, first frame (and optional last frame) and parameters, plus one or more AI takes. A work can also keep a **work-wide cast** so the same character keeps the same face across clips. The sidebar panel opens straight into the workbench — works play back in sequence and export as a single file.
 
 **[Open the Cutroom page](https://chengyayu.github.io/dsh-cutroom/)** · [Install now](#option-1-install-from-npm-recommended) · [Discussions and help](https://github.com/chengyayu/dsh-cutroom/discussions)
 
 - Two providers, seven models: MiniMax (H3 / Highspeed / Lite / Max) and Alibaba Cloud Bailian · Wanxiang (3.0 / 3.0 Prime / 2.7), switched in the panel and priced per second
+- **Work-wide cast**: a character card holds 1–3 reference photos and an appearance note. “In every clip” adds the character to all clips automatically, any clip can opt out, and each generation sends the photos to MiniMax H3 or Wanxiang 3.0 with the character note attached to the prompt
 - First frame + last frame pin the opening and ending shots (MiniMax H3 family); portrait images / 9:16 get a portrait preview frame and clip thumbnail, while works-list covers always sit in a 16:9 frame (portrait sources are shown whole in the middle, with a blurred copy of the same image filling the sides)
 - A reference video imports together with a separate audio track and subtitles, splits into 2–12 shots, and each shot carries a keyframe, a title, a reusable shot script and its dialogue; cuts avoid speech
 - Agent tools for generating, checking, concatenating and breaking down — sharing one set of logic with the panel
@@ -86,11 +87,14 @@ Since 0.20 the project is named **Cutroom**: the npm package changed from `dsh-c
 4. Click the generate icon at the right end of the 「片段编辑」 (Clip editor) header (hover says 「生成视频」; the delete / save icons sit next to it, and the estimated cost lives in the 「模型」 (Model) tab summary). The finished take becomes this clip's latest version; repeat step 2 for further clips
 5. 「播放作品」 plays the clips in order; 「导出成片」 joins them with local ffmpeg (no cost)
 
+To keep one character consistent across clips, open **Cast** in the work header and add a character card with 1–3 reference photos and an appearance note. “In every clip” adds it to all clips and to new clips; each clip can toggle who appears in it and choose character references or first/last frames under its Frame tab.
+
 ## What the panel gives you
 
 | Entry | What it does |
 |---|---|
 | 「成片间」 | The workbench: work header (title, total duration, play, export), the clip strip, and the clip editor (three tabs on the left — Script / Frame / Model — with takes and versions on the right) |
+| Cast in the work header | The work-wide cast: add, edit and delete characters with 1–3 reference photos; “In every clip” and “Apply to all clips”; cast avatars appear on clip cards |
 | 「添加片段」 | Three sources: blank clip / breakdown of a reference video / the take library |
 | 「参考视频 → 片段」 | Imports video parts + audio track + subtitles, splits into 2–12 shots, adds them one by one or all at once |
 | 「作品列表」 · 「保存作品」 | Card view of every work; ⌘S / Ctrl+S saves immediately (it also autosaves) |
@@ -101,7 +105,7 @@ Since 0.20 the project is named **Cutroom**: the npm package changed from `dsh-c
 
 | Tool | What it does |
 |---|---|
-| `generate_video` | Submits and waits, returning the local mp4 path and the estimated cost; accepts `title`, and `firstFrameFrom` to continue from the previous take's last frame |
+| `generate_video` | Submits and waits, returning the local mp4 path and the estimated cost; accepts `title`, can continue from a previous take's last frame with `firstFrameFrom`, and can use the work's cast with `workId` + `characterIds` |
 | `video_status` | Checks the jobs still running in this process |
 | `concat_videos` | Joins finished takes in order with local ffmpeg |
 | `breakdown_video` | Imports a local reference video, splits it into N shots and returns each shot's title, script and keyframe |
@@ -112,6 +116,18 @@ Since 0.20 the project is named **Cutroom**: the npm package changed from `dsh-c
 An existing video can become a source of clips: video parts, a separate audio track and subtitles (SRT / VTT / ASS) import together and split into 2–12 shots, each with a keyframe, a title, a shot script and its dialogue. Cuts avoid speech, and an optional whole-video analysis turns it into one shot list. Without subtitles you can wire up a local transcription command, or enable DSH's built-in local speech recognition (SenseVoice). The model can be skipped entirely: turn analysis off and the plugin only splits and extracts keyframes.
 
 Details live in the [guide](docs/GUIDE.md), which is in Chinese.
+
+## Cast: keep a character consistent across clips
+
+The cast lives on the **work**: each character has a name, an appearance note and 1–3 reference photos. At generation time the plugin sends the photos as `reference_image` and prepends the appearance note to the prompt; your script stays unchanged and older takes are never modified.
+
+- **In every clip**: an enabled character is added to every current clip and inherited by new clips. Turning it off in one clip does not affect others.
+- **Per clip**: a character card can stay per-clip; toggle it under **Frame → In this clip**.
+- **First/last frames vs. references**: providers cannot mix reference images with first/last frames in one task. When a clip has both, the panel shows **Generation mode: Character reference / First/last frame** and defaults to character references; switching to frames keeps the selected frames and simply sends no references for that clip.
+- **Model support**: MiniMax H3 / H3-Highspeed / H3-Lite / H3-Max and Wanxiang 3.0 / 3.0 Prime; `wan2.7-t2v` does not accept character references. A clip can send up to 9 reference photos on MiniMax and 10 on Wanxiang.
+- **Photo tips**: a clear front face plus a half- or full-body shot of the same person; avoid collages. Outfits are influenced by the reference photos too.
+
+Full details and edge cases: [GUIDE · Cast](docs/GUIDE.md#全片角色) (Chinese).
 
 ## Cost
 

@@ -183,10 +183,13 @@ const PROVIDER_CATALOG = {
     baseUrl: 'https://api.minimax.cn',
     docs: 'https://platform.minimax.cn/docs/pricing/overview',
     firstFrame: true,
+    reference: true,
+    referenceLimit: 9,
     models: {
       'MiniMax-H3': {
         label: 'H3 旗舰',
         note: '画质优先，最高 2K',
+        reference: true,
         resolutions: ['768P', '2K'],
         ratios: ['16:9', '9:16', '1:1'],
         durations: [4, 5, 6, 8, 10, 15],
@@ -197,6 +200,7 @@ const PROVIDER_CATALOG = {
       'MiniMax-H3-Highspeed': {
         label: 'H3 极速',
         note: '质量与速度兼顾，不支持 2K',
+        reference: true,
         resolutions: ['480P', '768P'],
         ratios: ['16:9', '9:16', '1:1'],
         durations: [4, 5, 6, 8, 10, 15],
@@ -207,6 +211,7 @@ const PROVIDER_CATALOG = {
       'MiniMax-H3-Lite': {
         label: 'H3 轻量',
         note: '成本更低，适合批量尝试',
+        reference: true,
         resolutions: ['480P', '768P'],
         ratios: ['16:9', '9:16', '1:1'],
         durations: [4, 5, 6, 8, 10, 15],
@@ -217,6 +222,7 @@ const PROVIDER_CATALOG = {
       'MiniMax-H3-Max': {
         label: 'H3 Max',
         note: '多素材参考，5 秒起',
+        reference: true,
         resolutions: ['480P', '768P'],
         ratios: ['16:9', '9:16', '1:1'],
         durations: [5, 6, 8, 10, 15],
@@ -226,8 +232,12 @@ const PROVIDER_CATALOG = {
       },
     },
     /** 成片间（t2va）：content 里 text 必填。 */
-    async submit({ prompt, model, baseUrl, key, duration, ratio, resolution, firstFrame, lastFrame, signal }) {
+    async submit({ prompt, model, baseUrl, key, duration, ratio, resolution, firstFrame, lastFrame, references = [], signal }) {
       const content = [{ type: 'text', text: prompt }]
+      // 多模态参考生视频：参考图用 reference_image；与首帧/尾帧互斥，所以不会同时出现。
+      for (const ref of references) {
+        content.push({ type: 'image_url', image_url: { url: ref.dataUrl }, role: 'reference_image' })
+      }
       if (firstFrame) content.push({ type: 'image_url', image_url: { url: firstFrame }, role: 'first_frame' })
       if (lastFrame) content.push({ type: 'image_url', image_url: { url: lastFrame }, role: 'last_frame' })
       const body = {
@@ -235,7 +245,7 @@ const PROVIDER_CATALOG = {
         content,
         resolution,
         duration,
-        // 图生视频的比例由输入图片决定，官方文档要求/默认为 adaptive。
+        // 首尾帧图生视频的比例由输入图片决定；参考图模式沿用所选比例。
         ratio: firstFrame || lastFrame ? 'adaptive' : ratio,
         aigc_watermark: false,
       }
@@ -269,10 +279,13 @@ const PROVIDER_CATALOG = {
     baseUrl: 'https://dashscope.aliyuncs.com/api/v1',
     docs: 'https://www.alibabacloud.com/help/zh/model-studio/wan3-0-video',
     firstFrame: false,
+    reference: true,
+    referenceLimit: 10,
     models: {
       'wan3.0-video': {
         label: '万相 3.0',
         note: '全能参考，最长 30 秒',
+        reference: true,
         resolutions: ['480P', '720P', '1080P'],
         ratios: ['16:9', '9:16', '1:1'],
         durations: [5, 10, 15, 20, 30],
@@ -283,6 +296,7 @@ const PROVIDER_CATALOG = {
       'wan3.0-video-prime': {
         label: '万相 3.0 Prime',
         note: '画质更高；资源紧张时按标准版计费',
+        reference: true,
         resolutions: ['480P', '720P', '1080P'],
         ratios: ['16:9', '9:16', '1:1'],
         durations: [5, 10, 15, 20, 30],
@@ -302,13 +316,18 @@ const PROVIDER_CATALOG = {
       },
     },
     /** 万相：X-DashScope-Async: enable，input.prompt + parameters。 */
-    async submit({ prompt, model, baseUrl, key, duration, ratio, resolution, firstFrame, signal }) {
+    async submit({ prompt, model, baseUrl, key, duration, ratio, resolution, firstFrame, references = [], signal }) {
       if (firstFrame) {
         throw Object.assign(new Error('末帧续拍目前只支持 MiniMax；请把服务商切到 MiniMax'), { status: 400 })
       }
+      const input = { prompt }
+      if (references.length > 0) {
+        // 万相 3.0 全能参考：按数组顺序在提示词里对应图1、图2……
+        input.media = references.map((ref) => ({ type: 'reference_image', url: ref.dataUrl }))
+      }
       const body = {
         model,
-        input: { prompt },
+        input,
         parameters: { resolution, ratio, duration, watermark: false, prompt_extend: true },
       }
       const result = await requestJson(`${baseUrl}/services/aigc/video-generation/video-synthesis`, {
@@ -1342,17 +1361,23 @@ export function parseOverview(text) {
 /** 关键帧图片：服务商接受的格式与大小上限（H3：256–5760px，宽高比 0.4–2.5）。 */
 const IMAGE_MIME = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' }
 const KEYFRAME_MAX_BYTES = 15 * 1024 * 1024
+/** 作品级角色表：数量、文案与参考图的边界。角色参考图直接进 base64 请求体，所以单张比关键帧更克制。 */
+const CHARACTER_LIMIT = 8
+const CHARACTER_NAME_LIMIT = 30
+const CHARACTER_DESC_LIMIT = 300
+const CHARACTER_REF_LIMIT = 3
+const CHARACTER_REF_MAX_BYTES = 10 * 1024 * 1024
 
-/** 校验一张首帧图片：尺寸与宽高比要在服务商允许的范围内。 */
-export async function probeImage(file, { ffprobe, signal } = {}) {
+/** 校验一张图片（首帧 / 角色参考图）：尺寸与宽高比要在服务商允许的范围内。 */
+export async function probeImage(file, { ffprobe, signal, label = '首帧图片' } = {}) {
   const info = await probeVideo(file, { ffprobe, signal })
   const badRequest = (message) => Object.assign(new Error(message), { status: 400 })
-  if (!info.width || !info.height) throw badRequest('无法读取图片尺寸')
+  if (!info.width || !info.height) throw badRequest(`无法读取${label}尺寸`)
   const ratio = info.width / info.height
   if (info.width < 256 || info.height < 256 || info.width > 5760 || info.height > 5760) {
-    throw badRequest('首帧图片的宽高需在 256–5760px 之间')
+    throw badRequest(`${label}的宽高需在 256–5760px 之间`)
   }
-  if (ratio < 0.4 || ratio > 2.5) throw badRequest('首帧图片的宽高比需在 0.4–2.5 之间')
+  if (ratio < 0.4 || ratio > 2.5) throw badRequest(`${label}的宽高比需在 0.4–2.5 之间`)
   return info
 }
 
@@ -1367,6 +1392,8 @@ export function apply(ctx, config = {}) {
   const videosDir = path.join(dataDir, 'videos')
   const framesDir = path.join(dataDir, 'frames')
   const keyframesDir = path.join(dataDir, 'keyframes')
+  /** 角色参考图：作品里的「全片角色」各存 1–3 张，生成时随请求发送。 */
+  const charactersDir = path.join(dataDir, 'characters')
   /** 导进来的参考视频；拆解出的关键帧和懒切片段按拆解 id 分目录。 */
   const importsDir = path.join(dataDir, 'imports')
   const breakdownsDir = path.join(dataDir, 'breakdowns')
@@ -1384,7 +1411,7 @@ export function apply(ctx, config = {}) {
       history: [],
       keyframes: [],
       breakdowns: [],
-      // 作品 = 有序的片段列表。片段是创作单位，成片是它的一次「版本」。
+      // 作品 = 有序的片段列表 + 全片角色表。片段是创作单位，成片是它的一次「版本」。
       works: [],
     },
     ready: null,
@@ -1495,15 +1522,32 @@ export function apply(ctx, config = {}) {
         runtime.state.works = parsed.works
           .filter((work) => work && typeof work.id === 'string')
           .slice(0, 12)
-          .map((work) => ({
-            ...work,
-            title: typeof work.title === 'string' ? work.title : '',
-            clips: Array.isArray(work.clips)
+          .map((work) => {
+            const characters = (Array.isArray(work.characters) ? work.characters : [])
+              .filter((character) => character && typeof character.id === 'string'
+                && typeof character.name === 'string' && character.name.trim())
+              .slice(0, CHARACTER_LIMIT)
+              .map((character) => ({
+                ...character,
+                name: character.name.replace(/\s+/gu, ' ').trim().slice(0, CHARACTER_NAME_LIMIT),
+                description: typeof character.description === 'string' ? character.description.slice(0, CHARACTER_DESC_LIMIT) : '',
+                series: character.series !== false,
+                refs: Array.isArray(character.refs)
+                  ? character.refs
+                    .filter((ref) => ref && typeof ref.id === 'string' && typeof ref.file === 'string'
+                      && existsSync(path.join(charactersDir, ref.file)))
+                    .slice(0, CHARACTER_REF_LIMIT)
+                  : [],
+                createdAt: Number(character.createdAt) || 0,
+                updatedAt: Number(character.updatedAt) || Number(character.createdAt) || 0,
+              }))
+            const knownCharacters = new Set(characters.map((character) => character.id))
+            const clips = Array.isArray(work.clips)
               ? work.clips.filter((clip) => clip && typeof clip.id === 'string').slice(0, 30).map((clip) => {
                 // 手改过或早期写坏的片段不该让整个面板崩：缺的字段用当前默认值补齐。
                 const provider = PROVIDERS[clip.provider] ? clip.provider : defaultProvider
                 const params = currentParams(provider)
-                return {
+                const normalized = {
                   ...clip,
                   title: typeof clip.title === 'string' ? clip.title : '',
                   script: typeof clip.script === 'string' ? clip.script : '',
@@ -1519,10 +1563,22 @@ export function apply(ctx, config = {}) {
                   resolution: typeof clip.resolution === 'string' && clip.resolution ? clip.resolution : params.resolution,
                   takeId: typeof clip.takeId === 'string' ? clip.takeId : '',
                   takes: Array.isArray(clip.takes) ? clip.takes.filter((id) => typeof id === 'string') : [],
+                  characterIds: Array.isArray(clip.characterIds)
+                    ? [...new Set(clip.characterIds.map(String).filter((id) => knownCharacters.has(id)))]
+                    : [],
+                  generationMode: clip.generationMode === 'reference' || clip.generationMode === 'frames' ? clip.generationMode : '',
                 }
+                reconcileClipMode(normalized)
+                return normalized
               })
-              : [],
-          }))
+              : []
+            return {
+              ...work,
+              title: typeof work.title === 'string' ? work.title : '',
+              characters,
+              clips,
+            }
+          })
       }
       // 作品和片段都就位后再轮转：被引用的成片不会被 40 条上限挤掉。
       trimHistory()
@@ -1682,6 +1738,258 @@ export function apply(ctx, config = {}) {
     await rm(path.join(keyframesDir, entry.file), { force: true }).catch(() => {})
     await persist()
     return true
+  }
+
+  // ---------------------------------------------------------------- 全片角色
+  // 角色表挂在作品上，不属于单个片段。每个角色存 1–3 张参考图和一段外貌设定；
+  // 生成时把参考图作为 reference_image、把设定文字附加到脚本里，旧版成片不受影响。
+  function reconcileClipMode(clip, { prefer = 'reference' } = {}) {
+    const ids = Array.isArray(clip.characterIds) ? clip.characterIds : []
+    const hasFrames = Boolean(clip.keyframeId || clip.firstFrameFrom || clip.lastFrameId)
+    if (ids.length === 0) {
+      if (clip.generationMode === 'reference') clip.generationMode = ''
+      return
+    }
+    if (hasFrames && !clip.generationMode) clip.generationMode = prefer
+    if (!hasFrames && clip.generationMode === 'frames') clip.generationMode = ''
+  }
+
+  function normalizeCharacterName(value) {
+    const name = String(value ?? '').replace(/\s+/gu, ' ').trim().slice(0, CHARACTER_NAME_LIMIT)
+    if (!name) throw badRequest('角色名不能为空')
+    return name
+  }
+
+  function normalizeCharacterDescription(value) {
+    return String(value ?? '').replace(/\r\n?/gu, '\n').trim().slice(0, CHARACTER_DESC_LIMIT)
+  }
+
+  function findCharacter(work, id) {
+    return (work?.characters ?? []).find((item) => item.id === String(id ?? ''))
+  }
+
+  function assertCharacterNameFree(work, name, exceptId = '') {
+    const taken = (work?.characters ?? []).some((item) => item.name === name && item.id !== exceptId)
+    if (taken) throw badRequest(`这个作品里已经有同名角色：${name}`)
+  }
+
+  function characterView(character) {
+    return {
+      id: character.id,
+      name: character.name,
+      description: character.description ?? '',
+      series: character.series !== false,
+      refs: (character.refs ?? []).map((ref) => ({
+        id: ref.id,
+        name: ref.name,
+        url: `${ROUTE_BASE}/character/${encodeURIComponent(character.id)}/${encodeURIComponent(ref.id)}`,
+        width: ref.width,
+        height: ref.height,
+        mime: ref.mime,
+        createdAt: ref.createdAt,
+      })),
+      createdAt: character.createdAt,
+      updatedAt: character.updatedAt,
+    }
+  }
+
+  /** 处理一张角色参考图：校验格式、体积、尺寸，写进 characters/。 */
+  async function saveCharacterRef(characterId, dataUrl, rawName) {
+    const match = /^data:(image\/[a-z+]+);base64,(.+)$/s.exec(String(dataUrl ?? ''))
+    if (!match) throw badRequest('不是合法的角色参考图 data URL')
+    if (!IMAGE_MIME[match[1]]) throw badRequest('角色参考图只支持 JPEG / PNG / WebP')
+    const buffer = Buffer.from(match[2].replace(/\s+/g, ''), 'base64')
+    if (buffer.length === 0) throw badRequest('角色参考图是空文件')
+    if (buffer.length > CHARACTER_REF_MAX_BYTES) throw badRequest('单张角色参考图不能超过 10 MB')
+    const refId = randomUUID().slice(0, 8)
+    const file = `${characterId}-${refId}.${IMAGE_MIME[match[1]]}`
+    const target = path.join(charactersDir, file)
+    await mkdir(charactersDir, { recursive: true })
+    await writeFile(target, buffer)
+    try {
+      const info = await probeImage(target, { ffprobe: ffprobeBin, label: '角色参考图' })
+      return {
+        id: refId,
+        file,
+        name: String(rawName ?? '参考图').trim().slice(0, 60) || '参考图',
+        mime: match[1],
+        width: info.width,
+        height: info.height,
+        bytes: buffer.length,
+        createdAt: Date.now(),
+      }
+    } catch (error) {
+      await rm(target, { force: true }).catch(() => {})
+      throw error
+    }
+  }
+
+  async function removeCharacterFiles(character) {
+    for (const ref of character?.refs ?? []) {
+      await rm(path.join(charactersDir, ref.file), { force: true }).catch(() => {})
+    }
+  }
+
+  /** 把一个角色加进作品里所有片段；已有且手动选了「首尾帧」的片段保持首尾帧，不抢用户的显式选择。 */
+  function applyCharacterToWork(work, id, options = {}) {
+    let changed = 0
+    for (const clip of work.clips ?? []) {
+      const ids = Array.isArray(clip.characterIds) ? clip.characterIds : []
+      let touched = false
+      if (!ids.includes(id)) {
+        clip.characterIds = [...ids, id]
+        touched = true
+      }
+      const beforeMode = clip.generationMode ?? ''
+      reconcileClipMode(clip, options)
+      if ((clip.generationMode ?? '') !== beforeMode) touched = true
+      if (touched) {
+        clip.updatedAt = Date.now()
+        changed += 1
+      }
+    }
+    return changed
+  }
+
+  function applySeriesCharacters(work) {
+    let changed = 0
+    for (const character of work.characters ?? []) {
+      if (character.series !== false) changed += applyCharacterToWork(work, character.id)
+    }
+    if (changed > 0) work.updatedAt = Date.now()
+    return changed
+  }
+
+  async function createCharacter(work, body = {}) {
+    if (!Array.isArray(work.characters)) work.characters = []
+    if (work.characters.length >= CHARACTER_LIMIT) {
+      throw badRequest(`一个作品最多 ${CHARACTER_LIMIT} 个角色`)
+    }
+    const name = normalizeCharacterName(body.name)
+    assertCharacterNameFree(work, name)
+    const description = normalizeCharacterDescription(body.description)
+    const series = body.series !== false
+    const inputs = Array.isArray(body.refs) ? body.refs : []
+    if (inputs.length === 0) throw badRequest('角色至少需要一张参考图')
+    if (inputs.length > CHARACTER_REF_LIMIT) throw badRequest(`每个角色最多 ${CHARACTER_REF_LIMIT} 张参考图`)
+    let id = randomUUID().slice(0, 8)
+    while (work.characters.some((item) => item.id === id)) id = randomUUID().slice(0, 8)
+    const refs = []
+    try {
+      for (const input of inputs) refs.push(await saveCharacterRef(id, input?.dataUrl, input?.name))
+    } catch (error) {
+      for (const ref of refs) await rm(path.join(charactersDir, ref.file), { force: true }).catch(() => {})
+      throw error
+    }
+    const now = Date.now()
+    const character = { id, name, description, series, refs, createdAt: now, updatedAt: now }
+    work.characters.push(character)
+    if (series) applyCharacterToWork(work, id)
+    work.updatedAt = now
+    return character
+  }
+
+  async function updateCharacter(work, body = {}) {
+    const character = findCharacter(work, body.id)
+    if (character === undefined) throw Object.assign(new Error('没有这个角色'), { status: 404 })
+    const nextName = body.name !== undefined ? normalizeCharacterName(body.name) : character.name
+    assertCharacterNameFree(work, nextName, character.id)
+    const nextDescription = body.description !== undefined ? normalizeCharacterDescription(body.description) : character.description
+    const wasSeries = character.series !== false
+    const nextSeries = body.series !== undefined ? Boolean(body.series) : wasSeries
+    const removeIds = new Set((Array.isArray(body.removeRefIds) ? body.removeRefIds : []).map(String))
+    const keep = (character.refs ?? []).filter((ref) => !removeIds.has(ref.id))
+    const addInputs = Array.isArray(body.addRefs) ? body.addRefs : []
+    const finalCount = keep.length + addInputs.length
+    if (finalCount < 1) throw badRequest('角色至少需要一张参考图')
+    if (finalCount > CHARACTER_REF_LIMIT) throw badRequest(`每个角色最多 ${CHARACTER_REF_LIMIT} 张参考图`)
+    const added = []
+    try {
+      for (const input of addInputs) added.push(await saveCharacterRef(character.id, input?.dataUrl, input?.name))
+    } catch (error) {
+      for (const ref of added) await rm(path.join(charactersDir, ref.file), { force: true }).catch(() => {})
+      throw error
+    }
+    const removed = (character.refs ?? []).filter((ref) => removeIds.has(ref.id))
+    character.name = nextName
+    character.description = nextDescription
+    character.series = nextSeries
+    character.refs = [...keep, ...added]
+    character.updatedAt = Date.now()
+    work.updatedAt = character.updatedAt
+    for (const ref of removed) await rm(path.join(charactersDir, ref.file), { force: true }).catch(() => {})
+    // 只在「按片段选择」切到「全片出场」时补到所有片段；改名、换图不该把用户手动关掉的片段重新打开。
+    if (nextSeries && !wasSeries) applyCharacterToWork(work, character.id)
+    return character
+  }
+
+  async function deleteCharacter(work, id) {
+    const character = findCharacter(work, id)
+    if (character === undefined) throw Object.assign(new Error('没有这个角色'), { status: 404 })
+    work.characters = (work.characters ?? []).filter((item) => item.id !== character.id)
+    const now = Date.now()
+    for (const clip of work.clips ?? []) {
+      if (!Array.isArray(clip.characterIds) || !clip.characterIds.includes(character.id)) continue
+      clip.characterIds = clip.characterIds.filter((item) => item !== character.id)
+      reconcileClipMode(clip)
+      clip.updatedAt = now
+    }
+    await removeCharacterFiles(character)
+    work.updatedAt = now
+    return character
+  }
+
+  /**
+   * 把「角色设定」附加到用户脚本前面。用户写的是这一段的动作与镜头，角色卡写的是全片不变的长相；
+   * 两者分开存，生成时再拼，旧成片和脚本正文都不会被改写。
+   */
+  function composeCharacterPrompt(prompt, characters, provider) {
+    if (!Array.isArray(characters) || characters.length === 0) return prompt
+    const lines = []
+    let imageNo = 1
+    for (const character of characters) {
+      const count = character.refs?.length ?? 0
+      const label = provider === 'dashscope'
+        ? Array.from({ length: count }, () => `图${imageNo++}`).join('、')
+        : '参考图'
+      const description = String(character.description ?? '').trim()
+        || '保持参考图中人物的面部、发型、体型与固定服饰'
+      lines.push(provider === 'dashscope'
+        ? `- ${label} 是「${character.name}」：${description}`
+        : `- 「${character.name}」（${label}）：${description}`)
+    }
+    const tail = provider === 'dashscope'
+      ? '生成时始终使用对应参考图中人物的面部、发型、体型与固定服饰，不要改变角色身份。'
+      : '生成时保持参考图中对应人物的面部、发型、体型与固定服饰，不要改变角色身份。'
+    return [
+      '角色设定（全片统一，请保持长相一致）：',
+      ...lines,
+      tail,
+      '',
+      '本段脚本：',
+      prompt,
+    ].join('\n')
+  }
+
+  /** 把角色卡上的参考图读成 data URL，顺序必须和 composeCharacterPrompt 里的图1、图2…一致。 */
+  async function resolveCharacterReferences(characters) {
+    const references = []
+    for (const character of characters) {
+      for (const ref of character.refs ?? []) {
+        const file = path.join(charactersDir, ref.file)
+        if (!existsSync(file)) {
+          throw badRequest(`角色「${character.name}」的参考图文件不存在，请到角色表重新上传`)
+        }
+        const bytes = await readFile(file)
+        references.push({
+          characterId: character.id,
+          characterName: character.name,
+          refId: ref.id,
+          dataUrl: `data:${ref.mime};base64,${bytes.toString('base64')}`,
+        })
+      }
+    }
+    return references
   }
 
   /** 三种首帧来源统一成 data URL：续拍某段末帧 / 已上传关键帧 / 本地图片路径。 */
@@ -2768,6 +3076,9 @@ export function apply(ctx, config = {}) {
       firstFrameName: input.firstFrameName || '',
       lastFrameId: input.lastFrameId || '',
       lastFrameName: input.lastFrameName || '',
+      characterIds: Array.isArray(input.characterIds) ? input.characterIds : [],
+      characterNames: Array.isArray(input.characterNames) ? input.characterNames : [],
+      generationMode: input.generationMode || '',
       /* 发起这条任务的片段：成片落历史时靠它挂回片段的版本列表。 */
       workId: input.workId || '',
       clipId: input.clipId || '',
@@ -2811,6 +3122,9 @@ export function apply(ctx, config = {}) {
     if (job.firstFrameName) view.firstFrameName = job.firstFrameName
     if (job.lastFrameId) view.lastFrameId = job.lastFrameId
     if (job.lastFrameName) view.lastFrameName = job.lastFrameName
+    if (job.characterIds?.length) view.characterIds = job.characterIds
+    if (job.characterNames?.length) view.characterNames = job.characterNames
+    if (job.generationMode) view.generationMode = job.generationMode
     if (job.workId) view.workId = job.workId
     if (job.clipId) view.clipId = job.clipId
     if (job.estimate) view.estimate = job.estimate
@@ -2851,11 +3165,14 @@ export function apply(ctx, config = {}) {
         docs: value.docs,
         currency: value.currency,
         firstFrame: Boolean(value.firstFrame),
+        reference: Boolean(value.reference),
+        referenceLimit: Number(value.referenceLimit) || 9,
         defaultModel: value.defaultModel,
         models: Object.entries(value.models).map(([modelId, model]) => ({
           id: modelId,
           label: model.label,
           note: model.note ?? '',
+          reference: Boolean(model.reference),
           currency: value.currency,
           unit: 'second',
           price: model.price,
@@ -2959,16 +3276,73 @@ export function apply(ctx, config = {}) {
     }
     const hasFirstFrame = Boolean(firstFrameFrom || keyframeId || firstFramePath)
     const hasLastFrame = Boolean(lastFrameId || lastFramePath)
-    if ((hasFirstFrame || hasLastFrame) && provider !== 'minimax') {
-      throw Object.assign(new Error('首帧/尾帧图片驱动目前只支持 MiniMax；请把服务商切到 MiniMax'), { status: 400 })
+    const hasAnyFrame = hasFirstFrame || hasLastFrame
+    const workId = input.workId ? String(input.workId) : ''
+    const work = workId ? runtime.state.works?.find((item) => item.id === workId) : undefined
+    const sourceClip = work !== undefined && input.clipId ? findClip(work, input.clipId) : undefined
+    let wantedCharacterIds
+    if (Array.isArray(input.characterIds)) wantedCharacterIds = input.characterIds.map(String)
+    else if (sourceClip !== undefined) wantedCharacterIds = (sourceClip.characterIds ?? []).map(String)
+    else wantedCharacterIds = []
+    let characters = []
+    if (wantedCharacterIds.length > 0) {
+      if (work === undefined) {
+        throw badRequest('找不到这些角色所在的作品；请带上 workId，或在面板里选择角色')
+      }
+      const missing = wantedCharacterIds.find((id) => !(work.characters ?? []).some((character) => character.id === id))
+      if (missing !== undefined) throw badRequest('找不到选中的角色，可能已被删除；请重新选择')
+      characters = [...new Set(wantedCharacterIds)].map((id) => work.characters.find((character) => character.id === id))
     }
-    // H3-Max 不支持只给尾帧：官方要求它和首帧成对出现。
-    if (modelId === 'MiniMax-H3-Max' && hasLastFrame && !hasFirstFrame) {
-      throw Object.assign(new Error('MiniMax-H3-Max 的尾帧需要和首帧一起使用'), { status: 400 })
+    const explicitMode = input.generationMode === 'reference' || input.generationMode === 'frames'
+      ? input.generationMode
+      : ''
+    let usedCharacters = []
+    let useFrames = false
+    if (explicitMode === 'reference') {
+      if (characters.length === 0) throw badRequest('这个片段还没有选择出场角色，不能按角色参考生成')
+      usedCharacters = characters
+    } else if (explicitMode === 'frames') {
+      // 用户明确选了首尾帧：保留原来的生成方式，不静默发送角色参考图。
+      useFrames = hasAnyFrame
+    } else if (characters.length > 0 && hasAnyFrame) {
+      throw badRequest('这个片段同时有角色参考和首尾帧；请在「画面」里选择按角色参考还是按首尾帧生成')
+    } else if (characters.length > 0) {
+      usedCharacters = characters
+    } else {
+      useFrames = hasAnyFrame
     }
+    if (usedCharacters.length > 0) {
+      if (!model.reference) {
+        throw badRequest(`当前模型 ${modelId} 不支持角色参考；请换用 MiniMax H3 系列或万相 3.0（wan3.0-video / wan3.0-video-prime）`)
+      }
+      const emptyRefs = usedCharacters.find((character) => (character.refs?.length ?? 0) === 0)
+      if (emptyRefs !== undefined) {
+        throw badRequest(`角色「${emptyRefs.name}」还没有参考图，请先到角色表补一张`)
+      }
+      const totalRefs = usedCharacters.reduce((sum, character) => sum + (character.refs?.length ?? 0), 0)
+      const refLimit = Number(def.referenceLimit) || 9
+      if (totalRefs > refLimit) {
+        throw badRequest(`本段参考图共 ${totalRefs} 张，${def.label} ${modelId} 最多支持 ${refLimit} 张；请减少出场角色或参考图`)
+      }
+    }
+    if (useFrames) {
+      if (provider !== 'minimax') {
+        throw Object.assign(new Error('首帧/尾帧图片驱动目前只支持 MiniMax；请把服务商切到 MiniMax，或改用角色参考'), { status: 400 })
+      }
+      // H3-Max 不支持只给尾帧：官方要求它和首帧成对出现。
+      if (modelId === 'MiniMax-H3-Max' && hasLastFrame && !hasFirstFrame) {
+        throw Object.assign(new Error('MiniMax-H3-Max 的尾帧需要和首帧一起使用'), { status: 400 })
+      }
+    }
+    const generationMode = usedCharacters.length > 0 ? 'reference' : (useFrames ? 'frames' : '')
     return {
       provider, def, model: modelId, modelDef: model, prompt, title, duration, ratio, resolution,
       firstFrameFrom, keyframeId, firstFramePath, lastFrameId, lastFramePath,
+      characters: usedCharacters,
+      characterIds: usedCharacters.map((character) => character.id),
+      characterNames: usedCharacters.map((character) => character.name),
+      useFrames,
+      generationMode,
     }
   }
 
@@ -2984,10 +3358,19 @@ export function apply(ctx, config = {}) {
     if (key === undefined) {
       throw new Error(`还没有配置 ${request.def.keyRef}：在「成片间」面板里填入 Key，或写进 ~/.dsh/.env`)
     }
-    const first = await resolveFirstFrame(request, signal)
+    const first = request.useFrames ? await resolveFirstFrame(request, signal) : {}
     const firstFrame = first.dataUrl
-    const last = await resolveLastFrame(request)
+    const last = request.useFrames ? await resolveLastFrame(request) : {}
     const lastFrame = last.dataUrl
+    const references = request.characters.length > 0 ? await resolveCharacterReferences(request.characters) : []
+    const compiledPrompt = composeCharacterPrompt(request.prompt, request.characters, request.provider)
+    if (request.provider === 'minimax' && Array.from(compiledPrompt).length > 7000) {
+      throw badRequest('脚本加上角色设定后超过 7000 个字符；请缩短角色设定或脚本')
+    }
+    const referenceChars = references.reduce((sum, ref) => sum + ref.dataUrl.length, 0)
+    if (referenceChars > 40_000_000) {
+      throw badRequest('角色参考图总体积过大，请减少参考图数量或换更小的图片')
+    }
     if (remember) {
       runtime.state.settings = {
         ...runtime.state.settings,
@@ -3006,7 +3389,7 @@ export function apply(ctx, config = {}) {
     }
     const estimate = estimateFor(request.provider, request.model, request.resolution, request.duration)
     const taskId = await request.def.submit({
-      prompt: request.prompt,
+      prompt: compiledPrompt,
       model: request.model,
       baseUrl: baseUrlOf(request.provider),
       key: key.value,
@@ -3015,6 +3398,7 @@ export function apply(ctx, config = {}) {
       resolution: request.resolution,
       firstFrame,
       lastFrame,
+      references,
       signal,
     })
     return createJob({
@@ -3027,6 +3411,9 @@ export function apply(ctx, config = {}) {
       ratio: firstFrame || lastFrame ? 'adaptive' : request.ratio,
       resolution: request.resolution,
       taskId,
+      characterIds: request.characterIds,
+      characterNames: request.characterNames,
+      generationMode: request.generationMode,
       ...first.fields,
       ...last.fields,
       workId: input.workId ? String(input.workId) : '',
@@ -3091,6 +3478,9 @@ export function apply(ctx, config = {}) {
       ...job.firstFrameName ? { firstFrameName: job.firstFrameName } : {},
       ...job.lastFrameId ? { lastFrameId: job.lastFrameId } : {},
       ...job.lastFrameName ? { lastFrameName: job.lastFrameName } : {},
+      ...job.characterIds?.length ? { characterIds: job.characterIds } : {},
+      ...job.characterNames?.length ? { characterNames: job.characterNames } : {},
+      ...job.generationMode ? { generationMode: job.generationMode } : {},
       ...job.estimate ? { estimate: job.estimate } : {},
     }
     runtime.state.history = [entry, ...runtime.state.history.filter((item) => item.id !== entry.id)]
@@ -3200,7 +3590,7 @@ export function apply(ctx, config = {}) {
   const CLIP_SCRIPT_LIMIT = 2000
   const CLIP_PATCH_FIELDS = new Set([
     'title', 'script', 'keyframeId', 'firstFrameName', 'firstFrameFrom', 'lastFrameId', 'lastFrameName',
-    'provider', 'model', 'duration', 'ratio', 'resolution',
+    'provider', 'model', 'duration', 'ratio', 'resolution', 'characterIds', 'generationMode',
   ])
 
   function newWork(title = '') {
@@ -3210,6 +3600,7 @@ export function apply(ctx, config = {}) {
       title: normalizeTitle(title),
       createdAt: now,
       updatedAt: now,
+      characters: [],
       clips: [],
     }
   }
@@ -3243,6 +3634,8 @@ export function apply(ctx, config = {}) {
       bytes: Number(entry.bytes) || 0,
       kind: entry.kind ?? 'generate',
       prompt: entry.kind === 'merge' ? '' : String(entry.prompt ?? ''),
+      ...entry.characterIds?.length ? { characterIds: entry.characterIds } : {},
+      ...entry.characterNames?.length ? { characterNames: entry.characterNames } : {},
       ...entry.estimate ? { estimate: entry.estimate } : {},
       createdAt: entry.createdAt,
       media: `${MEDIA_BASE}/${encodeURIComponent(entry.file)}`,
@@ -3260,6 +3653,8 @@ export function apply(ctx, config = {}) {
       : undefined
     return {
       ...clip,
+      characterIds: Array.isArray(clip.characterIds) ? clip.characterIds : [],
+      generationMode: clip.generationMode === 'reference' || clip.generationMode === 'frames' ? clip.generationMode : '',
       takes,
       take: takeView(clip.takeId) ?? takes[0] ?? null,
       keyframe: keyframe === undefined ? null : keyframeView(keyframe),
@@ -3268,7 +3663,11 @@ export function apply(ctx, config = {}) {
   }
 
   function workView(work) {
-    return { ...work, clips: (work.clips ?? []).map(clipView) }
+    return {
+      ...work,
+      characters: (work.characters ?? []).map(characterView),
+      clips: (work.clips ?? []).map(clipView),
+    }
   }
 
   function newClip(providerId) {
@@ -3284,6 +3683,8 @@ export function apply(ctx, config = {}) {
       firstFrameFrom: '',
       lastFrameId: '',
       lastFrameName: '',
+      characterIds: [],
+      generationMode: '',
       provider,
       model: params.model,
       duration: params.duration,
@@ -3338,6 +3739,8 @@ export function apply(ctx, config = {}) {
     clip.resolution = model.resolutions.includes(entry.resolution) ? entry.resolution : model.defaults.resolution
     clip.takeId = entry.id
     clip.takes = [entry.id]
+    clip.characterIds = Array.isArray(entry.characterIds) ? entry.characterIds.map(String) : []
+    clip.generationMode = entry.generationMode === 'reference' || entry.generationMode === 'frames' ? entry.generationMode : ''
     clip.origin = { kind: 'take', takeId: entry.id }
     return clip
   }
@@ -3350,6 +3753,18 @@ export function apply(ctx, config = {}) {
     if (input.from === 'shot') clip = await clipFromShot(input)
     else if (input.from === 'take') clip = clipFromTake(input.takeId)
     else clip = newClip(input.provider)
+    // 新片段默认继承作品里的「全片出场」角色；从参考视频拆出的镜头自带首帧，
+    // 保留它原来的首尾帧用法，免得把参考片的构图悄悄换掉。
+    const knownCharacters = new Set((work.characters ?? []).map((character) => character.id))
+    const seriesIds = (work.characters ?? []).filter((character) => character.series !== false).map((character) => character.id)
+    clip.characterIds = [...new Set([...(clip.characterIds ?? []).filter((id) => knownCharacters.has(id)), ...seriesIds])]
+    if (clip.characterIds.length > 0) {
+      if (input.from === 'shot') clip.generationMode = 'frames'
+      else if (clip.generationMode === '' && Boolean(clip.keyframeId || clip.firstFrameFrom || clip.lastFrameId)) {
+        clip.generationMode = 'frames'
+      }
+      reconcileClipMode(clip)
+    }
     const raw = Number(input.index)
     const index = Number.isInteger(raw) ? Math.max(0, Math.min(work.clips.length, raw)) : work.clips.length
     work.clips.splice(index, 0, clip)
@@ -3357,7 +3772,7 @@ export function apply(ctx, config = {}) {
   }
 
   /** 只接受白名单字段：片段的 id / 版本列表 / 来源由 Host 自己维护。 */
-  function patchClip(clip, patch = {}) {
+  function patchClip(clip, patch = {}, work = undefined) {
     for (const [key, raw] of Object.entries(patch)) {
       if (!CLIP_PATCH_FIELDS.has(key)) continue
       if (key === 'title') clip.title = normalizeTitle(raw)
@@ -3365,6 +3780,13 @@ export function apply(ctx, config = {}) {
       else if (key === 'duration') clip.duration = Math.max(1, Math.round(Number(raw) || Number(clip.duration) || 1))
       else if (key === 'provider') {
         if (PROVIDERS[String(raw)] !== undefined) clip.provider = String(raw)
+      } else if (key === 'characterIds') {
+        const allowed = new Set((work?.characters ?? []).map((character) => character.id))
+        clip.characterIds = Array.isArray(raw)
+          ? [...new Set(raw.map(String).filter((id) => allowed.has(id)))]
+          : []
+      } else if (key === 'generationMode') {
+        clip.generationMode = raw === 'reference' || raw === 'frames' ? raw : ''
       } else clip[key] = String(raw ?? '')
     }
     clip.updatedAt = Date.now()
@@ -3508,6 +3930,15 @@ export function apply(ctx, config = {}) {
     const modelDef = PROVIDERS[entry.provider]?.models?.[entry.model]
     const ratio = entry.ratio && entry.ratio !== 'adaptive' && modelDef?.ratios.includes(entry.ratio)
       ? entry.ratio : undefined
+    // 重新生成时沿用这条成片当时用过的角色；角色被删了就退回剩余角色/纯脚本，不让旧成片变得不能重拍。
+    const workForTake = input.workId
+      ? runtime.state.works?.find((item) => item.id === String(input.workId))
+      : runtime.state.works?.find((item) => (item.clips ?? []).some((clip) => clip.takeId === entry.id || (clip.takes ?? []).includes(entry.id)))
+    const characterIds = (entry.characterIds ?? []).filter((id) => (workForTake?.characters ?? []).some((character) => character.id === id))
+    const generationMode = characterIds.length > 0
+      ? 'reference'
+      : (entry.generationMode === 'frames' ? 'frames' : undefined)
+    const targetWorkId = workForTake?.id ?? (input.workId ? String(input.workId) : '')
     return {
       kind: 'generate',
       value: await startJob({
@@ -3521,7 +3952,9 @@ export function apply(ctx, config = {}) {
         ...entry.firstFrameFrom ? { firstFrameFrom: entry.firstFrameFrom } : {},
         ...entry.keyframeId ? { keyframeId: entry.keyframeId } : {},
         ...entry.lastFrameId ? { lastFrameId: entry.lastFrameId } : {},
-        ...input.workId ? { workId: input.workId } : {},
+        ...characterIds.length > 0 ? { characterIds } : {},
+        ...generationMode ? { generationMode } : {},
+        ...targetWorkId ? { workId: targetWorkId } : {},
         ...input.clipId ? { clipId: input.clipId } : {},
       }, signal, { remember: false }),
     }
@@ -3800,6 +4233,8 @@ export function apply(ctx, config = {}) {
     ensureWork()
     if (req.method === 'DELETE') {
       const id = new URL(req.url, 'http://localhost').searchParams.get('id') ?? ''
+      const removing = runtime.state.works.find((item) => item.id === String(id))
+      for (const character of removing?.characters ?? []) await removeCharacterFiles(character)
       runtime.state.works = runtime.state.works.filter((item) => item.id !== String(id))
       // 面板永远至少有一个作品；删掉最后一个等于重置成空作品。
       if (runtime.state.works.length === 0) runtime.state.works.push(newWork())
@@ -3836,7 +4271,8 @@ export function apply(ctx, config = {}) {
     } else if (op === 'update') {
       clip = findClip(work, body.clipId)
       if (clip === undefined) return sendJson(res, { ok: false, error: '没有这个片段' }, 404)
-      patchClip(clip, body.patch ?? body.fields ?? {})
+      patchClip(clip, body.patch ?? body.fields ?? {}, work)
+      reconcileClipMode(clip)
     } else if (op === 'remove') {
       const before = work.clips.length
       work.clips = work.clips.filter((item) => item.id !== String(body.clipId ?? ''))
@@ -3882,6 +4318,34 @@ export function apply(ctx, config = {}) {
       works: runtime.state.works.map(workView),
     })
   })
+
+  jsonRoute(`${API_BASE}/work/character`, ['POST'], async (req, res) => {
+    await runtime.ready
+    const body = await readJson(req)
+    const work = runtime.state.works?.find((item) => item.id === String(body.workId ?? ''))
+    if (work === undefined) return sendJson(res, { ok: false, error: '没有这个作品' }, 404)
+    if (!Array.isArray(work.characters)) work.characters = []
+    const op = String(body.op ?? '')
+    let clipsChanged
+    if (op === 'create') {
+      await createCharacter(work, body)
+    } else if (op === 'update') {
+      await updateCharacter(work, body)
+    } else if (op === 'delete') {
+      await deleteCharacter(work, body.id)
+    } else if (op === 'apply') {
+      clipsChanged = applySeriesCharacters(work)
+    } else {
+      return sendJson(res, { ok: false, error: `不认识的角色操作：${op}` }, 400)
+    }
+    await persist()
+    return sendJson(res, {
+      ok: true,
+      ...clipsChanged === undefined ? {} : { clipsChanged },
+      work: workView(work),
+      works: runtime.state.works.map(workView),
+    })
+  }, { defaultStatus: 400 })
 
   jsonRoute(`${API_BASE}/regenerate`, ['POST'], async (req, res) => {
     const body = await readJson(req)
@@ -4024,6 +4488,30 @@ export function apply(ctx, config = {}) {
     },
   }))
 
+  // 角色参考图：角色表和片段里的头像都从这里取。
+  ctx.effect(() => webServer.register({
+    kind: 'prefix',
+    path: `${ROUTE_BASE}/character`,
+    resource: async (request) => {
+      try {
+        const pathname = new URL(request.url).pathname
+        const rest = decodeURIComponent(pathname.slice(`${ROUTE_BASE}/character`.length)).replace(/^\/+/, '')
+        const [characterId, refId] = rest.split('/')
+        if (!characterId || !refId) return jsonResponse({ ok: false, error: '缺少角色参考图 id' }, 404)
+        const work = runtime.state.works?.find((item) => (item.characters ?? []).some((character) => character.id === characterId))
+        const character = work?.characters?.find((item) => item.id === characterId)
+        const ref = character?.refs?.find((item) => item.id === refId)
+        if (ref === undefined) return jsonResponse({ ok: false, error: '没有这张角色参考图' }, 404)
+        const bytes = await readFile(path.join(charactersDir, ref.file))
+        return new Response(new Uint8Array(bytes), {
+          headers: { 'content-type': ref.mime, 'cache-control': 'private, max-age=300' },
+        })
+      } catch {
+        return jsonResponse({ ok: false, error: '角色参考图不存在' }, 404)
+      }
+    },
+  }))
+
   // 参考视频拆解：导入（POST 原始字节）/ 删除 / 重试 / 把某一段放回创作区。
   ctx.effect(() => webServer.register({
     kind: 'exact',
@@ -4160,6 +4648,9 @@ export function apply(ctx, config = {}) {
     if (job.firstFrameName) view.firstFrameName = job.firstFrameName
     if (job.lastFrameId) view.lastFrameId = job.lastFrameId
     if (job.lastFrameName) view.lastFrameName = job.lastFrameName
+    if (job.characterIds?.length) view.characterIds = job.characterIds
+    if (job.characterNames?.length) view.characterNames = job.characterNames
+    if (job.generationMode) view.generationMode = job.generationMode
     if (job.estimate) view.estimate = job.estimate
     return view
   }
@@ -4188,6 +4679,9 @@ export function apply(ctx, config = {}) {
       firstFrameName: { type: 'string' },
       lastFrameId: { type: 'string' },
       lastFrameName: { type: 'string' },
+      characterIds: { type: 'array', items: { type: 'string' } },
+      characterNames: { type: 'array', items: { type: 'string' } },
+      generationMode: { type: 'string' },
       estimate: {
         type: 'object',
         additionalProperties: false,
@@ -4223,6 +4717,7 @@ export function apply(ctx, config = {}) {
       if (value.firstFrameName) lines.push(`首帧：关键帧 ${value.firstFrameName}`)
       else if (value.firstFrameFrom) lines.push(`首帧：续拍自 ${value.firstFrameFrom} 的末帧`)
       if (value.lastFrameName) lines.push(`尾帧：关键帧 ${value.lastFrameName}`)
+      if (value.characterNames?.length) lines.push(`角色：${value.characterNames.join('、')}`)
       lines.push(`任务：${value.jobId}（左侧栏「成片间」面板里也能回放）`)
       return [{ type: 'text', text: lines.join('\n') }]
     }
@@ -4240,7 +4735,7 @@ export function apply(ctx, config = {}) {
 
   ctx.effect(() => ctx.tools.register({
     name: 'generate_video',
-    description: 'Generate a short video clip from a text prompt with a selected provider and model, optionally starting from a keyframe image (firstFramePath) or from the last frame of a finished clip (firstFrameFrom), and/or ending on a supplied last frame (lastFramePath). Pair firstFramePath with lastFramePath for start-and-end control. Submits the task, waits for it (10 minutes by default), saves the MP4 under the plugin data directory, and returns its local path plus an estimated cost from the official per-second price. If the wait budget runs out, returns the running job id; use video_status later.',
+    description: 'Generate a short video clip from a text prompt with a selected provider and model, optionally starting from a keyframe image (firstFramePath) or from the last frame of a finished clip (firstFrameFrom), and/or ending on a supplied last frame (lastFramePath). Pair firstFramePath with lastFramePath for start-and-end control. On a work with a saved cast, pass workId and characterIds to send those characters’ reference images and appearance notes as reference_image; character reference and first/last frames are mutually exclusive, so set generationMode when both are present. Submits the task, waits for it (10 minutes by default), saves the MP4 under the plugin data directory, and returns its local path plus an estimated cost from the official per-second price. If the wait budget runs out, returns the running job id; use video_status later.',
     parameters: {
       type: 'object',
       additionalProperties: false,
@@ -4281,6 +4776,24 @@ export function apply(ctx, config = {}) {
           type: 'boolean',
           description: 'Whether to block until the file is ready. Defaults to true; set false to only submit the task.',
         },
+        workId: {
+          type: 'string',
+          description: 'Optional work id. Required when characterIds names cast characters saved on a work; if clipId is also given and characterIds is omitted, the clip’s selected cast is used.',
+        },
+        clipId: {
+          type: 'string',
+          description: 'Optional clip id in that work. The generated take is attached to the clip when workId and clipId are given.',
+        },
+        characterIds: {
+          type: 'array',
+          items: { type: 'string' },
+          description: 'Optional cast character ids from the work’s 角色表. MiniMax H3 series and Wanxiang 3.0 models send their reference photos as reference_image and append their appearance notes to the prompt. Cannot be combined with first/last frames in one request; omit first/last frame fields or set generationMode to "reference".',
+        },
+        generationMode: {
+          type: 'string',
+          enum: ['reference', 'frames'],
+          description: 'Optional explicit choice when a clip has both a cast and first/last frames: "reference" keeps characters consistent and ignores saved frames; "frames" locks first/last frames and does not send character references.',
+        },
         firstFrameFrom: {
           type: 'string',
           description: 'Optional finished-clip job id from the plugin history. Uses that clip last frame as the first frame of the new clip for a seamless continuation. MiniMax only; mutually exclusive with firstFramePath.',
@@ -4306,6 +4819,7 @@ export function apply(ctx, config = {}) {
       rawInput: {
         prompt: args?.prompt, title: args?.title, provider: args?.provider, model: args?.model,
         duration: args?.duration, ratio: args?.ratio, resolution: args?.resolution,
+        workId: args?.workId, clipId: args?.clipId, characterIds: args?.characterIds, generationMode: args?.generationMode,
         firstFramePath: args?.firstFramePath, lastFramePath: args?.lastFramePath,
       },
     }),
@@ -4362,6 +4876,9 @@ export function apply(ctx, config = {}) {
         ...entry.firstFrameName ? { firstFrameName: entry.firstFrameName } : {},
         ...entry.lastFrameId ? { lastFrameId: entry.lastFrameId } : {},
         ...entry.lastFrameName ? { lastFrameName: entry.lastFrameName } : {},
+        ...entry.characterIds?.length ? { characterIds: entry.characterIds } : {},
+        ...entry.characterNames?.length ? { characterNames: entry.characterNames } : {},
+        ...entry.generationMode ? { generationMode: entry.generationMode } : {},
         ...estimate ? { estimate } : {},
       }
     },
